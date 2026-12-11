@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Lint and fix on save",
+      "trigger": "PostFileSave",
+      "description": "After a source file is saved, run ESLint with auto-fix. Prettier is not installed, so ESLint is the only formatter.",
+      "matcher": "src/.*\\.(ts|tsx|css)$",
+      "action": {
+        "type": "command",
+        "command": "npm run lint -- --fix",
+        "timeout": 90
+      }
+    }
+  ]
+}

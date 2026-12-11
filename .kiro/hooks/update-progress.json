@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Update PROGRESS.md",
+      "trigger": "Stop",
+      "description": "When the agent stops, write a short progress report.",
+      "action": {
+        "type": "agent",
+        "prompt": "Before finishing, create or update PROGRESS.md in the project root, under 15 lines, with three sections: Works (verified, say how), In progress, Broken or blocked. Name the spec task number you are on. Do not include secrets. Only state what you verified."
+      }
+    }
+  ]
+}
