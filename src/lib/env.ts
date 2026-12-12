@@ -14,6 +14,9 @@ const serverSchema = z.object({
   ADMIN_SESSION_DAYS: z.coerce.number().int().min(1).max(14).default(5),
 });
 
+/** Secret that proves a request comes from our scheduled job. */
+const cronSchema = z.object({ CRON_SECRET: z.string().min(16) });
+
 export type ClientEnv = z.infer<typeof clientSchema>;
 export type ServerEnv = z.infer<typeof serverSchema>;
 type Source = Record<string, string | undefined>;
@@ -28,3 +31,4 @@ function parse<T>(schema: z.ZodType<T>, source: Source, scope: string): T {
 
 export const parseClientEnv = (source: Source): ClientEnv => parse(clientSchema, source, "public");
 export const parseServerEnv = (source: Source): ServerEnv => parse(serverSchema, source, "server");
+export const parseCronEnv = (source: Source) => parse(cronSchema, source, "cron");

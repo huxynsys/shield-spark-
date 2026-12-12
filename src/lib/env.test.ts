@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseClientEnv, parseServerEnv } from "./env";
+import { parseClientEnv, parseCronEnv, parseServerEnv } from "./env";
 
 const client = {
   NEXT_PUBLIC_SITE_URL: "http://localhost:3000",
@@ -54,5 +54,23 @@ describe("parseServerEnv", () => {
     expect(message).toMatch(/NEXT_PUBLIC_SUPABASE_URL/);
     expect(message).not.toContain("TOP-SECRET");
     expect(message).not.toContain("not-a-url");
+  });
+});
+
+describe("parseCronEnv", () => {
+  it("accepts a secret of at least 16 characters", () => {
+    expect(parseCronEnv({ CRON_SECRET: "a-long-random-secret" }).CRON_SECRET).toBe("a-long-random-secret");
+  });
+
+  it("rejects a missing or short secret and never prints it", () => {
+    expect(() => parseCronEnv({})).toThrow(/CRON_SECRET/);
+    let message = "";
+    try {
+      parseCronEnv({ CRON_SECRET: "short-secret" });
+    } catch (error) {
+      message = String(error);
+    }
+    expect(message).toMatch(/CRON_SECRET/);
+    expect(message).not.toContain("short-secret");
   });
 });
