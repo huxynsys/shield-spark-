@@ -14,19 +14,37 @@ describe("supabase migrations", () => {
     files.forEach((name) => expect(name).toMatch(/^\d{4}_[a-z0-9_]+\.sql$/));
   });
 
-  it("create the core tables", () => {
-    expect(tables).toEqual(expect.arrayContaining(["events", "registrations", "messages"]));
+  it("create the core and content tables", () => {
+    expect(tables).toEqual(
+      expect.arrayContaining(["events", "registrations", "messages", "team_members", "achievements", "site_settings"]),
+    );
   });
 
   it.each(tables)("turn on Row Level Security for %s", (table) => {
     expect(sql).toMatch(new RegExp(`alter table public\\.${table} enable row level security`));
   });
 
-  it("only allow public reads, and only on events", () => {
+  it("only allow public reads, and only on public tables", () => {
     const policies = [...sql.matchAll(/create policy "[^"]+" on public\.(\w+)\s+for (\w+) to ([\w, ]+) using/g)];
     for (const [, , command] of policies) expect(command).toBe("select");
     const publicRead = policies.filter(([, , , roles]) => /anon/.test(roles)).map(([, table]) => table);
-    expect(publicRead).toEqual(["events"]);
+    expect(publicRead.sort()).toEqual(["achievements", "events", "site_settings", "team_members"]);
+  });
+
+  it("hide unpublished team members and give registrations and messages no policy at all", () => {
+    expect(sql).toMatch(/on public\.team_members\s+for select to anon, authenticated using \(published\)/);
+    expect(sql).not.toMatch(/create policy "[^"]+" on public\.(registrations|messages)/);
+  });
+
+  it("revoke writes from the public roles on every public table", () => {
+    for (const table of ["events", "team_members", "achievements", "site_settings"]) {
+      expect(sql).toMatch(new RegExp(`revoke insert, update, delete on public\\.${table} from anon, authenticated`));
+    }
+  });
+
+  it("allow only known setting keys and https links", () => {
+    expect(sql).toMatch(/key in \('contact_email', 'linkedin_url', 'instagram_url', 'whatsapp_url'\)/);
+    expect(sql).toMatch(/key = 'contact_email' or value ~ '\^https:\/\/'/);
   });
 
   it("revoke every privilege on registrations and messages from the public roles", () => {

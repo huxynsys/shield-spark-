@@ -10,7 +10,7 @@ Already done from the demo spec: scaffold, theme, navbar, footer, button, hero, 
 - [x] A4. Seed script, `GET /api/cron/keepalive` guarded by CRON_SECRET, `vercel.json` daily cron. (R7)
 
 ## B. Content and static pages
-- [ ] B1. Migration 0002 (team, achievements, settings with RLS), content repository, service and https-only URL schemas. (R1, R5)
+- [x] B1. Migration 0002 (team, achievements, settings with RLS), content repository, service and https-only URL schemas. (R1, R5)
 - [ ] B2. Navbar with the six links and no admin link, footer with social links from settings (hidden when empty). (R1)
 - [ ] B3. Home sections: who we are, what we do, upcoming events, achievements, join community, contact. (R1)
 - [ ] B4. About page from the PDF: story, vision, mission, values, name and logo meaning, objectives. (R1)

@@ -40,6 +40,23 @@ export const httpsUrl = (label: string, max = 500) =>
     .max(max, `${label} is too long.`)
     .refine(isSafeHttpsUrl, `${label} must be a link that starts with https://.`);
 
+/** True when the link's host is the domain itself or one of its subdomains ("evil-linkedin.com" does not match). */
+export function isOnDomain(value: string, domains: readonly string[]): boolean {
+  try {
+    const host = new URL(value).hostname.toLowerCase();
+    return domains.some((domain) => host === domain || host.endsWith(`.${domain}`));
+  } catch {
+    return false;
+  }
+}
+
+/** An https link that must also belong to one of the given domains, such as linkedin.com. */
+export const httpsUrlOnDomains = (label: string, domains: readonly string[], max = 500) =>
+  httpsUrl(label, max).refine(
+    (value) => !isSafeHttpsUrl(value) || isOnDomain(value, domains),
+    `${label} must be a link on ${domains.join(" or ")}.`,
+  );
+
 /** Form fields arrive as "" when left empty. Treat blank text as "not given". */
 export const optional = <T extends z.ZodType>(schema: T) =>
   z.preprocess((value) => (typeof value === "string" && value.trim() === "" ? undefined : value), schema.optional());

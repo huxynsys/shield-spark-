@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { httpsUrl, isSafeHttpsUrl, multiLineText, optional, singleLineText } from "./shared";
+import { httpsUrl, httpsUrlOnDomains, isOnDomain, isSafeHttpsUrl, multiLineText, optional, singleLineText } from "./shared";
 
 describe("isSafeHttpsUrl", () => {
   it.each(["https://shieldspark.org", "https://www.linkedin.com/company/shieldspark", "https://a.co/x?y=1#z"])(
@@ -57,5 +57,42 @@ describe("text helpers", () => {
   it("both reject other control characters", () => {
     expect(multiLineText("Body", 1, 50).safeParse("a\u0000b").success).toBe(false);
     expect(singleLineText("Title", 1, 50).safeParse("a\u0007b").success).toBe(false);
+  });
+});
+
+describe("isOnDomain", () => {
+  const domains = ["linkedin.com"];
+
+  it.each(["https://linkedin.com/in/asha", "https://www.linkedin.com/company/shieldspark", "https://LinkedIn.com/x"])(
+    "accepts %s",
+    (url) => expect(isOnDomain(url, domains)).toBe(true),
+  );
+
+  it.each([
+    "https://evil-linkedin.com/in/asha",
+    "https://notlinkedin.com",
+    "https://linkedin.com.evil.com/in/asha",
+    "https://evil.com/linkedin.com",
+    "https://evil.com/?u=linkedin.com",
+    "not a url",
+  ])("rejects %s", (url) => expect(isOnDomain(url, domains)).toBe(false));
+});
+
+describe("httpsUrlOnDomains", () => {
+  const schema = httpsUrlOnDomains("LinkedIn link", ["linkedin.com"]);
+
+  it("accepts a link on the domain", () => {
+    expect(schema.parse(" https://www.linkedin.com/in/asha ")).toBe("https://www.linkedin.com/in/asha");
+  });
+
+  it("gives one clear message per problem, not two", () => {
+    const wrongSite = schema.safeParse("https://example.com/asha");
+    expect(wrongSite.success ? [] : wrongSite.error.issues.map((i) => i.message)).toEqual([
+      "LinkedIn link must be a link on linkedin.com.",
+    ]);
+    const notHttps = schema.safeParse("http://linkedin.com/in/asha");
+    expect(notHttps.success ? [] : notHttps.error.issues.map((i) => i.message)).toEqual([
+      "LinkedIn link must be a link that starts with https://.",
+    ]);
   });
 });

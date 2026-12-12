@@ -16,7 +16,7 @@ Email and Gemini are called with plain fetch from server code only.
   start time, capacity and duplicate, inserts, increments the count. One transaction.
 - `team_members`: id, name, role, skills, linkedin_url, photo_url, sort_order, published.
   `achievements`: id, label, value, sort_order. `site_settings`: key, value (public contact email,
-  LinkedIn, Instagram, WhatsApp URLs). All three: public SELECT of published rows only, no public write.
+  LinkedIn, Instagram, WhatsApp URLs). Public SELECT only (team: published rows), no public write.
 - Storage bucket `site-images` (banners, team photos): public read, writes only through the server.
 - Indexes: events(starts_at), registrations(event_id), messages(created_at).
 
