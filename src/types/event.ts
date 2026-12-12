@@ -1,24 +1,27 @@
-export const EVENT_TYPES = ["webinar", "ctf", "workshop"] as const;
-export type EventType = (typeof EVENT_TYPES)[number];
+export const EVENT_CATEGORIES = ["webinar", "ctf", "workshop"] as const;
+export type EventCategory = (typeof EVENT_CATEGORIES)[number];
 
-export const EVENT_TYPE_LABELS: Record<EventType, string> = {
+export const EVENT_CATEGORY_LABELS: Record<EventCategory, string> = {
   webinar: "Webinar",
   ctf: "CTF",
   workshop: "Workshop",
 };
 
-/** An event as stored. Dates are ISO 8601 strings so the shape is safe to send to the browser. */
+/** An event as the app uses it. Dates are ISO 8601 strings so the shape is safe to send to the browser. */
 export type EventRecord = {
   id: string;
   title: string;
-  type: EventType;
-  startsAt: string;
-  location: string;
+  category: EventCategory;
   description: string;
+  startsAt: string;
+  platform: string;
+  speaker: string | null;
+  bannerUrl: string | null;
+  registrationDeadline: string;
   capacity: number;
   registeredCount: number;
   createdAt: string;
-  createdBy: string;
+  createdBy: string | null;
 };
 
 export type RegistrationRecord = {

@@ -1,14 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { createEventSchema } from "./event";
 
-const future = () => new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+const DAY = 24 * 60 * 60 * 1000;
+const inDays = (days: number) => new Date(Date.now() + days * DAY).toISOString();
 
 const valid = () => ({
   title: "Intro to Capture The Flag",
-  type: "ctf",
-  startsAt: future(),
-  location: "Lab 3, Main Block",
+  category: "ctf",
   description: "A beginner friendly CTF with guided challenges.",
+  startsAt: inDays(7),
+  platform: "Google Meet",
+  speaker: "Dr. Asha Rao",
+  bannerUrl: "https://cdn.example.com/banners/ctf.webp",
+  registrationDeadline: inDays(5),
   capacity: 40,
 });
 
@@ -18,19 +22,36 @@ const errorFields = (input: unknown) => {
 };
 
 describe("createEventSchema", () => {
-  it("accepts a valid event", () => {
+  it("accepts a valid event with every field", () => {
     expect(createEventSchema.safeParse(valid()).success).toBe(true);
   });
 
+  it("accepts an event without a speaker or banner, including blank form values", () => {
+    const withoutOptional: Record<string, unknown> = valid();
+    delete withoutOptional.speaker;
+    delete withoutOptional.bannerUrl;
+    expect(createEventSchema.safeParse(withoutOptional).success).toBe(true);
+
+    const result = createEventSchema.parse({ ...valid(), speaker: "  ", bannerUrl: "" });
+    expect(result.speaker).toBeUndefined();
+    expect(result.bannerUrl).toBeUndefined();
+  });
+
   it("trims text fields", () => {
-    const result = createEventSchema.parse({ ...valid(), title: "  Intro to CTF  ", location: " Lab 3 " });
+    const result = createEventSchema.parse({ ...valid(), title: "  Intro to CTF  ", platform: " Zoom " });
     expect(result.title).toBe("Intro to CTF");
-    expect(result.location).toBe("Lab 3");
+    expect(result.platform).toBe("Zoom");
   });
 
   it("accepts dates with a timezone offset", () => {
     const startsAt = "2099-01-01T10:00:00+05:30";
-    expect(createEventSchema.safeParse({ ...valid(), startsAt }).success).toBe(true);
+    const registrationDeadline = "2098-12-30T10:00:00+05:30";
+    expect(createEventSchema.safeParse({ ...valid(), startsAt, registrationDeadline }).success).toBe(true);
+  });
+
+  it("lets registration close exactly when the event starts", () => {
+    const at = inDays(3);
+    expect(createEventSchema.safeParse({ ...valid(), startsAt: at, registrationDeadline: at }).success).toBe(true);
   });
 
   it.each([
@@ -38,14 +59,25 @@ describe("createEventSchema", () => {
     ["title too long", { title: "a".repeat(101) }, "title"],
     ["title blank after trim", { title: "     " }, "title"],
     ["title with a line break", { title: "Line\nbreak" }, "title"],
-    ["unknown type", { type: "party" }, "type"],
-    ["missing type", { type: undefined }, "type"],
-    ["date in the past", { startsAt: "2020-01-01T10:00:00Z" }, "startsAt"],
-    ["date without a time", { startsAt: "2099-01-01" }, "startsAt"],
-    ["not a date", { startsAt: "tomorrow" }, "startsAt"],
-    ["location too short", { location: "A" }, "location"],
+    ["unknown category", { category: "party" }, "category"],
+    ["missing category", { category: undefined }, "category"],
+    ["old field name type is not enough", { category: undefined, type: "ctf" }, "category"],
+    ["start in the past", { startsAt: "2020-01-01T10:00:00Z" }, "startsAt"],
+    ["start without a time", { startsAt: "2099-01-01" }, "startsAt"],
+    ["start not a date", { startsAt: "tomorrow" }, "startsAt"],
+    ["platform too short", { platform: "A" }, "platform"],
+    ["platform too long", { platform: "a".repeat(121) }, "platform"],
+    ["speaker too short", { speaker: "A" }, "speaker"],
+    ["speaker too long", { speaker: "a".repeat(121) }, "speaker"],
+    ["banner with http", { bannerUrl: "http://cdn.example.com/a.png" }, "bannerUrl"],
+    ["banner with a javascript link", { bannerUrl: "javascript:alert(1)" }, "bannerUrl"],
+    ["banner with credentials", { bannerUrl: "https://me:pw@cdn.example.com/a.png" }, "bannerUrl"],
+    ["banner over 500 characters", { bannerUrl: `https://cdn.example.com/${"a".repeat(500)}` }, "bannerUrl"],
     ["description too short", { description: "Too short" }, "description"],
     ["description too long", { description: "a".repeat(2001) }, "description"],
+    ["deadline in the past", { registrationDeadline: "2020-01-01T10:00:00Z" }, "registrationDeadline"],
+    ["deadline missing", { registrationDeadline: undefined }, "registrationDeadline"],
+    ["deadline after the start", { startsAt: inDays(3), registrationDeadline: inDays(4) }, "registrationDeadline"],
     ["capacity zero", { capacity: 0 }, "capacity"],
     ["capacity negative", { capacity: -5 }, "capacity"],
     ["capacity fractional", { capacity: 1.5 }, "capacity"],
@@ -53,6 +85,13 @@ describe("createEventSchema", () => {
     ["capacity as text", { capacity: "40" }, "capacity"],
   ])("rejects %s and names the field", (_name, patch, field) => {
     expect(errorFields({ ...valid(), ...patch })).toContain(field);
+  });
+
+  it("gives a plain-language message when the deadline is after the start", () => {
+    const result = createEventSchema.safeParse({ ...valid(), startsAt: inDays(3), registrationDeadline: inDays(4) });
+    expect(result.success ? "" : result.error.issues[0].message).toBe(
+      "Registration must close before or when the event starts.",
+    );
   });
 
   it("allows line breaks in the description but not other control characters", () => {

@@ -1,0 +1,45 @@
+import { z } from "zod";
+
+/** No control characters (they can break logs and layouts). Invisible letters used in some scripts stay allowed. */
+export const SINGLE_LINE = /^[^\p{Cc}]*$/u;
+/** Multi-line text: control characters are rejected except line breaks and tabs. */
+export const MULTI_LINE = /^(?:[^\p{Cc}]|[\n\r\t])*$/u;
+
+/** Trimmed one-line text with length limits and plain-language messages. */
+export const singleLineText = (label: string, min: number, max: number) =>
+  z
+    .string()
+    .trim()
+    .min(min, `${label} must be at least ${min} characters.`)
+    .max(max, `${label} must be at most ${max} characters.`)
+    .regex(SINGLE_LINE, `${label} contains characters that are not allowed.`);
+
+/** Trimmed multi-line text (messages, descriptions). */
+export const multiLineText = (label: string, min: number, max: number) =>
+  z
+    .string()
+    .trim()
+    .min(min, `${label} must be at least ${min} characters.`)
+    .max(max, `${label} must be at most ${max} characters.`)
+    .regex(MULTI_LINE, `${label} contains characters that are not allowed.`);
+
+/** True for an https URL with a real host and no embedded credentials. Blocks javascript:, data: and http:. */
+export function isSafeHttpsUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.username === "" && url.password === "" && url.hostname.includes(".");
+  } catch {
+    return false;
+  }
+}
+
+export const httpsUrl = (label: string, max = 500) =>
+  z
+    .string()
+    .trim()
+    .max(max, `${label} is too long.`)
+    .refine(isSafeHttpsUrl, `${label} must be a link that starts with https://.`);
+
+/** Form fields arrive as "" when left empty. Treat blank text as "not given". */
+export const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (typeof value === "string" && value.trim() === "" ? undefined : value), schema.optional());

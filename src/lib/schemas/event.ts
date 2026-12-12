@@ -1,44 +1,43 @@
 import { z } from "zod";
-import { EVENT_TYPES } from "@/types/event";
+import { EVENT_CATEGORIES } from "@/types/event";
+import { httpsUrl, multiLineText, optional, singleLineText } from "./shared";
 
 export const EVENT_LIMITS = {
   title: { min: 3, max: 100 },
-  location: { min: 2, max: 120 },
+  platform: { min: 2, max: 120 },
+  speaker: { min: 2, max: 120 },
   description: { min: 10, max: 2000 },
   capacity: { min: 1, max: 10000 },
 } as const;
 
-/** No control characters (they can break logs and layouts). Invisible letters used in some scripts stay allowed. */
-export const SINGLE_LINE = /^[^\p{Cc}]*$/u;
-const NO_CONTROL_EXCEPT_NEWLINE = /^(?:[^\p{Cc}]|[\n\r\t])*$/u;
+const futureDateTime = (label: string) =>
+  z.iso
+    .datetime({ offset: true, error: `Enter a valid ${label} with date and time.` })
+    .refine((value) => new Date(value).getTime() > Date.now(), `Choose a ${label} in the future.`);
 
-const singleLine = (label: string, min: number, max: number) =>
-  z
-    .string()
-    .trim()
-    .min(min, `${label} must be at least ${min} characters.`)
-    .max(max, `${label} must be at most ${max} characters.`)
-    .regex(SINGLE_LINE, `${label} contains characters that are not allowed.`);
-
-/** Input for creating an event. Unknown keys are rejected so clients cannot set server fields. */
-export const createEventSchema = z.strictObject({
-  title: singleLine("Title", EVENT_LIMITS.title.min, EVENT_LIMITS.title.max),
-  type: z.enum(EVENT_TYPES, "Choose webinar, CTF or workshop."),
-  startsAt: z.iso
-    .datetime({ offset: true, error: "Enter a valid date and time." })
-    .refine((value) => new Date(value).getTime() > Date.now(), "Choose a date in the future."),
-  location: singleLine("Location", EVENT_LIMITS.location.min, EVENT_LIMITS.location.max),
-  description: z
-    .string()
-    .trim()
-    .min(EVENT_LIMITS.description.min, `Description must be at least ${EVENT_LIMITS.description.min} characters.`)
-    .max(EVENT_LIMITS.description.max, `Description must be at most ${EVENT_LIMITS.description.max} characters.`)
-    .regex(NO_CONTROL_EXCEPT_NEWLINE, "Description contains characters that are not allowed."),
-  capacity: z
-    .number("Capacity must be a number.")
-    .int("Capacity must be a whole number.")
-    .min(EVENT_LIMITS.capacity.min, `Capacity must be at least ${EVENT_LIMITS.capacity.min}.`)
-    .max(EVENT_LIMITS.capacity.max, `Capacity must be at most ${EVENT_LIMITS.capacity.max}.`),
-});
+/**
+ * Input for creating an event. Unknown keys are rejected so clients cannot set server fields.
+ * Blank optional fields (speaker, bannerUrl) count as not given.
+ */
+export const createEventSchema = z
+  .strictObject({
+    title: singleLineText("Title", EVENT_LIMITS.title.min, EVENT_LIMITS.title.max),
+    category: z.enum(EVENT_CATEGORIES, "Choose webinar, CTF or workshop."),
+    description: multiLineText("Description", EVENT_LIMITS.description.min, EVENT_LIMITS.description.max),
+    startsAt: futureDateTime("start time"),
+    platform: singleLineText("Platform", EVENT_LIMITS.platform.min, EVENT_LIMITS.platform.max),
+    speaker: optional(singleLineText("Speaker", EVENT_LIMITS.speaker.min, EVENT_LIMITS.speaker.max)),
+    bannerUrl: optional(httpsUrl("Banner link")),
+    registrationDeadline: futureDateTime("registration deadline"),
+    capacity: z
+      .number("Capacity must be a number.")
+      .int("Capacity must be a whole number.")
+      .min(EVENT_LIMITS.capacity.min, `Capacity must be at least ${EVENT_LIMITS.capacity.min}.`)
+      .max(EVENT_LIMITS.capacity.max, `Capacity must be at most ${EVENT_LIMITS.capacity.max}.`),
+  })
+  .refine((event) => new Date(event.registrationDeadline) <= new Date(event.startsAt), {
+    path: ["registrationDeadline"],
+    message: "Registration must close before or when the event starts.",
+  });
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
