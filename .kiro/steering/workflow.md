@@ -13,7 +13,7 @@ Why: the goal is to finish fast, with the app working after every task.
 ## Terminal
 - You may run commands yourself (install, dev server, tests, lint, build, git commits).
 - Ask first before anything destructive or hard to undo: deleting files, force push,
-  resetting git, deploying, changing Firebase project settings or rules in production.
+  resetting git, deploying, changing Supabase project settings, running migrations on a live database.
 - Never print or commit secrets. Do not read .env.local out loud.
 
 ## Explanations

@@ -1,14 +1,14 @@
 # ShieldSpark
 
-ShieldSpark is a website for a student cybersecurity community (Learn | Build | Secure | Innovate). Students find and register for webinars, CTFs and workshops, and admins post the events.
+ShieldSpark is the website of a student cybersecurity community (Learn | Build | Secure | Innovate). Students find and register for webinars, CTFs and workshops, other communities get in touch, and admins manage events through a hidden admin area.
 
 ## Run it
 
-Requirements: Node.js LTS and a free Firebase project (Spark plan).
+Requirements: Node.js LTS and a free Supabase project.
 
 ```bash
 npm install
-cp .env.example .env.local   # fill in your Firebase values; never commit this file
+cp .env.example .env.local   # fill in your values; never commit this file
 npm run dev                  # http://localhost:3000
 ```
 

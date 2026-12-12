@@ -41,4 +41,4 @@ shareable. Use only free, built-in Next.js features.
 - Readable URLs (`/events/<id>-<slug>`). Not-found pages return a real 404.
 - Images use `next/image` with width, height and alt text. Fonts use `next/font`.
 ## Performance
-- Target Lighthouse SEO 95+ and Performance 90+ on mobile. No third-party scripts without asking.
+- Target Lighthouse SEO 95+ and Performance 90+ on mobile. No third-party scripts without asking (approved: Turnstile, form pages only).
