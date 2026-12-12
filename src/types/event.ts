@@ -7,7 +7,7 @@ export const EVENT_CATEGORY_LABELS: Record<EventCategory, string> = {
   workshop: "Workshop",
 };
 
-/** An event as the app uses it. Dates are ISO 8601 strings so the shape is safe to send to the browser. */
+/** A public event. Dates are ISO 8601 strings so the shape is safe to send to the browser. Admin-only fields are not included. */
 export type EventRecord = {
   id: string;
   title: string;
@@ -21,7 +21,6 @@ export type EventRecord = {
   capacity: number;
   registeredCount: number;
   createdAt: string;
-  createdBy: string | null;
 };
 
 export type RegistrationRecord = {
