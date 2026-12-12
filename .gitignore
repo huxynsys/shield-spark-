@@ -19,3 +19,4 @@ next-env.d.ts
 *.key
 secrets/
 credentials*
+__pycache__/
