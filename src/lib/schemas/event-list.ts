@@ -9,7 +9,7 @@ export const eventListQuerySchema = z.object({
   cursor: z.string().max(300).optional(),
 });
 
-/** Firestore auto IDs are letters and digits. Rejecting anything else stops path tricks like "a/b". */
-export const eventIdSchema = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
+/** Event IDs are UUIDs (Postgres gen_random_uuid). Anything else is rejected before a database call. */
+export const eventIdSchema = z.uuid();
 
 export type EventListQuery = z.infer<typeof eventListQuerySchema>;

@@ -2,23 +2,15 @@ import { z } from "zod";
 
 /** Public values. They are bundled into the browser, so they must never hold secrets. */
 const clientSchema = z.object({
-  NEXT_PUBLIC_FIREBASE_API_KEY: z.string().min(1),
-  NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: z.string().min(1),
-  NEXT_PUBLIC_FIREBASE_PROJECT_ID: z.string().min(1),
-  NEXT_PUBLIC_FIREBASE_APP_ID: z.string().min(1),
   NEXT_PUBLIC_SITE_URL: z.url(),
+  NEXT_PUBLIC_SUPABASE_URL: z.url(),
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1),
 });
 
-/** Secrets. Only read these from server-only modules. */
+/** Secrets and the values the server needs to reach Supabase. Only read in server-only modules. */
 const serverSchema = z.object({
-  FIREBASE_ADMIN_PROJECT_ID: z.string().min(1),
-  FIREBASE_ADMIN_CLIENT_EMAIL: z.email(),
-  FIREBASE_ADMIN_PRIVATE_KEY: z
-    .string()
-    .min(1)
-    // .env files store line breaks as the two characters \n
-    .transform((key) => key.replace(/\\n/g, "\n"))
-    .refine((key) => key.includes("BEGIN PRIVATE KEY"), "must be a PEM private key"),
+  NEXT_PUBLIC_SUPABASE_URL: z.url(),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().min(20),
   ADMIN_SESSION_DAYS: z.coerce.number().int().min(1).max(14).default(5),
 });
 

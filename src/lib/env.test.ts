@@ -2,27 +2,24 @@ import { describe, expect, it } from "vitest";
 import { parseClientEnv, parseServerEnv } from "./env";
 
 const client = {
-  NEXT_PUBLIC_FIREBASE_API_KEY: "web-key",
-  NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: "demo.firebaseapp.com",
-  NEXT_PUBLIC_FIREBASE_PROJECT_ID: "demo",
-  NEXT_PUBLIC_FIREBASE_APP_ID: "1:1:web:1",
   NEXT_PUBLIC_SITE_URL: "http://localhost:3000",
+  NEXT_PUBLIC_SUPABASE_URL: "https://demo.supabase.co",
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: "anon-key",
 };
 
 const server = {
-  FIREBASE_ADMIN_PROJECT_ID: "demo",
-  FIREBASE_ADMIN_CLIENT_EMAIL: "svc@demo.iam.gserviceaccount.com",
-  FIREBASE_ADMIN_PRIVATE_KEY: "-----BEGIN PRIVATE KEY-----\\nTOP-SECRET\\n-----END PRIVATE KEY-----\\n",
+  NEXT_PUBLIC_SUPABASE_URL: "https://demo.supabase.co",
+  SUPABASE_SERVICE_ROLE_KEY: "service-role-key-TOP-SECRET-0123456789",
 };
 
 describe("parseClientEnv", () => {
   it("accepts a complete public config", () => {
-    expect(parseClientEnv(client).NEXT_PUBLIC_FIREBASE_PROJECT_ID).toBe("demo");
+    expect(parseClientEnv(client).NEXT_PUBLIC_SUPABASE_URL).toBe("https://demo.supabase.co");
   });
 
   it("names the missing variable", () => {
-    expect(() => parseClientEnv({ ...client, NEXT_PUBLIC_FIREBASE_API_KEY: undefined })).toThrow(
-      /NEXT_PUBLIC_FIREBASE_API_KEY/,
+    expect(() => parseClientEnv({ ...client, NEXT_PUBLIC_SUPABASE_ANON_KEY: undefined })).toThrow(
+      /NEXT_PUBLIC_SUPABASE_ANON_KEY/,
     );
   });
 
@@ -32,10 +29,8 @@ describe("parseClientEnv", () => {
 });
 
 describe("parseServerEnv", () => {
-  it("turns escaped \\n in the private key into real line breaks", () => {
-    const env = parseServerEnv(server);
-    expect(env.FIREBASE_ADMIN_PRIVATE_KEY).toContain("\n");
-    expect(env.FIREBASE_ADMIN_PRIVATE_KEY).not.toContain("\\n");
+  it("accepts a complete server config", () => {
+    expect(parseServerEnv(server).SUPABASE_SERVICE_ROLE_KEY).toContain("TOP-SECRET");
   });
 
   it("defaults the session length to 5 days and rejects values over 14", () => {
@@ -44,21 +39,20 @@ describe("parseServerEnv", () => {
     expect(() => parseServerEnv({ ...server, ADMIN_SESSION_DAYS: "30" })).toThrow(/ADMIN_SESSION_DAYS/);
   });
 
-  it("rejects a private key that is not a PEM key", () => {
-    expect(() => parseServerEnv({ ...server, FIREBASE_ADMIN_PRIVATE_KEY: "not-a-key" })).toThrow(
-      /FIREBASE_ADMIN_PRIVATE_KEY/,
-    );
+  it("rejects a service-role key that is missing or too short to be real", () => {
+    expect(() => parseServerEnv({ ...server, SUPABASE_SERVICE_ROLE_KEY: undefined })).toThrow(/SUPABASE_SERVICE_ROLE_KEY/);
+    expect(() => parseServerEnv({ ...server, SUPABASE_SERVICE_ROLE_KEY: "short" })).toThrow(/SUPABASE_SERVICE_ROLE_KEY/);
   });
 
   it("never puts secret values in the error message", () => {
     let message = "";
     try {
-      parseServerEnv({ ...server, FIREBASE_ADMIN_CLIENT_EMAIL: "bad", FIREBASE_ADMIN_PRIVATE_KEY: "TOP-SECRET-oops" });
+      parseServerEnv({ ...server, NEXT_PUBLIC_SUPABASE_URL: "not-a-url" });
     } catch (error) {
       message = String(error);
     }
-    expect(message).toMatch(/FIREBASE_ADMIN_CLIENT_EMAIL/);
+    expect(message).toMatch(/NEXT_PUBLIC_SUPABASE_URL/);
     expect(message).not.toContain("TOP-SECRET");
-    expect(message).not.toContain("bad,");
+    expect(message).not.toContain("not-a-url");
   });
 });

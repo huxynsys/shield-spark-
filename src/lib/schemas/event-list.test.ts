@@ -20,11 +20,11 @@ describe("eventListQuerySchema", () => {
 });
 
 describe("eventIdSchema", () => {
-  it("accepts Firestore style IDs", () => {
-    expect(eventIdSchema.safeParse("Zt3kQ9aB1cD2eF4gH5iJ").success).toBe(true);
+  it("accepts a UUID", () => {
+    expect(eventIdSchema.safeParse("3f2b8c1e-9d4a-4e7b-8a61-5c0d2f9e7b34").success).toBe(true);
   });
 
-  it.each(["", "a/b", "../x", "a b", "a".repeat(129), "id\n"])("rejects %j", (id) => {
+  it.each(["", "a/b", "../x", "a b", "123", "3f2b8c1e-9d4a-4e7b-8a61-5c0d2f9e7b34\n", "3f2b8c1e-9d4a-4e7b-8a61-5c0d2f9e7b34/x"])("rejects %j", (id) => {
     expect(eventIdSchema.safeParse(id).success).toBe(false);
   });
 });

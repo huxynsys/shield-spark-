@@ -5,7 +5,6 @@ inclusion: always
 # Tech
 
 Everything must be free. Do not add anything that needs a paid plan or a card.
-Note: the code still uses Firebase until spec task A1 moves it to Supabase.
 
 ## Stack (latest stable, exact versions pinned in package.json)
 - Next.js (App Router) + TypeScript (strict) + Tailwind CSS 4.

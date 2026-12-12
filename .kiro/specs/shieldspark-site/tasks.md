@@ -4,7 +4,7 @@ Each task takes 10-15 minutes, leaves the app running and ends with tests, lint 
 Already done from the demo spec: scaffold, theme, navbar, footer, button, hero, event and registration schemas.
 
 ## A. Supabase foundation
-- [ ] A1. Add `@supabase/supabase-js` (ask first). Migration 0001 (events, registrations, messages, RLS, indexes), env check, server client. Remove Firebase code, rules, env and packages. (R7)
+- [x] A1. Add `@supabase/supabase-js` (ask first). Migration 0001 (events, registrations, messages, RLS, indexes), env check, server client. Remove Firebase code, rules, env and packages. (R7)
 - [ ] A2. Update event schemas and types: category, speaker, platform, banner URL, registration deadline. (R2)
 - [ ] A3. Event repository and service: upcoming, past, by id, paging. (R2)
 - [ ] A4. Seed script, `GET /api/cron/keepalive` guarded by CRON_SECRET, `vercel.json` daily cron. (R7)
