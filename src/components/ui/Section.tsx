@@ -2,10 +2,14 @@ import type { ReactNode } from "react";
 
 type SectionProps = { id: string; title: string; children: ReactNode; className?: string };
 
-/** A page section with its own h2, so screen reader users can jump between sections. */
+/** A page section with its own h2, so screen reader users can jump between sections. The id also works as a link anchor (#id). */
 export function Section({ id, title, children, className }: SectionProps) {
   return (
-    <section aria-labelledby={`${id}-title`} className={["px-4 py-16 sm:px-6", className].filter(Boolean).join(" ")}>
+    <section
+      id={id}
+      aria-labelledby={`${id}-title`}
+      className={["scroll-mt-24 px-4 py-16 sm:px-6", className].filter(Boolean).join(" ")}
+    >
       <div className="mx-auto max-w-6xl">
         <h2 id={`${id}-title`} className="font-display text-2xl font-bold sm:text-3xl">
           {title}

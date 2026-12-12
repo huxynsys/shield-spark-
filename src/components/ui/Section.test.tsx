@@ -13,4 +13,13 @@ describe("Section", () => {
     expect(region).toContainElement(screen.getByRole("heading", { level: 2, name: "Who We Are" }));
     expect(region).toHaveTextContent("Hello");
   });
+
+  it("uses its id as a link anchor, so /page#who jumps to it", () => {
+    render(
+      <Section id="who" title="Who We Are">
+        <p>Hello</p>
+      </Section>,
+    );
+    expect(screen.getByRole("region", { name: "Who We Are" })).toHaveAttribute("id", "who");
+  });
 });
