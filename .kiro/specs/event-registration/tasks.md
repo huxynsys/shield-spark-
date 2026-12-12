@@ -7,7 +7,7 @@ There is no fixed deadline. The last task reserves 30 minutes for polish and dem
 - [x] 2. Build the responsive layout: floating pill navbar with mobile menu, footer, gradient button component. Add component tests. (R5)
 - [x] 3. Build the home hero (gradient headline, tagline from the PDF, "Browse events" button). (R3)
 - [x] 4. Add event types and zod schemas (event, registration) with tests. (R2, R4)
-- [ ] 5. Add Firebase setup: `lib/env.ts` validation, client and admin init (server-only), `.env.example`, `firestore.rules` (deny client writes). (R5)
+- [x] 5. Add Firebase setup: `lib/env.ts` validation, client and admin init (server-only), `.env.example`, `firestore.rules` (deny client writes). (R5)
 - [ ] 6. Add the event repository and service (list with paging, get by id), tests with a mocked repository. (R3)
 - [ ] 7. Add a seed script and build `/events` with the event card, paging and empty state. Test the components. (R3)
 - [ ] 8. Build `/events/[id]` with details and remaining spots, plus not-found handling. Test it. (R3)

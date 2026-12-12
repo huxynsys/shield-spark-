@@ -1,0 +1,22 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Events are public to read. Nobody can write from the browser;
+    // the server (Admin SDK) does every write and bypasses these rules.
+    match /events/{eventId} {
+      allow read: if true;
+      allow write: if false;
+
+      // Registrations hold names and emails: no client access at all.
+      match /registrations/{registrationId} {
+        allow read, write: if false;
+      }
+    }
+
+    // Everything else is denied.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
