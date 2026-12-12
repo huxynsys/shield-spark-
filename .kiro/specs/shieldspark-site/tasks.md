@@ -18,7 +18,7 @@ Already done from the demo spec: scaffold, theme, navbar, footer, button, hero, 
 - [x] B6. Collaborations page content (form arrives in D3). (R1)
 
 ## C. Events and registration
-- [ ] C1. `/events` with Upcoming, Past and empty states. (R2)
+- [x] C1. `/events` with Upcoming, Past and empty states. (R2)
 - [ ] C2. `/events/[id]` with banner, details, spots left, 404 handling. (R2)
 - [ ] C3. Migration 0003 `register_for_event` function and registration service. Test every rule. (R3)
 - [ ] C4. Rate limiter and Turnstile verification service, tested with mocked fetch. (R3, R4)
