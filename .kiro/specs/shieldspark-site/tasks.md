@@ -14,7 +14,7 @@ Already done from the demo spec: scaffold, theme, navbar, footer, button, hero, 
 - [x] B2. Navbar with the six links and no admin link, footer with social links from settings (hidden when empty). (R1)
 - [x] B3. Home sections: who we are, what we do, upcoming events, achievements, join community, contact. (R1)
 - [x] B4. About page from the PDF: story, vision, mission, values, name and logo meaning, objectives. (R1)
-- [ ] B5. Team page with "coming soon" when empty. (R1)
+- [x] B5. Team page with "coming soon" when empty. (R1)
 - [ ] B6. Collaborations page content (form arrives in D3). (R1)
 
 ## C. Events and registration
