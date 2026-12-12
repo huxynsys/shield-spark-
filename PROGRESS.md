@@ -1,13 +1,14 @@
 # Progress
-Spec: `shieldspark-site`. Groups A and B done (A1-A4, B1-B6). Next: C1 (/events with Upcoming and Past), waiting for "go".
+Spec: `shieldspark-site`. A1-A4, B1-B6, C1 done. Next: C2 (/events/[id] detail page), waiting for "go".
 ## Works
-- B6: `npm test` (363 tests, 37 files), `npm run lint`, `npx tsc --noEmit`, `npm run build` passed after the last edit.
-- /collaborations screenshots at 375px and 1280px on a production server: four sections, active nav link, no overflow seen.
-- One h1, no heading deeper than h3, description under 160 characters, no admin link (tests).
+- C1: `npm test` (386 tests, 40 files), `npm run lint`, `npx tsc --noEmit`, `npm run build` passed after the last edit.
+- `next start`: /events has `id="upcoming"` and `id="past"` sections; first page has no robots tag; `?upcoming=abc` has `noindex, follow`; title "Events | ShieldSpark".
+- 375px screenshot with no database: both sections show the short error message, no broken page.
+- Bad or edited page positions fall back to the first page; one list failing leaves the other working (tests).
 ## In progress
 - Nothing.
 ## Broken or blocked
-- No "previous collaborations" section: nothing to show yet (idea.md says "when available"). Send details to add it.
-- The inquiry form is task D3; until then the page links to /contact. /events and /contact still return 404.
+- Event cards link to /events/[id], which returns 404 until C2. /contact returns 404 until D2.
 - Never run against a real Supabase project: create it, run migrations 0001 and 0002, fill `.env.local`.
-- Keyword rule for secondary keywords undecided (G2). idea.md uncommitted; `.kiroignore` is yours to create.
+- Category filter and "Add to calendar" (.ics) are not in the task list yet. Say if you want them.
+- Keyword rule for secondary keywords undecided (G2). `.kiroignore` is yours to create.
