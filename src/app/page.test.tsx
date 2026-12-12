@@ -1,12 +1,45 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { EMPTY_SETTINGS } from "@/types/content";
+
+const { getAchievements, getSiteSettings } = vi.hoisted(() => ({ getAchievements: vi.fn(), getSiteSettings: vi.fn() }));
+vi.mock("@/server/services/content-service", () => ({ getAchievements, getSiteSettings }));
+vi.mock("@/components/features/FeaturedEvents", () => ({
+  FeaturedEvents: () => <section aria-label="Upcoming Events">featured events</section>,
+}));
+
 import HomePage from "./page";
 
 describe("HomePage", () => {
-  it("renders a main landmark with the hero and its only h1", () => {
-    render(<HomePage />);
-    expect(screen.getByRole("main")).toBeInTheDocument();
+  beforeEach(() => {
+    vi.resetAllMocks();
+    getAchievements.mockResolvedValue([]);
+    getSiteSettings.mockResolvedValue(EMPTY_SETTINGS);
+  });
+
+  it("has one main landmark, one h1, and no heading deeper than h3", async () => {
+    render(await HomePage());
+    expect(screen.getAllByRole("main")).toHaveLength(1);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(screen.queryAllByRole("heading", { level: 4 })).toHaveLength(0);
+  });
+
+  it("shows the sections in the planned order, leaving out empty ones", async () => {
+    render(await HomePage());
+    const titles = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(titles).toEqual(["Who We Are", "What We Do", "Get in Touch"]);
+  });
+
+  it("adds achievements and the community links when an admin has set them", async () => {
+    getAchievements.mockResolvedValue([{ id: "a1", label: "Webinars held", value: "12", sortOrder: 0 }]);
+    getSiteSettings.mockResolvedValue({ ...EMPTY_SETTINGS, linkedinUrl: "https://www.linkedin.com/company/shieldspark" });
+    render(await HomePage());
+    const titles = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(titles).toEqual(["Who We Are", "What We Do", "Our Achievements", "Join Our Community", "Get in Touch"]);
+  });
+
+  it("still renders when content is empty because the database is down", async () => {
+    render(await HomePage());
     expect(screen.getByRole("link", { name: "Browse events" })).toHaveAttribute("href", "/events");
   });
 });

@@ -9,6 +9,18 @@ describe("Button", () => {
     expect(screen.getByRole("link", { name: "Browse events" })).toHaveAttribute("href", "/events");
   });
 
+  it("opens external links in a new tab safely and says so to screen readers", () => {
+    render(<Button href="https://www.linkedin.com/company/shieldspark" external>LinkedIn</Button>);
+    const link = screen.getByRole("link", { name: "LinkedIn (opens in a new tab)" });
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
+  it("keeps internal links in the same tab", () => {
+    render(<Button href="/contact">Contact us</Button>);
+    expect(screen.getByRole("link", { name: "Contact us" })).not.toHaveAttribute("target");
+  });
+
   it("renders a button of type button by default and calls onClick", async () => {
     const onClick = vi.fn();
     render(<Button onClick={onClick}>Register</Button>);

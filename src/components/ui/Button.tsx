@@ -8,6 +8,8 @@ type ButtonProps = {
   variant?: Variant;
   className?: string;
   href?: string;
+  /** For links to other sites: opens a new tab safely and tells screen readers so. */
+  external?: boolean;
   type?: "button" | "submit";
   disabled?: boolean;
   onClick?: MouseEventHandler<HTMLElement>;
@@ -26,12 +28,21 @@ export function Button({
   variant = "primary",
   className,
   href,
+  external,
   type = "button",
   disabled,
   onClick,
 }: ButtonProps) {
   const classes = [BASE, VARIANTS[variant], className].filter(Boolean).join(" ");
 
+  if (href && external) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={classes} onClick={onClick}>
+        {children}{" "}
+        <span className="sr-only">(opens in a new tab)</span>
+      </a>
+    );
+  }
   if (href) {
     return (
       <Link href={href} className={classes} onClick={onClick}>

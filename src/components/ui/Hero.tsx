@@ -3,7 +3,7 @@ import { Button } from "./Button";
 
 export function Hero() {
   return (
-    <section className="relative isolate flex flex-1 flex-col items-center justify-center overflow-hidden px-4 pb-16 pt-32 text-center sm:px-6">
+    <section className="relative isolate flex min-h-[min(85dvh,44rem)] flex-col items-center justify-center overflow-hidden px-4 pb-16 pt-32 text-center sm:px-6">
       <div
         aria-hidden="true"
         className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,var(--color-surface-deep),transparent_65%)]"
