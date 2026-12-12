@@ -11,7 +11,7 @@ const orbitron = Orbitron({ variable: "--font-orbitron", subsets: ["latin"] });
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "ShieldSpark | Student Cybersecurity Community",
+  title: { default: "ShieldSpark | Student Cybersecurity Community", template: "%s | ShieldSpark" },
   description:
     "ShieldSpark is a student cybersecurity community. Find cyber security webinars, CTFs and workshops, and register.",
 };
