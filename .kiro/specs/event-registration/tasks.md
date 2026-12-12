@@ -1,3 +1,5 @@
+> SUPERSEDED by `.kiro/specs/shieldspark-site`. Kept for history. Tasks 1-4 are done and carried over; 5-6 are replaced by Supabase tasks A1-A3.
+
 # Tasks: Event registration demo flow
 
 Each task takes 10-15 minutes and leaves the app running with tests passing.
