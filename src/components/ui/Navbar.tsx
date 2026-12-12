@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { LOGIN_LINK, NAV_LINKS, SITE_NAME } from "@/lib/nav";
+import { NAV_LINKS, SITE_NAME } from "@/lib/nav";
 import { Button } from "./Button";
 
 const MENU_ID = "mobile-menu";
@@ -51,9 +51,6 @@ export function Navbar() {
         </ul>
 
         <div className="flex items-center gap-2">
-          <Link href={LOGIN_LINK.href} className={`${linkClass(isActive(LOGIN_LINK.href))} hidden md:inline-flex`}>
-            {LOGIN_LINK.label}
-          </Link>
           <button
             type="button"
             aria-expanded={open}
@@ -74,7 +71,7 @@ export function Navbar() {
           id={MENU_ID}
           className="mt-2 flex flex-col gap-1 rounded-2xl border border-white/10 bg-surface/95 p-3 backdrop-blur md:hidden"
         >
-          {[...NAV_LINKS, LOGIN_LINK].map(({ label, href }) => (
+          {NAV_LINKS.map(({ label, href }) => (
             <li key={href}>
               <Link
                 href={href}

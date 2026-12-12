@@ -13,7 +13,13 @@ describe("Navbar", () => {
     render(<Navbar />);
     expect(screen.getByRole("link", { name: "Events" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Home" })).not.toHaveAttribute("aria-current");
-    expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/admin/login");
+  });
+
+  it("never links to the admin area, on desktop or in the mobile menu", async () => {
+    const { container } = render(<Navbar />);
+    await userEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    expect(container.querySelector('a[href^="/admin"]')).toBeNull();
+    expect(screen.queryByRole("link", { name: /log ?in/i })).not.toBeInTheDocument();
   });
 
   it("only marks Home active on the home page", () => {
