@@ -4,6 +4,9 @@ import { Footer } from "@/components/ui/Footer";
 import { Navbar } from "@/components/ui/Navbar";
 import "./globals.css";
 
+/** The footer reads admin-edited links. Refresh hourly; saving in the admin area will refresh sooner (task E9). */
+export const revalidate = 3600;
+
 const orbitron = Orbitron({ variable: "--font-orbitron", subsets: ["latin"] });
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 

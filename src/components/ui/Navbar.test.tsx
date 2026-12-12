@@ -22,6 +22,26 @@ describe("Navbar", () => {
     expect(screen.queryByRole("link", { name: /log ?in/i })).not.toBeInTheDocument();
   });
 
+  it("lists the six main pages in order", () => {
+    render(<Navbar />);
+    const desktop = screen.getByRole("navigation", { name: "Main" }).querySelector("ul");
+    const links = [...(desktop?.querySelectorAll("a") ?? [])].map((a) => [a.textContent, a.getAttribute("href")]);
+    expect(links).toEqual([
+      ["Home", "/"],
+      ["About Us", "/about"],
+      ["Our Team", "/team"],
+      ["Events", "/events"],
+      ["Collaborations", "/collaborations"],
+      ["Contact Us", "/contact"],
+    ]);
+  });
+
+  it("keeps Events highlighted on an event detail page", () => {
+    pathname.mockReturnValue("/events/3f2b8c1e-9d4a-4e7b-8a61-5c0d2f9e7b34");
+    render(<Navbar />);
+    expect(screen.getByRole("link", { name: "Events" })).toHaveAttribute("aria-current", "page");
+  });
+
   it("only marks Home active on the home page", () => {
     pathname.mockReturnValue("/");
     render(<Navbar />);
