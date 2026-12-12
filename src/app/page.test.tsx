@@ -3,10 +3,10 @@ import { describe, expect, it } from "vitest";
 import HomePage from "./page";
 
 describe("HomePage", () => {
-  it("shows the site name as the only h1 and the tagline", () => {
+  it("renders a main landmark with the hero and its only h1", () => {
     render(<HomePage />);
+    expect(screen.getByRole("main")).toBeInTheDocument();
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("ShieldSpark");
-    expect(screen.getByText("Learn | Build | Secure | Innovate")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Browse events" })).toHaveAttribute("href", "/events");
   });
 });
