@@ -4,11 +4,12 @@
     {
       "name": "Check packages before install",
       "trigger": "PreToolUse",
-      "description": "Before any shell command that installs packages, verify every package exists and is widely used.",
+      "description": "Runs a script on shell commands. The script stays silent unless the command installs packages, then it checks each package exists and has real downloads.",
       "matcher": "execute_bash|bash|shell",
       "action": {
-        "type": "agent",
-        "prompt": "If the shell command you are about to run installs packages (npm, pnpm, yarn, pip, uv, poetry: install, add, i), first check EACH package name: run `npm view <name> name version` and check its weekly downloads at https://api.npmjs.org/downloads/point/last-week/<name>. If a package does not exist, is misspelled, is brand new, or has very low downloads, STOP and ask me before installing. Also confirm tech.md allows the package, otherwise ask first. Never invent package names."
+        "type": "command",
+        "command": "node .kiro/hooks/check-packages.mjs",
+        "timeout": 60
       }
     }
   ]

@@ -4,8 +4,8 @@
     {
       "name": "Check new UI against design rules",
       "trigger": "PostFileCreate",
-      "description": "When a new page or component is created, verify it follows design.md and ux.md.",
-      "matcher": "src/(app|components)/.*\\.tsx$",
+      "description": "When a new page or component (not a test) is created, verify it follows design.md and ux.md.",
+      "matcher": "src/(app|components)/.*(?<!\\.test)\\.tsx$",
       "action": {
         "type": "agent",
         "prompt": "A new UI file was created. Check it against .kiro/steering/design.md and ux.md: theme tokens only (no raw hex), Orbitron for headings and Inter for body, mobile-first responsive classes, tap targets of at least 44px, visible focus, semantic HTML, headings h1 to h3 only (h4 if needed), one h1 per page. Check seo.md for public pages. Fix any violation in this file only, and make sure it has a test."

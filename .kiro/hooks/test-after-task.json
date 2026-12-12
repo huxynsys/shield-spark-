@@ -4,10 +4,10 @@
     {
       "name": "Run tests after each task",
       "trigger": "PostTaskExec",
-      "description": "After a spec task finishes, run all checks and fix failures before the next task.",
+      "description": "After a spec task that changed code, run all checks and fix failures before the next task.",
       "action": {
         "type": "agent",
-        "prompt": "A task just finished. Before starting the next task, run `npm test`, `npm run lint` and `npx tsc --noEmit`. If anything fails, fix the code (not the test, unless the test is wrong) and rerun until all pass. Report exactly which commands you ran and their results. If the same failure persists after two attempts, stop and follow vibe-rules.md."
+        "prompt": "Only if this task changed code or config (check `git status --short` and `git diff --stat HEAD`), run `npm test`, `npm run lint` and `npx tsc --noEmit`. If the task changed only docs or steering files, or you already ran all three after your last code change, skip them and say nothing about this hook. If anything fails, fix the code (not the test, unless the test is wrong) and rerun until all pass. Report exactly which commands you ran and their results. If the same failure persists after two attempts, stop and follow vibe-rules.md."
       }
     }
   ]
