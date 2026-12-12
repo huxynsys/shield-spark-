@@ -21,7 +21,7 @@ for (const seg of segments) {
     console.error("Python package install detected. Ask the user and verify each package on pypi.org first.");
     process.exit(2);
   }
-  const m = seg.match(jsInstall);
+  const m = seg.replace(/\d*>&\d+|\d*>>?\s*\S+|<\s*\S+/g, " ").match(jsInstall);
   if (!m) continue;
   for (const tok of m[3].trim().split(/\s+/).filter(Boolean)) {
     if (tok.startsWith("-")) continue;
