@@ -25,6 +25,9 @@ Already done from the demo spec: scaffold, theme, navbar, footer, button, hero, 
 - [ ] C5. `POST /api/events/[id]/registrations`: valid, invalid, duplicate, full, closed, spam, rate-limited. (R3)
 - [ ] C6. Turnstile widget (loads only on form pages) and the registration form with confirmation. (R3)
 
+- [ ] C7. Category filter on `/events`: `?category=` (validated against the three categories), links above both lists, passed through the service and repository, shareable and noindex when filtered. (R2)
+- [ ] C8. "Add to calendar": `GET /api/events/[id]/calendar` builds an escaped .ics (CRLF lines, UID, DTSTAMP, UTC times) and the event page links to it. (R3)
+
 ## D. Forms and email
 - [ ] D1. Message schema, repository, service, `POST /api/contact` and `/api/collaborations`. (R4)
 - [ ] D2. Contact page with form and official channels. (R4)
@@ -49,7 +52,7 @@ Already done from the demo spec: scaffold, theme, navbar, footer, button, hero, 
 
 ## G. Finish
 - [ ] G1. Security headers and CSP (Supabase, Turnstile, Gemini), `npm audit`, secret scan of the build. (R7)
-- [ ] G2. SEO per seo.md: metadata, robots, sitemap, JSON-LD, Open Graph, keyword density test, Lighthouse. (R7)
+- [ ] G2. SEO per seo.md: metadata, robots, sitemap, JSON-LD, Open Graph, site-wide keyword density test (report shortfalls, never pad), Lighthouse. (R7)
 - [ ] G3. Playwright: visitor flows, admin flow, forms, chatbot. (R1-R6)
 - [ ] G4. Responsive and accessibility pass at 375px and 1280px, ux.md check, reviewer agent. (R7)
 - [ ] G5. README, setup guide for Supabase, Turnstile, Gemini and email, deploy to Vercel (ask first). (R7)

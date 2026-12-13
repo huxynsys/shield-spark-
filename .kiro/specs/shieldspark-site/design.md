@@ -35,7 +35,7 @@ Email and Gemini are called with plain fetch from server code only.
 ## Routes
 - Pages: `/`, `/about`, `/team`, `/events`, `/events/[id]`, `/collaborations`, `/contact`,
   `/admin/login`, `/admin`, `/admin/events/new`, `/admin/events/[id]`, `/admin/inbox`, `/admin/registrations`, `/admin/team`, `/admin/settings`.
-- API: `POST /api/events/[id]/registrations`, `POST /api/contact`, `POST /api/collaborations`,
+- API: `POST /api/events/[id]/registrations`, `GET /api/events/[id]/calendar` (.ics), `POST /api/contact`, `POST /api/collaborations`,
   `POST /api/chat`, `POST /api/admin/session`, `/api/admin/events`, `/api/admin/team`, `/api/admin/settings`, `GET /api/cron/keepalive`.
 
 ## Testing

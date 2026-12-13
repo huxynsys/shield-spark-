@@ -27,7 +27,8 @@ goes to the official address through a free email service. A failed email never 
 
 ## Also in scope
 Hidden admin area (no public link): create, edit and delete events with banner upload, read
-messages, view registrations, export CSV, edit team, social links, contact email and achievements. Gemini chatbot that recommends events and explains the site.
+messages, view registrations, export CSV, edit team, social links, contact email and achievements.
+Visitors can filter events by category and add an event to their calendar (.ics file, no email service). Gemini chatbot that recommends events and explains the site.
 
 ## Out of scope (later)
 Dedicated CTF platform, learning resources, blog, member dashboard, student accounts, payments.
