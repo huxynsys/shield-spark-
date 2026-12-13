@@ -1,12 +1,11 @@
 # Progress
-Spec: `shieldspark-site`. Done: A1-A4, B1-B6, C1. Next: C2 (/events/[id]), waiting for "go".
+Spec: `shieldspark-site`. A1-A4, B1-B6, C1-C2 done. Next: C3 (register_for_event SQL function and service), waiting for "go".
 ## Works
-- C1 checks passed before commit 9ae8987: 386 tests, lint, tsc, build; production server showed anchors, noindex on paged views.
-- `.kiro/steering/efficiency.md` added (3ec3772, 1.7 KB); docs only, no tests run.
+- C2: 409 tests, lint, tsc, build passed after the last edit. Real server: `/events/abc` and `/nope` return 404 with the friendly page.
+- Detail layout checked at 375px and 1280px with sample data; banner height cap and back-link spacing fixed afterwards and not re-screenshotted.
 ## In progress
 - Nothing.
 ## Broken or blocked
-- Open question: is the 3 KB always-on limit per file or total? Always-on files total 13.6 KB (largest 2.3 KB).
-- Event cards link to /events/[id] (404 until C2); /contact 404 until D2.
-- Never run against a real Supabase project: create it, run migrations 0001 and 0002, fill `.env.local`.
-- Category filter and .ics calendar link not in the task list; secondary keyword density rule undecided (G2). `.kiroignore` is yours to create.
+- The Register section shows status text only; the form is task C6. `/contact` is 404 until D2.
+- Never run against a real Supabase project (needs your setup, see chat list).
+- Open: 3 KB always-on limit per file or total (now 13.6 KB); category filter and .ics link not planned; secondary keyword rule (G2).
