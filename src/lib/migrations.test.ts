@@ -56,4 +56,13 @@ describe("supabase migrations", () => {
     expect(sql).toMatch(/unique \(event_id, email\)/);
     expect(sql).toMatch(/email = lower\(email\)/);
   });
+
+  it("grant the server role every table and the public roles read access to public tables only", () => {
+    const grants = [...sql.matchAll(/grant (select|all) on public\.(\w+) to ([\w, ]+);/g)];
+    const server = grants.filter(([, , , roles]) => roles.trim() === "service_role").map(([, , table]) => table);
+    expect(server.sort()).toEqual([...tables].sort());
+    const publicGrants = grants.filter(([, , , roles]) => /anon|authenticated/.test(roles));
+    for (const [, privilege] of publicGrants) expect(privilege).toBe("select");
+    expect(publicGrants.map(([, , table]) => table).sort()).toEqual(["achievements", "events", "site_settings", "team_members"]);
+  });
 });
