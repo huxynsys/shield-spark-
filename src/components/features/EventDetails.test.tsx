@@ -1,0 +1,98 @@
+import { render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { EventRecord } from "@/types/event";
+
+vi.mock("next/image", () => ({
+  default: ({ src, alt, width, height }: { src: string; alt: string; width: number; height: number }) => (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt={alt} width={width} height={height} />
+  ),
+}));
+
+import { EventDetails } from "./EventDetails";
+
+const NOW = new Date("2099-01-10T12:00:00Z");
+const event = (patch: Partial<EventRecord> = {}): EventRecord => ({
+  id: "3f2b8c1e-9d4a-4e7b-8a61-5c0d2f9e7b34",
+  title: "Intro to Capture The Flag",
+  category: "ctf",
+  description: "First line.\nSecond line <b>not bold</b>.",
+  startsAt: "2099-01-20T10:00:00Z",
+  platform: "Google Meet",
+  speaker: "Dr. Asha Rao",
+  bannerUrl: null,
+  registrationDeadline: "2099-01-18T10:00:00Z",
+  capacity: 10,
+  registeredCount: 4,
+  createdAt: "2098-12-01T00:00:00Z",
+  ...patch,
+});
+const show = (patch: Partial<EventRecord> = {}, timeZone = "UTC") =>
+  render(<EventDetails event={event(patch)} timeZone={timeZone} now={NOW} />);
+const details = () => screen.getByRole("region", { name: "Event details" });
+
+describe("EventDetails", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("has one h1 with the title, h2 sections, nothing deeper, and a way back to all events", () => {
+    show();
+    expect(screen.getByRole("heading", { level: 1, name: "Intro to Capture The Flag" })).toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["About this event", "Event details", "Register"]);
+    expect(screen.queryAllByRole("heading", { level: 3 })).toHaveLength(0);
+    expect(screen.getByRole("link", { name: "All events" })).toHaveAttribute("href", "/events");
+  });
+
+  it("shows the description as text, keeping line breaks and never as HTML", () => {
+    show();
+    const about = screen.getByRole("region", { name: "About this event" });
+    expect(about).toHaveTextContent("Second line <b>not bold</b>.");
+    expect(about.querySelector("b")).toBeNull();
+    expect(about.querySelector("p")).toHaveClass("whitespace-pre-line");
+  });
+
+  it("lists when, where, speaker, deadline and availability, with times in the site time zone", () => {
+    show({}, "Asia/Kolkata");
+    const panel = within(details());
+    expect(panel.getByText("When").nextSibling).toHaveTextContent("Tue 20 Jan 2099, 3:30 PM GMT+5:30");
+    expect(panel.getByText("When").nextSibling?.firstChild).toHaveAttribute("datetime", "2099-01-20T10:00:00Z");
+    expect(panel.getByText("Where").nextSibling).toHaveTextContent("Google Meet");
+    expect(panel.getByText("Speaker").nextSibling).toHaveTextContent("Dr. Asha Rao");
+    expect(panel.getByText("Registration closes").nextSibling).toHaveTextContent("Sun 18 Jan 2099, 3:30 PM GMT+5:30");
+    expect(panel.getByText("Availability").nextSibling).toHaveTextContent("6 spots left");
+  });
+
+  it("leaves out the speaker row when there is no speaker", () => {
+    show({ speaker: null });
+    expect(within(details()).queryByText("Speaker")).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["open", {}, "Registration is open until Sun 18 Jan 2099, 10:00 AM UTC."],
+    ["full", { registeredCount: 10 }, "This event is full."],
+    ["closed", { registrationDeadline: "2099-01-09T10:00:00Z" }, "Registration closed on Fri 9 Jan 2099, 10:00 AM UTC."],
+    ["past", { startsAt: "2099-01-05T10:00:00Z", registrationDeadline: "2099-01-04T10:00:00Z" }, "This event has already taken place."],
+  ])("explains the %s state in the Register section", (_state, patch, text) => {
+    show(patch);
+    expect(within(screen.getByRole("region", { name: "Register" })).getByText(text)).toBeInTheDocument();
+  });
+
+  it("shows no image when the event has no banner", () => {
+    show();
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  });
+
+  it("renders an uploaded banner from our own storage only", () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://abcd.supabase.co");
+    const own = "https://abcd.supabase.co/storage/v1/object/public/site-images/ctf.webp";
+    const { unmount } = show({ bannerUrl: own });
+    expect(screen.getByRole("img", { name: "Intro to Capture The Flag banner" })).toHaveAttribute("src", own);
+    unmount();
+    show({ bannerUrl: "https://evil.example.com/x.png" });
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  });
+
+  it("never links to the admin area", () => {
+    show();
+    expect(document.querySelector('a[href^="/admin"]')).toBeNull();
+  });
+});
