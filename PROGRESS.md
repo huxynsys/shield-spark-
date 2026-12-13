@@ -1,14 +1,12 @@
 # Progress
-Spec: `shieldspark-site`. A1-A4, B1-B6, C1 done. Next: C2 (/events/[id] detail page), waiting for "go".
+Spec: `shieldspark-site`. Done: A1-A4, B1-B6, C1. Next: C2 (/events/[id]), waiting for "go".
 ## Works
-- C1: `npm test` (386 tests, 40 files), `npm run lint`, `npx tsc --noEmit`, `npm run build` passed after the last edit.
-- `next start`: /events has `id="upcoming"` and `id="past"` sections; first page has no robots tag; `?upcoming=abc` has `noindex, follow`; title "Events | ShieldSpark".
-- 375px screenshot with no database: both sections show the short error message, no broken page.
-- Bad or edited page positions fall back to the first page; one list failing leaves the other working (tests).
+- C1 checks passed before commit 9ae8987: 386 tests, lint, tsc, build; production server showed anchors, noindex on paged views.
+- `.kiro/steering/efficiency.md` added (3ec3772, 1.7 KB); docs only, no tests run.
 ## In progress
 - Nothing.
 ## Broken or blocked
-- Event cards link to /events/[id], which returns 404 until C2. /contact returns 404 until D2.
+- Open question: is the 3 KB always-on limit per file or total? Always-on files total 13.6 KB (largest 2.3 KB).
+- Event cards link to /events/[id] (404 until C2); /contact 404 until D2.
 - Never run against a real Supabase project: create it, run migrations 0001 and 0002, fill `.env.local`.
-- Category filter and "Add to calendar" (.ics) are not in the task list yet. Say if you want them.
-- Keyword rule for secondary keywords undecided (G2). `.kiroignore` is yours to create.
+- Category filter and .ics calendar link not in the task list; secondary keyword density rule undecided (G2). `.kiroignore` is yours to create.
