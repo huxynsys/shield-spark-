@@ -20,7 +20,7 @@ Already done from the demo spec: scaffold, theme, navbar, footer, button, hero, 
 ## C. Events and registration
 - [x] C1. `/events` with Upcoming, Past and empty states. (R2)
 - [x] C2. `/events/[id]` with banner, details, spots left, 404 handling. (R2)
-- [ ] C3. Migration 0003 `register_for_event` function and registration service. Test every rule. (R3)
+- [x] C3. Migration 0003 `register_for_event` function and registration service. Test every rule. (R3)
 - [ ] C4. Rate limiter and Turnstile verification service, tested with mocked fetch. (R3, R4)
 - [ ] C5. `POST /api/events/[id]/registrations`: valid, invalid, duplicate, full, closed, spam, rate-limited. (R3)
 - [ ] C6. Turnstile widget (loads only on form pages) and the registration form with confirmation. (R3)
