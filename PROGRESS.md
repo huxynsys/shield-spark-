@@ -1,12 +1,11 @@
 # Progress
-Spec: `shieldspark-site`. Done: A1-A4, B1-B6, C1-C2. Next: C3 (register_for_event function), waiting for "go" and a working seed.
+Spec: `shieldspark-site`. Done: A1-A4, B1-B6, C1-C3. Next: C4 (rate limiter and Turnstile check), waiting for "go".
 ## Works
-- Last full run: 410 tests, lint, tsc, build passed (commits 7448728 grants migration, 4b0d22d seed errors, 29fdbb2 plan, 1dd8b4f steering).
-- `.env.local` has all 12 names set (checked names only, not values). Seed dry run lists 4 sample events.
-- Plan now has C7 (category filter) and C8 (.ics link); keyword density is site-wide (seo.md); 3 KB limit is per file.
+- C3: full suite, lint, tsc, build passed. `npm run test:sql` (local Docker Postgres): 4 migrations, 19 checks, race of 12 people for 3 spots gave exactly 3.
+- Seed already inserted sample events into your Supabase project (the seed reports they exist), so 0001-0003 are applied there.
 ## In progress
 - Nothing.
 ## Broken or blocked
-- Live seed fails with "permission denied for table events" until you run `supabase/migrations/0003_grants.sql` in the SQL editor (0001 and 0002 first if not run).
-- `.kiroignore` exists but is empty (0 lines); content was given in chat. Untracked.
-- Never verified against the live database yet: no read or insert has succeeded.
+- `supabase/migrations/0004_register_function.sql` is NOT yet run in your Supabase SQL editor; registration fails there until you run it.
+- Nothing has read events from your live project through the website yet (needs `npm run dev` check).
+- `.kiroignore` is still empty and untracked (content was given in chat).
