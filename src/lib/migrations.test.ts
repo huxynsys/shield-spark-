@@ -74,4 +74,10 @@ describe("supabase migrations", () => {
     expect(sql).toMatch(/grant execute on function public\.register_for_event\(uuid, text, text\) to service_role/);
     expect(sql).not.toMatch(/security definer/i);
   });
+
+  it("keep the rate limit table and function server-only", () => {
+    expect(sql).toMatch(/revoke all on public\.rate_limits from anon, authenticated/);
+    expect(sql).toMatch(/revoke all on function public\.rate_limit_hit\(text, integer, integer\) from public, anon, authenticated/);
+    expect(sql).toMatch(/grant execute on function public\.rate_limit_hit\(text, integer, integer\) to service_role/);
+  });
 });
