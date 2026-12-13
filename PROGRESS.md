@@ -1,11 +1,12 @@
 # Progress
-Spec: `shieldspark-site`. A1-A4, B1-B6, C1-C2 done. Next: C3 (register_for_event SQL function and service), waiting for "go".
+Spec: `shieldspark-site`. Done: A1-A4, B1-B6, C1-C2. Next: C3 (register_for_event function), waiting for "go" and a working seed.
 ## Works
-- C2: 409 tests, lint, tsc, build passed after the last edit. Real server: `/events/abc` and `/nope` return 404 with the friendly page.
-- Detail layout checked at 375px and 1280px with sample data; banner height cap and back-link spacing fixed afterwards and not re-screenshotted.
+- Last full run: 410 tests, lint, tsc, build passed (commits 7448728 grants migration, 4b0d22d seed errors, 29fdbb2 plan, 1dd8b4f steering).
+- `.env.local` has all 12 names set (checked names only, not values). Seed dry run lists 4 sample events.
+- Plan now has C7 (category filter) and C8 (.ics link); keyword density is site-wide (seo.md); 3 KB limit is per file.
 ## In progress
 - Nothing.
 ## Broken or blocked
-- The Register section shows status text only; the form is task C6. `/contact` is 404 until D2.
-- Never run against a real Supabase project (needs your setup, see chat list).
-- Open: 3 KB always-on limit per file or total (now 13.6 KB); category filter and .ics link not planned; secondary keyword rule (G2).
+- Live seed fails with "permission denied for table events" until you run `supabase/migrations/0003_grants.sql` in the SQL editor (0001 and 0002 first if not run).
+- `.kiroignore` exists but is empty (0 lines); content was given in chat. Untracked.
+- Never verified against the live database yet: no read or insert has succeeded.
