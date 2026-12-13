@@ -65,4 +65,13 @@ describe("supabase migrations", () => {
     for (const [, privilege] of publicGrants) expect(privilege).toBe("select");
     expect(publicGrants.map(([, , table]) => table).sort()).toEqual(["achievements", "events", "site_settings", "team_members"]);
   });
+
+  it("make register_for_event lock the event, check duplicates before capacity, and allow only the server role", () => {
+    expect(sql).toMatch(/create or replace function public\.register_for_event/);
+    expect(sql).toMatch(/from public\.events where id = p_event_id for update/);
+    expect(sql.indexOf("'duplicate'")).toBeLessThan(sql.indexOf("'full'"));
+    expect(sql).toMatch(/revoke all on function public\.register_for_event\(uuid, text, text\) from public, anon, authenticated/);
+    expect(sql).toMatch(/grant execute on function public\.register_for_event\(uuid, text, text\) to service_role/);
+    expect(sql).not.toMatch(/security definer/i);
+  });
 });
