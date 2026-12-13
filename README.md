@@ -12,7 +12,7 @@ cp .env.example .env.local   # fill in your values; never commit this file
 npm run dev                  # http://localhost:3000
 ```
 
-Database: in the Supabase SQL editor run `supabase/migrations/0001_init.sql`, `0002_site_content.sql` and `0003_grants.sql`, in that order. Supabase no longer grants new tables to the API roles automatically, so 0003 is required.
+Database: in the Supabase SQL editor run `supabase/migrations/0001_init.sql`, `0002_site_content.sql`, `0003_grants.sql` and `0004_register_function.sql`, in that order. Supabase no longer grants new tables to the API roles automatically, so 0003 is required. `npm run test:sql` checks all migrations and the registration rules in a throwaway local Postgres (needs Docker; it never touches your project).
 
 Other commands: `npm test`, `npm run test:e2e`, `npm run lint`, `npm run build`.
 
