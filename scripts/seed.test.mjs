@@ -10,10 +10,12 @@ function fakeClient({ existing = 0, countError = null, insertError = null, delet
   const client = {
     from: (table) => ({
       select: (columns, options) => ({
-        like: async (column, pattern) => {
-          calls.push(["count", table, column, pattern, options]);
-          return { count: existing, error: countError };
-        },
+        like: (column, pattern) => ({
+          limit: async () => {
+            calls.push(["count", table, column, pattern, options]);
+            return { count: existing, error: countError };
+          },
+        }),
       }),
       insert: async (rows) => {
         calls.push(["insert", table, rows]);
@@ -125,6 +127,10 @@ describe("runSeed", () => {
     const countFailed = setup(["--confirm"], { countError: { message: "no table" } });
     expect(await countFailed.run()).toBe(1);
     expect(countFailed.lines.join("\n")).toContain("migration 0001");
+
+    const emptyMessage = setup(["--confirm"], { countError: { message: "", code: "PGRST205" } });
+    expect(await emptyMessage.run()).toBe(1);
+    expect(emptyMessage.lines.join("\n")).toContain("PGRST205");
 
     const deleteFailed = setup(["--clear", "--confirm"], { deleteResult: { count: null, error: { message: "denied" } } });
     expect(await deleteFailed.run()).toBe(1);

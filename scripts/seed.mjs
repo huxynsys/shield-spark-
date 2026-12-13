@@ -81,6 +81,8 @@ export const toRow = (event) => ({
   capacity: event.capacity,
 });
 
+const describe = (error) => error.message || error.code || "no details from the database";
+
 /** Runs the seed. Returns the exit code. Dependencies are passed in so tests need no network. */
 export async function runSeed({ args, env, log = console.log, makeClient = createClient, now = new Date() }) {
   const unknown = args.filter((arg) => !KNOWN_FLAGS.includes(arg));
@@ -121,16 +123,17 @@ export async function runSeed({ args, env, log = console.log, makeClient = creat
   if (clear) {
     const { error, count } = await client.from("events").delete({ count: "exact" }).like("title", pattern);
     if (error) {
-      log(`Delete failed: ${error.message}`);
+      log(`Delete failed: ${describe(error)}`);
       return 1;
     }
     log(`Deleted ${count ?? 0} sample events.`);
     return 0;
   }
 
-  const existing = await client.from("events").select("id", { count: "exact", head: true }).like("title", pattern);
+  // A normal GET (not HEAD): a HEAD request has no body, so a failure would come back with an empty message.
+  const existing = await client.from("events").select("id", { count: "exact" }).like("title", pattern).limit(1);
   if (existing.error) {
-    log(`Could not check existing events: ${existing.error.message}. Has migration 0001 been run?`);
+    log(`Could not check existing events: ${describe(existing.error)}. Has migration 0001 been run?`);
     return 1;
   }
   if ((existing.count ?? 0) > 0) {
@@ -140,7 +143,7 @@ export async function runSeed({ args, env, log = console.log, makeClient = creat
 
   const { error } = await client.from("events").insert(events.map(toRow));
   if (error) {
-    log(`Insert failed: ${error.message}`);
+    log(`Insert failed: ${describe(error)}`);
     return 1;
   }
   log(`Inserted ${events.length} sample events.`);
