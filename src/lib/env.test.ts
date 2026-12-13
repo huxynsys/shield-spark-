@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseClientEnv, parseCronEnv, parseServerEnv } from "./env";
+import { parseClientEnv, parseCronEnv, parseServerEnv, parseTurnstileEnv } from "./env";
 
 const client = {
   NEXT_PUBLIC_SITE_URL: "http://localhost:3000",
@@ -72,5 +72,20 @@ describe("parseCronEnv", () => {
     }
     expect(message).toMatch(/CRON_SECRET/);
     expect(message).not.toContain("short-secret");
+  });
+});
+
+describe("parseTurnstileEnv", () => {
+  it("accepts a secret and rejects a missing or tiny one without printing it", () => {
+    expect(parseTurnstileEnv({ TURNSTILE_SECRET_KEY: "0x4AAAAAAA-secret-value" }).TURNSTILE_SECRET_KEY).toBe("0x4AAAAAAA-secret-value");
+    expect(() => parseTurnstileEnv({})).toThrow(/TURNSTILE_SECRET_KEY/);
+    let message = "";
+    try {
+      parseTurnstileEnv({ TURNSTILE_SECRET_KEY: "tiny" });
+    } catch (error) {
+      message = String(error);
+    }
+    expect(message).toMatch(/TURNSTILE_SECRET_KEY/);
+    expect(message).not.toContain("tiny");
   });
 });
