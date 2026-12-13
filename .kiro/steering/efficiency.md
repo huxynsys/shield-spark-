@@ -17,7 +17,7 @@ inclusion: always
 - Before a live test, kill the old server by port or name and confirm the port is free.
 
 ## Context
-- Always-on rules stay under 3 KB. Long guidance goes in files that load only when relevant.
+- Each always-on rules file stays under 3 KB. Long guidance goes in files that load only when relevant.
 - Cite path:line, don't paste code. State each fact once (README or spec) and link to it.
 - When a task ends or the chat is long, suggest a fresh chat with a 5-line handoff: goal, state, next step, key files, open questions.
 
