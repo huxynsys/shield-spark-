@@ -3,6 +3,7 @@ import { registrationStatus, statusLabel } from "@/lib/event-status";
 import { formatEventDate } from "@/lib/format-date";
 import { EVENT_CATEGORY_LABELS, type EventRecord } from "@/types/event";
 import { EventBanner } from "./EventBanner";
+import { RegistrationForm } from "./RegistrationForm";
 
 type EventDetailsProps = { event: EventRecord; timeZone: string; now?: Date };
 
@@ -75,6 +76,14 @@ export function EventDetails({ event, timeZone, now }: EventDetailsProps) {
           Register
         </h2>
         <p className={`mt-4 ${status.state === "open" ? "font-semibold text-success" : "text-muted"}`}>{registerNote}</p>
+        {status.state === "open" && (
+          <RegistrationForm
+            eventId={event.id}
+            eventTitle={event.title}
+            whenText={formatEventDate(event.startsAt, timeZone)}
+            siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+          />
+        )}
       </section>
     </div>
   );

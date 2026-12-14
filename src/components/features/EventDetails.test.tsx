@@ -2,6 +2,11 @@ import { render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { EventRecord } from "@/types/event";
 
+vi.mock("./RegistrationForm", () => ({
+  RegistrationForm: ({ eventId, eventTitle, siteKey }: { eventId: string; eventTitle: string; siteKey?: string }) => (
+    <form aria-label="Registration form" data-event={eventId} data-title={eventTitle} data-site-key={siteKey ?? ""} />
+  ),
+}));
 vi.mock("next/image", () => ({
   default: ({ src, alt, width, height }: { src: string; alt: string; width: number; height: number }) => (
     // eslint-disable-next-line @next/next/no-img-element
@@ -74,6 +79,25 @@ describe("EventDetails", () => {
   ])("explains the %s state in the Register section", (_state, patch, text) => {
     show(patch);
     expect(within(screen.getByRole("region", { name: "Register" })).getByText(text)).toBeInTheDocument();
+  });
+
+  it("shows the registration form only while registration is open, with the site key from the environment", () => {
+    vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "0xSITE");
+    const { unmount } = show();
+    const form = screen.getByRole("form", { name: "Registration form" });
+    expect(form).toHaveAttribute("data-event", "3f2b8c1e-9d4a-4e7b-8a61-5c0d2f9e7b34");
+    expect(form).toHaveAttribute("data-site-key", "0xSITE");
+    unmount();
+
+    for (const patch of [
+      { registeredCount: 10 },
+      { registrationDeadline: "2099-01-09T10:00:00Z" },
+      { startsAt: "2099-01-05T10:00:00Z", registrationDeadline: "2099-01-04T10:00:00Z" },
+    ]) {
+      const view = show(patch);
+      expect(screen.queryByRole("form", { name: "Registration form" })).not.toBeInTheDocument();
+      view.unmount();
+    }
   });
 
   it("shows no image when the event has no banner", () => {
