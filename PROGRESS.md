@@ -1,11 +1,11 @@
 # Progress
-Spec: `shieldspark-site`. Done: A1-A4, B1-B6, C1-C4. Next: C5 (POST /api/events/[id]/registrations), waiting for "go".
+Spec: `shieldspark-site`. Done: A1-A4, B1-B6, C1-C5. Next: C6 (Turnstile widget and registration form), waiting for "go" and a fixed Turnstile secret.
 ## Works
-- C4: full suite, lint, tsc, build passed. `npm run test:sql` (local Docker): 5 migrations, 19 + 11 checks, race of 20 hits at limit 5 allowed exactly 5.
-- Turnstile request format checked live against Cloudflare's public dummy secrets: pass case returned success true, fail case returned success false.
+- C5: 534 tests, lint, tsc, build pass. Live HTTP on `next start`: 404 bad id, 403 cross-site, 415 wrong type, 400 bad JSON, 400 field errors, 405 GET; no personal data in the server log.
+- Your Supabase project is working: /events listed a real event, and the rate limit function ran (a valid-fields request got past it). All 5 migrations are applied.
+- `.kiroignore` committed (20 lines).
 ## In progress
 - Nothing.
 ## Broken or blocked
-- Migrations `0004_register_function.sql` and `0005_rate_limits.sql` are NOT yet run in your Supabase SQL editor; registration and rate limits need both.
-- Your real Turnstile keys were not used or read; the widget (C6) needs the site key and a domain allowed in the Cloudflare dashboard.
-- `.kiroignore` is still empty and untracked (content was given in chat).
+- TURNSTILE_SECRET_KEY in .env.local is rejected by Cloudflare ("invalid-input-secret"): replace it with the widget's Secret key (not the Site key) from the Cloudflare Turnstile dashboard. Until then registration answers 503.
+- No registration has been saved live yet (needs a real Turnstile token from the C6 widget).
