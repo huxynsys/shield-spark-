@@ -49,6 +49,31 @@ describe("verifyTurnstile", () => {
     expect(await verifyTurnstile("x".repeat(2048), "203.0.113.7")).toBe("passed");
   });
 
+  it("fails (not unavailable) when Cloudflare answers 400 with a token problem", async () => {
+    fetchMock.mockImplementation(() => answer({ success: false, "error-codes": ["invalid-input-response"] }, 400));
+    expect(await verifyTurnstile(TOKEN, "203.0.113.7")).toBe("failed");
+  });
+
+  it.each(["invalid-input-secret", "missing-input-secret", "bad-request", "internal-error"])(
+    "is unavailable, and logs the code, when Cloudflare reports a setup problem (%s)",
+    async (code) => {
+      fetchMock.mockImplementation(() => answer({ success: false, "error-codes": [code] }, 400));
+      expect(await verifyTurnstile(TOKEN, "203.0.113.7")).toBe("unavailable");
+      expect(JSON.stringify(vi.mocked(console.error).mock.calls)).toContain(code);
+    },
+  );
+
+  it("is unavailable when a token problem comes with a setup problem, so a wrong secret is never blamed on the visitor", async () => {
+    fetchMock.mockImplementation(() => answer({ success: false, "error-codes": ["invalid-input-response", "invalid-input-secret"] }, 400));
+    expect(await verifyTurnstile(TOKEN, "203.0.113.7")).toBe("unavailable");
+  });
+
+  it("does not log error codes it does not know, so Cloudflare cannot write into our logs", async () => {
+    fetchMock.mockImplementation(() => answer({ success: false, "error-codes": ["x\nINJECTED-LINE"] }, 400));
+    expect(await verifyTurnstile(TOKEN, "203.0.113.7")).toBe("unavailable");
+    expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain("INJECTED");
+  });
+
   it.each([
     ["a server error", () => answer({}, 500)],
     ["a network error", () => Promise.reject(new TypeError("fetch failed"))],
