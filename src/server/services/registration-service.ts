@@ -15,6 +15,16 @@ function fieldErrors(error: ZodError): Record<string, string> {
   return errors;
 }
 
+export type ParsedRegistration =
+  | { ok: true; data: { name: string; email: string } }
+  | { ok: false; fieldErrors: Record<string, string> };
+
+/** Checks the form fields only. The route calls this first, so a typo does not use up a one-time Turnstile token. */
+export function parseRegistration(input: unknown): ParsedRegistration {
+  const parsed = registrationSchema.safeParse(input);
+  return parsed.success ? { ok: true, data: parsed.data } : { ok: false, fieldErrors: fieldErrors(parsed.error) };
+}
+
 /**
  * Registers a person for an event. Validates first, so bad input never reaches the database.
  * A malformed event ID is treated as "not found", the same as an unknown one.
@@ -22,8 +32,8 @@ function fieldErrors(error: ZodError): Record<string, string> {
 export async function registerForEvent(eventId: string, input: unknown): Promise<RegisterOutcome> {
   if (!eventIdSchema.safeParse(eventId).success) return { status: "not_found", spotsLeft: 0 };
 
-  const parsed = registrationSchema.safeParse(input);
-  if (!parsed.success) return { status: "invalid", fieldErrors: fieldErrors(parsed.error) };
+  const parsed = parseRegistration(input);
+  if (!parsed.ok) return { status: "invalid", fieldErrors: parsed.fieldErrors };
 
   return saveRegistration({ eventId, ...parsed.data });
 }

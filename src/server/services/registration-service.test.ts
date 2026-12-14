@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const { saveRegistration } = vi.hoisted(() => ({ saveRegistration: vi.fn() }));
 vi.mock("@/server/repositories/registration-repository", () => ({ registerForEvent: saveRegistration }));
 
-import { registerForEvent } from "./registration-service";
+import { parseRegistration, registerForEvent } from "./registration-service";
 
 const ID = "3f2b8c1e-9d4a-4e7b-8a61-5c0d2f9e7b34";
 const valid = { name: "Asha Khan", email: "asha@mail.com" };
@@ -61,5 +61,20 @@ describe("registerForEvent", () => {
   it("lets a database failure through instead of reporting a false result", async () => {
     saveRegistration.mockRejectedValue(new Error("Could not register."));
     await expect(registerForEvent(ID, valid)).rejects.toThrow("Could not register.");
+  });
+});
+
+describe("parseRegistration", () => {
+  it("returns cleaned data for a valid form", () => {
+    expect(parseRegistration({ name: " Asha Khan ", email: " Asha@Mail.COM " })).toEqual({
+      ok: true,
+      data: { name: "Asha Khan", email: "asha@mail.com" },
+    });
+  });
+
+  it("returns field errors without calling the database", () => {
+    const result = parseRegistration({ name: "A", email: "nope" });
+    expect(result).toEqual({ ok: false, fieldErrors: expect.objectContaining({ name: expect.any(String), email: expect.any(String) }) });
+    expect(saveRegistration).not.toHaveBeenCalled();
   });
 });
