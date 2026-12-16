@@ -38,5 +38,6 @@ Colours come from the logo (orange lightning on a dark slate shield).
 - Respect prefers-reduced-motion. Never rely on colour alone.
 
 Also follow ux.md (4 UX laws and 10 usability heuristics) and seo.md.
+More component specs, accessibility patterns, image sizes and voice: docs/ui-reference.md (read on demand).
 
 Why: one set of tokens keeps the site consistent and easy to restyle.
