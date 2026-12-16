@@ -2,6 +2,8 @@ import { revalidatePath } from "next/cache";
 import { eventIdSchema } from "@/lib/schemas/event-list";
 import { errorJson, json, SERVER_ERROR } from "@/server/http";
 import { guardPublicForm } from "@/server/public-form";
+import { notify } from "@/server/notify/notify";
+import { getEvent } from "@/server/services/event-service";
 import { parseRegistration, registerForEvent } from "@/server/services/registration-service";
 import type { RegistrationStatus } from "@/types/registration";
 
@@ -40,6 +42,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       const { status, message } = REFUSALS[outcome.status];
       return errorJson(status, outcome.status, message, { spotsLeft: outcome.spotsLeft });
     }
+    const event = await getEvent(id).catch(() => null);
+    await notify({ kind: "registration", eventTitle: event?.title ?? "(unknown event)", ...guarded.data });
     // Spots left changed: refresh the pages that show it.
     revalidatePath(`/events/${id}`);
     revalidatePath("/events");

@@ -1,6 +1,7 @@
 # Progress
-Spec: `shieldspark-site`. Done: A1-A4, B1-B6, C1-C8, D1-D3 (21 of 39). Next: D4 (needs email service choice).
+Spec: `shieldspark-site`. Done: A1-A4, B1-B6, C1-C8, D1-D4 (22 of 39). Next: E1 (admin creation script and session).
 ## Works
+- D4 (Resend): notify() on all three forms, failure never loses data. Verified: npm test 770 pass, lint, tsc, build. No live email sent yet: needs EMAIL_API_KEY and NOTIFY_TO_EMAIL in .env.local.
 - D3: collaboration form on /collaborations (reuses MessageForm). Verified: npm test 757 pass, lint, tsc, build. Not tried in a browser.
 - D2 (be7ec6d): /contact page, MessageForm, form-client. Verified: npm test 757 pass, lint, tsc, build pass. Not tried in a browser.
 - Token optimization (commits e0eb829, 582d636, c23daba): fixed per-turn load 21.8 KB -> 16.9 KB (-22%, about 1.2k tokens), measured by file sizes. Lint and tsc pass; no app code changed, so tests were not rerun.
@@ -10,5 +11,5 @@ Spec: `shieldspark-site`. Done: A1-A4, B1-B6, C1-C8, D1-D3 (21 of 39). Next: D4 
 ## In progress
 - Nothing.
 ## Broken or blocked
-- C6 manual registration test still open. Email service choice needed at D4.
+- C6 manual registration test still open. 
 - Suggest a fresh chat before D3: this chat is very long. State is in git, this file and tasks.md.

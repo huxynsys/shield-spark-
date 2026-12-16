@@ -1,6 +1,7 @@
 import "server-only";
 import { errorJson, json, SERVER_ERROR } from "@/server/http";
 import { guardPublicForm } from "@/server/public-form";
+import { notify } from "@/server/notify/notify";
 import { parseMessage, saveMessage } from "@/server/services/message-service";
 import type { MessageKind } from "@/types/message";
 
@@ -18,6 +19,7 @@ export async function submitMessage(request: Request, kind: MessageKind): Promis
 
   try {
     await saveMessage(kind, guarded.data);
+    await notify({ kind, data: guarded.data });
     return json({ status: "sent" }, 201);
   } catch {
     // Nothing from the message or the database goes into the log.

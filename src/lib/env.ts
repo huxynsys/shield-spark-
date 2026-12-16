@@ -20,6 +20,15 @@ const cronSchema = z.object({ CRON_SECRET: z.string().min(16) });
 /** Secret for Cloudflare Turnstile server-side verification. */
 const turnstileSchema = z.object({ TURNSTILE_SECRET_KEY: z.string().min(10) });
 
+/** Resend (email notifications). The default sender works before a domain is verified. */
+const notifySchema = z.object({
+  EMAIL_API_KEY: z.string().min(10),
+  NOTIFY_TO_EMAIL: z.email(),
+  NOTIFY_FROM_EMAIL: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.string().min(3).max(200).default("ShieldSpark <onboarding@resend.dev>"),
+  ),
+});
 export type ClientEnv = z.infer<typeof clientSchema>;
 export type ServerEnv = z.infer<typeof serverSchema>;
 type Source = Record<string, string | undefined>;
@@ -36,3 +45,4 @@ export const parseClientEnv = (source: Source): ClientEnv => parse(clientSchema,
 export const parseServerEnv = (source: Source): ServerEnv => parse(serverSchema, source, "server");
 export const parseCronEnv = (source: Source) => parse(cronSchema, source, "cron");
 export const parseTurnstileEnv = (source: Source) => parse(turnstileSchema, source, "turnstile");
+export const parseNotifyEnv = (source: Source) => parse(notifySchema, source, "email");

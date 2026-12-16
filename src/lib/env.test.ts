@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseClientEnv, parseCronEnv, parseServerEnv, parseTurnstileEnv } from "./env";
+import { parseClientEnv, parseCronEnv, parseNotifyEnv, parseServerEnv, parseTurnstileEnv } from "./env";
 
 const client = {
   NEXT_PUBLIC_SITE_URL: "http://localhost:3000",
@@ -87,5 +87,18 @@ describe("parseTurnstileEnv", () => {
     }
     expect(message).toMatch(/TURNSTILE_SECRET_KEY/);
     expect(message).not.toContain("tiny");
+  });
+});
+describe("parseNotifyEnv", () => {
+  const ok = { EMAIL_API_KEY: "re_1234567890", NOTIFY_TO_EMAIL: "official@example.com" };
+  it("defaults the sender to Resend's test sender", () => {
+    expect(parseNotifyEnv(ok).NOTIFY_FROM_EMAIL).toBe("ShieldSpark <onboarding@resend.dev>");
+  });
+  it("treats an empty sender (as in .env.example) as not set", () => {
+    expect(parseNotifyEnv({ ...ok, NOTIFY_FROM_EMAIL: "" }).NOTIFY_FROM_EMAIL).toBe("ShieldSpark <onboarding@resend.dev>");
+  });
+  it("rejects a missing key or a bad address, naming only the variable", () => {
+    expect(() => parseNotifyEnv({ ...ok, EMAIL_API_KEY: undefined })).toThrow(/EMAIL_API_KEY/);
+    expect(() => parseNotifyEnv({ ...ok, NOTIFY_TO_EMAIL: "nope" })).toThrow(/NOTIFY_TO_EMAIL/);
   });
 });

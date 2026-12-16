@@ -5,7 +5,11 @@ const m = vi.hoisted(() => ({
   verifyTurnstile: vi.fn(),
   registerForEvent: vi.fn(),
   revalidatePath: vi.fn(),
+  notify: vi.fn(),
+  getEvent: vi.fn(),
 }));
+vi.mock("@/server/notify/notify", () => ({ notify: m.notify }));
+vi.mock("@/server/services/event-service", () => ({ getEvent: m.getEvent }));
 vi.mock("next/cache", () => ({ revalidatePath: m.revalidatePath }));
 vi.mock("@/server/services/rate-limit-service", () => ({ checkRateLimit: m.checkRateLimit }));
 vi.mock("@/server/services/turnstile-service", () => ({ verifyTurnstile: m.verifyTurnstile }));
@@ -36,6 +40,26 @@ describe("POST /api/events/[id]/registrations", () => {
     m.checkRateLimit.mockResolvedValue({ allowed: true });
     m.verifyTurnstile.mockResolvedValue("passed");
     m.registerForEvent.mockResolvedValue({ status: "registered", spotsLeft: 5 });
+    m.getEvent.mockResolvedValue({ title: "Intro to CTF" });
+    m.notify.mockResolvedValue(undefined);
+  });
+
+  it("emails a notification with the event title after a registration is saved", async () => {
+    await call(valid);
+    expect(m.notify).toHaveBeenCalledWith({ kind: "registration", eventTitle: "Intro to CTF", name: "Asha Khan", email: "asha@mail.com" });
+  });
+
+  it("still registers when the event title cannot be read", async () => {
+    m.getEvent.mockRejectedValue(new Error("db down"));
+    const response = await call(valid);
+    expect(response.status).toBe(201);
+    expect(m.notify.mock.calls[0][0].eventTitle).toBe("(unknown event)");
+  });
+
+  it("sends no notification when the registration is refused", async () => {
+    m.registerForEvent.mockResolvedValue({ status: "full", spotsLeft: 0 });
+    await call(valid);
+    expect(m.notify).not.toHaveBeenCalled();
   });
 
   it("registers, answers 201 with the spots left, and refreshes the pages that show them", async () => {
