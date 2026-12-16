@@ -1,10 +1,11 @@
 # Progress
-Spec: `shieldspark-site`. Done: A1-A4, B1-B6, C1-C7 (17 of 39). Next: C8 (.ics calendar link), waiting for "go".
+Spec: `shieldspark-site`. Done: A1-A4, B1-B6, C1-C8 (18 of 39). Group C finished. Next: D1 (messages API), waiting for "go".
 ## Works
-- C7: 627 tests, lint, tsc, build pass. On a real server with your Supabase sample events: ?category=ctf/webinar/workshop each list only that category in both lists; ?category=party shows all; filtered pages send noindex. Phone screenshot (375px) checked.
-- Skills installed earlier (d704cea): impeccable (no hooks), ponytail; ui-ux-pro-max kept.
+- C8: 675 tests, lint, tsc, build pass. Real server, your sample event: 200 text/calendar, safe attachment name, CRLF lines, 404 for unknown or malformed ids.
+- The real file parsed cleanly with ical.js (independent parser): title, UTC start, 1h duration, line breaks, URL.
+- Hostile event text cannot add properties (tests); lines folded at 75 bytes without splitting characters.
 ## In progress
 - Nothing.
 ## Broken or blocked
-- C6 still needs your manual test in a normal browser (widget drawing, one real registration; delete the row afterwards).
-- Impeccable telemetry unanswered (nothing sent); `npx impeccable@4.13.16 telemetry off` is your choice.
+- Events have no end time, so calendars show a 1-hour block. Adding an end time needs a database column and a form field (E3/E4); say if you want it.
+- Not opened in a real calendar app (Google, Apple, Outlook). C6 manual registration test still open.
