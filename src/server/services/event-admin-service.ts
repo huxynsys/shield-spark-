@@ -1,9 +1,11 @@
 import "server-only";
-import { createEventSchema } from "@/lib/schemas/event";
+import { createEventSchema, updateEventSchema } from "@/lib/schemas/event";
 import { fieldErrors } from "@/server/field-errors";
-import { findAllEvents, insertEvent } from "@/server/repositories/event-admin-repository";
+import { deleteEventRow, findAllEvents, insertEvent, updateEventRow } from "@/server/repositories/event-admin-repository";
+import { findEventById } from "@/server/repositories/event-repository";
 import type { EventRecord } from "@/types/event";
-import { checkBanner, discardBanner, storeBanner } from "./banner-service";
+import { eventIdSchema } from "@/lib/schemas/event-list";
+import { checkBanner, discardBanner, ownBannerPath, storeBanner } from "./banner-service";
 export type CreateEventOutcome =
   | { status: "created"; event: EventRecord }
   | { status: "invalid"; fieldErrors: Record<string, string> };
@@ -34,4 +36,52 @@ export async function listEventsForAdmin(pageInput: unknown): Promise<AdminEvent
   const page = Number.isInteger(parsed) && parsed >= 1 && parsed <= 10_000 ? parsed : 1;
   const { events, total } = await findAllEvents(ADMIN_EVENTS_PAGE_SIZE, (page - 1) * ADMIN_EVENTS_PAGE_SIZE);
   return { events, page, pageCount: Math.max(1, Math.ceil(total / ADMIN_EVENTS_PAGE_SIZE)) };
+}
+
+export type UpdateEventOutcome =
+  | { status: "updated"; event: EventRecord }
+  | { status: "invalid"; fieldErrors: Record<string, string> }
+  | { status: "not_found" };
+type BannerChange = { file: File | null; remove: boolean };
+/**
+ * Edits an event. A new banner replaces the old one, "remove" clears it. The old file is deleted only after
+ * the event is saved, and a new file whose save failed is deleted again, so no orphan files pile up.
+ * Capacity cannot drop below the people already registered.
+ */
+export async function updateEvent(id: string, fields: unknown, banner: BannerChange): Promise<UpdateEventOutcome> {
+  if (!eventIdSchema.safeParse(id).success) return { status: "not_found" };
+  const existing = await findEventById(id);
+  if (!existing) return { status: "not_found" };
+  const parsed = updateEventSchema.safeParse(fields);
+  const errors = parsed.success ? {} : fieldErrors(parsed.error);
+  if (parsed.success && parsed.data.capacity < existing.registeredCount) {
+    errors.capacity = `Capacity cannot be lower than the ${existing.registeredCount} people already registered.`;
+  }
+  const checked = banner.file ? await checkBanner(banner.file) : null;
+  if (checked && !checked.ok) errors.banner = checked.message;
+  if (!parsed.success || Object.keys(errors).length > 0) return { status: "invalid", fieldErrors: errors };
+  const stored = checked?.ok ? await storeBanner(checked) : null;
+  const keptUrl = banner.remove ? null : (parsed.data.bannerUrl ?? existing.bannerUrl);
+  try {
+    const event = await updateEventRow(id, parsed.data, stored?.url ?? keptUrl);
+    if (!event) {
+      if (stored) await discardBanner(stored.path);
+      return { status: "not_found" };
+    }
+    const oldPath = ownBannerPath(existing.bannerUrl);
+    if (oldPath && event.bannerUrl !== existing.bannerUrl) await discardBanner(oldPath);
+    return { status: "updated", event };
+  } catch (error) {
+    if (stored) await discardBanner(stored.path);
+    throw error;
+  }
+}
+/** Deletes an event, its registrations (cascade) and its stored banner. */
+export async function deleteEvent(id: string): Promise<"deleted" | "not_found"> {
+  if (!eventIdSchema.safeParse(id).success) return "not_found";
+  const existing = await findEventById(id);
+  if (!existing || !(await deleteEventRow(id))) return "not_found";
+  const path = ownBannerPath(existing.bannerUrl);
+  if (path) await discardBanner(path);
+  return "deleted";
 }

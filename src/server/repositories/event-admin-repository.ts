@@ -7,18 +7,7 @@ import { EVENT_COLUMNS, toEventRecord, type EventRow } from "./event-mapper";
 export async function insertEvent(input: CreateEventInput, bannerUrl: string | null, createdBy: string): Promise<EventRecord> {
   const { data, error } = await getSupabaseAdmin()
     .from("events")
-    .insert({
-      title: input.title,
-      category: input.category,
-      description: input.description,
-      starts_at: input.startsAt,
-      platform: input.platform,
-      speaker: input.speaker ?? null,
-      banner_url: bannerUrl,
-      registration_deadline: input.registrationDeadline,
-      capacity: input.capacity,
-      created_by: createdBy,
-    })
+    .insert({ ...toRow(input, bannerUrl), created_by: createdBy })
     .select(EVENT_COLUMNS)
     .single();
   if (error || !data) throw new Error("Could not create the event.", { cause: error });
@@ -34,4 +23,27 @@ export async function findAllEvents(limit: number, offset: number): Promise<{ ev
     .range(offset, offset + limit - 1);
   if (error || !data) throw new Error("Could not load events.", { cause: error });
   return { events: (data as unknown as EventRow[]).map(toEventRecord), total: count ?? data.length };
+}
+const toRow = (input: CreateEventInput, bannerUrl: string | null) => ({
+  title: input.title,
+  category: input.category,
+  description: input.description,
+  starts_at: input.startsAt,
+  platform: input.platform,
+  speaker: input.speaker ?? null,
+  banner_url: bannerUrl,
+  registration_deadline: input.registrationDeadline,
+  capacity: input.capacity,
+});
+/** Updates every editable column of an event. Returns null when no event has that ID. */
+export async function updateEventRow(id: string, input: CreateEventInput, bannerUrl: string | null): Promise<EventRecord | null> {
+  const { data, error } = await getSupabaseAdmin().from("events").update(toRow(input, bannerUrl)).eq("id", id).select(EVENT_COLUMNS).maybeSingle();
+  if (error) throw new Error("Could not update the event.", { cause: error });
+  return data ? toEventRecord(data as unknown as EventRow) : null;
+}
+/** Deletes an event. Its registrations go with it (ON DELETE CASCADE). Returns false when no event has that ID. */
+export async function deleteEventRow(id: string): Promise<boolean> {
+  const { data, error } = await getSupabaseAdmin().from("events").delete().eq("id", id).select("id");
+  if (error) throw new Error("Could not delete the event.", { cause: error });
+  return (data?.length ?? 0) > 0;
 }

@@ -3,10 +3,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { BANNER_MAX_BYTES, BANNER_TYPES } from "@/lib/banner";
-import { createEventRequest } from "@/lib/event-admin-client";
-import { zonedTimeToIso } from "@/lib/format-date";
+import { createEventRequest, updateEventRequest } from "@/lib/event-admin-client";
+import { isoToZonedLocal, zonedTimeToIso } from "@/lib/format-date";
 import { EVENT_LIMITS } from "@/lib/schemas/event";
-import { EVENT_CATEGORIES, EVENT_CATEGORY_LABELS } from "@/types/event";
+import { EVENT_CATEGORIES, EVENT_CATEGORY_LABELS, type EventRecord } from "@/types/event";
 type Field = "title" | "category" | "description" | "startsAt" | "platform" | "speaker" | "registrationDeadline" | "capacity" | "banner";
 const ORDER: readonly Field[] = ["title", "category", "description", "startsAt", "registrationDeadline", "platform", "speaker", "capacity", "banner"];
 const LABELS: Record<Field, string> = {
@@ -23,12 +23,30 @@ const LABELS: Record<Field, string> = {
 const EMPTY = { title: "", category: "", description: "", startsAt: "", registrationDeadline: "", platform: "", speaker: "", capacity: "" };
 const inputClass = (invalid: boolean) =>
   `mt-2 w-full rounded-xl border bg-background px-4 text-base ${invalid ? "border-danger" : "border-white/20"}`;
-/** Create-event form for admins. Times are typed in the site's time zone and sent as UTC. */
-export function EventForm({ timeZone }: { timeZone: string }) {
+
+const initialValues = (event: EventRecord | undefined, timeZone: string) =>
+  event
+    ? {
+        title: event.title,
+        category: event.category as string,
+        description: event.description,
+        startsAt: isoToZonedLocal(event.startsAt, timeZone),
+        registrationDeadline: isoToZonedLocal(event.registrationDeadline, timeZone),
+        platform: event.platform,
+        speaker: event.speaker ?? "",
+        capacity: String(event.capacity),
+      }
+    : EMPTY;
+/**
+ * Create or edit form for admins (edit when `event` is given). Times are typed in the site time zone and sent as UTC.
+ * When editing, a new banner replaces the old one and the checkbox removes it.
+ */
+export function EventForm({ timeZone, event }: { timeZone: string; event?: EventRecord }) {
   const router = useRouter();
   const prefix = useId();
   const id = (field: Field) => `${prefix}-${field}`;
-  const [values, setValues] = useState(EMPTY);
+  const [values, setValues] = useState(() => initialValues(event, timeZone));
+  const [removeBanner, setRemoveBanner] = useState(false);
   const [banner, setBanner] = useState<File | null>(null);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [message, setMessage] = useState<string | null>(null);
@@ -44,8 +62,8 @@ export function EventForm({ timeZone }: { timeZone: string }) {
     setBusy(false);
     setAttention((n) => n + 1);
   }
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function onSubmit(submitEvent: FormEvent<HTMLFormElement>) {
+    submitEvent.preventDefault();
     if (busy) return;
     const found: Partial<Record<Field, string>> = {};
     const startsAt = zonedTimeToIso(values.startsAt, timeZone);
@@ -65,8 +83,9 @@ export function EventForm({ timeZone }: { timeZone: string }) {
     body.set("speaker", values.speaker);
     body.set("capacity", values.capacity);
     if (banner) body.set("banner", banner);
-    const result = await createEventRequest(body);
-    if (result.kind === "created") {
+    if (event && removeBanner) body.set("removeBanner", "true");
+    const result = await (event ? updateEventRequest(event.id, body) : createEventRequest(body));
+    if (result.kind === "saved") {
       router.replace("/admin/events");
       router.refresh();
       return;
@@ -90,8 +109,8 @@ export function EventForm({ timeZone }: { timeZone: string }) {
   const hints: Partial<Record<Field, string>> = {
     startsAt: `Time zone: ${timeZone}.`,
     registrationDeadline: `Time zone: ${timeZone}. Must be at or before the start.`,
-    capacity: `Whole number, ${EVENT_LIMITS.capacity.min} to ${EVENT_LIMITS.capacity.max}.`,
-    banner: "JPEG, PNG or WebP, up to 500 KB.",
+    capacity: `Whole number, ${EVENT_LIMITS.capacity.min} to ${EVENT_LIMITS.capacity.max}.${event ? ` ${event.registeredCount} already registered.` : ""}`,
+    banner: event?.bannerUrl ? "JPEG, PNG or WebP, up to 500 KB. Choosing a file replaces the current banner." : "JPEG, PNG or WebP, up to 500 KB.",
   };
   const control = (field: Field) => {
     switch (field) {
@@ -123,7 +142,7 @@ export function EventForm({ timeZone }: { timeZone: string }) {
     <form onSubmit={onSubmit} noValidate aria-busy={busy} className="space-y-5">
       {(problems.length > 0 || message) && (
         <div ref={summaryRef} tabIndex={-1} role="alert" className="rounded-xl border border-danger/60 bg-background p-4 outline-none">
-          <p className="font-semibold text-danger">{problems.length > 0 ? "Please fix the following:" : "We could not create the event."}</p>
+          <p className="font-semibold text-danger">{problems.length > 0 ? "Please fix the following:" : "We could not save the event."}</p>
           {message && <p className="mt-1 text-sm">{message}</p>}
           {problems.length > 0 && (
             <ul className="mt-2 list-disc pl-5 text-sm">
@@ -161,9 +180,15 @@ export function EventForm({ timeZone }: { timeZone: string }) {
           )}
         </div>
       ))}
+      {event?.bannerUrl && (
+        <label className="flex min-h-11 items-center gap-3">
+          <input type="checkbox" checked={removeBanner} onChange={(e) => setRemoveBanner(e.target.checked)} className="size-5" />
+          Remove the current banner
+        </label>
+      )}
       <div className="flex flex-col gap-3 sm:flex-row">
         <Button type="submit" disabled={busy} className="w-full sm:w-auto sm:min-w-48">
-          {busy ? "Creating…" : "Create event"}
+          {busy ? "Saving…" : event ? "Save changes" : "Create event"}
         </Button>
         <Button href="/admin/events" variant="secondary" className="w-full sm:w-auto">
           Cancel

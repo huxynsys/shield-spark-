@@ -15,16 +15,16 @@ function stringRecord(value: unknown): Record<string, string> | null {
 }
 
 /**
- * POSTs to our API: JSON for a plain object, multipart for FormData (the browser sets that header and its boundary).
+ * Sends to our API: JSON for a plain object, multipart for FormData (the browser sets that header and its boundary).
  * A 2xx answer is "ok"; everything else becomes a message the form can show.
  */
-export async function postForm(url: string, payload: object, send: typeof fetch = fetch): Promise<PostResult> {
+export async function sendForm(method: "POST" | "PATCH", url: string, payload: object, send: typeof fetch = fetch): Promise<PostResult> {
   let response: Response;
   try {
     response =
       payload instanceof FormData
-        ? await send(url, { method: "POST", body: payload })
-        : await send(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        ? await send(url, { method, body: payload })
+        : await send(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
   } catch {
     return { kind: "failed", message: NETWORK };
   }
@@ -37,3 +37,5 @@ export async function postForm(url: string, payload: object, send: typeof fetch 
   const message = isRecord(body) && typeof body.message === "string" && body.message ? body.message.slice(0, 200) : GENERIC;
   return { kind: "failed", message };
 }
+/** POSTs to our API. See sendForm. */
+export const postForm = (url: string, payload: object, send: typeof fetch = fetch): Promise<PostResult> => sendForm("POST", url, payload, send);

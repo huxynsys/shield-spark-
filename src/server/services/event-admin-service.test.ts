@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-const m = vi.hoisted(() => ({ findAllEvents: vi.fn(), insertEvent: vi.fn(), storeBannerObject: vi.fn(), removeBannerObject: vi.fn() }));
-vi.mock("@/server/repositories/event-admin-repository", () => ({ insertEvent: m.insertEvent, findAllEvents: m.findAllEvents }));
+const m = vi.hoisted(() => ({ findEventById: vi.fn(), updateEventRow: vi.fn(), deleteEventRow: vi.fn(), findAllEvents: vi.fn(), insertEvent: vi.fn(), storeBannerObject: vi.fn(), removeBannerObject: vi.fn() }));
+vi.mock("@/server/repositories/event-admin-repository", () => ({ insertEvent: m.insertEvent, findAllEvents: m.findAllEvents, updateEventRow: m.updateEventRow, deleteEventRow: m.deleteEventRow }));
+vi.mock("@/server/repositories/event-repository", () => ({ findEventById: m.findEventById }));
 vi.mock("@/server/repositories/banner-repository", () => ({ storeBannerObject: m.storeBannerObject, removeBannerObject: m.removeBannerObject }));
-import { createEvent, listEventsForAdmin } from "./event-admin-service";
+import { createEvent, deleteEvent, listEventsForAdmin, updateEvent } from "./event-admin-service";
 const day = 86_400_000;
 const fields = () => ({
   title: "Intro to CTF",
@@ -63,5 +64,86 @@ describe("listEventsForAdmin", () => {
   it("reports one page for an empty list", async () => {
     m.findAllEvents.mockResolvedValue({ events: [], total: 0 });
     expect((await listEventsForAdmin(undefined)).pageCount).toBe(1);
+  });
+});
+const ID = "3f2b8c1e-9d4a-4e7b-8a61-5c0d2f9e7b34";
+const OLD = "11111111-2222-4333-8444-555555555555.png";
+const ownUrl = (name: string) => `https://demo.supabase.co/storage/v1/object/public/event-banners/${name}`;
+describe("updateEvent", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://demo.supabase.co");
+    m.findEventById.mockResolvedValue({ id: ID, registeredCount: 10, bannerUrl: ownUrl(OLD) });
+    m.updateEventRow.mockImplementation(async (_id: string, _i: unknown, bannerUrl: string | null) => ({ id: ID, bannerUrl }));
+    m.storeBannerObject.mockImplementation(async (path: string) => ({ url: ownUrl(path), path }));
+  });
+  const past = () => ({ ...fields(), startsAt: new Date(Date.now() - 5 * day).toISOString(), registrationDeadline: new Date(Date.now() - 7 * day).toISOString() });
+  it("returns not_found for a malformed or unknown ID without reading anything else", async () => {
+    expect(await updateEvent("nope", fields(), { file: null, remove: false })).toEqual({ status: "not_found" });
+    m.findEventById.mockResolvedValue(null);
+    expect(await updateEvent(ID, fields(), { file: null, remove: false })).toEqual({ status: "not_found" });
+    expect(m.updateEventRow).not.toHaveBeenCalled();
+  });
+  it("lets a past event be corrected and keeps its banner and file when nothing about the banner changed", async () => {
+    const result = await updateEvent(ID, past(), { file: null, remove: false });
+    expect(result.status).toBe("updated");
+    expect(m.updateEventRow).toHaveBeenCalledWith(ID, expect.anything(), ownUrl(OLD));
+    expect(m.removeBannerObject).not.toHaveBeenCalled();
+  });
+  it("refuses a capacity below the people already registered", async () => {
+    const result = await updateEvent(ID, { ...fields(), capacity: 5 }, { file: null, remove: false });
+    expect(result).toMatchObject({ status: "invalid", fieldErrors: { capacity: expect.stringContaining("10 people already registered") } });
+    expect(m.updateEventRow).not.toHaveBeenCalled();
+  });
+  it("stores a new banner, saves its URL, then deletes the old file", async () => {
+    await updateEvent(ID, fields(), { file: png(), remove: false });
+    const url = m.updateEventRow.mock.calls[0][2] as string;
+    expect(url).toMatch(/event-banners\/[0-9a-f-]{36}\.png$/);
+    expect(m.removeBannerObject).toHaveBeenCalledWith(OLD);
+  });
+  it("clears the banner and deletes the old file when asked to remove it", async () => {
+    await updateEvent(ID, fields(), { file: null, remove: true });
+    expect(m.updateEventRow).toHaveBeenCalledWith(ID, expect.anything(), null);
+    expect(m.removeBannerObject).toHaveBeenCalledWith(OLD);
+  });
+  it("never deletes a file it did not store (a pasted link or another site)", async () => {
+    m.findEventById.mockResolvedValue({ id: ID, registeredCount: 0, bannerUrl: "https://example.com/banner.png" });
+    await updateEvent(ID, fields(), { file: null, remove: true });
+    m.findEventById.mockResolvedValue({ id: ID, registeredCount: 0, bannerUrl: ownUrl("not-ours.png") });
+    await updateEvent(ID, fields(), { file: null, remove: true });
+    expect(m.removeBannerObject).not.toHaveBeenCalled();
+  });
+  it("removes the new file again and keeps the old one when saving fails", async () => {
+    m.updateEventRow.mockRejectedValue(new Error("db"));
+    await expect(updateEvent(ID, fields(), { file: png(), remove: false })).rejects.toThrow("db");
+    expect(m.removeBannerObject).toHaveBeenCalledTimes(1);
+    expect(m.removeBannerObject).not.toHaveBeenCalledWith(OLD);
+  });
+  it("stores nothing when the fields or the banner are invalid", async () => {
+    const result = await updateEvent(ID, { ...fields(), title: "x" }, { file: new File([new Uint8Array([1])], "a.png"), remove: false });
+    expect(result).toMatchObject({ status: "invalid", fieldErrors: { title: expect.any(String), banner: expect.any(String) } });
+    expect(m.storeBannerObject).not.toHaveBeenCalled();
+  });
+});
+describe("deleteEvent", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://demo.supabase.co");
+    m.findEventById.mockResolvedValue({ id: ID, bannerUrl: ownUrl(OLD) });
+    m.deleteEventRow.mockResolvedValue(true);
+  });
+  it("deletes the event, then its stored banner", async () => {
+    expect(await deleteEvent(ID)).toBe("deleted");
+    expect(m.deleteEventRow).toHaveBeenCalledWith(ID);
+    expect(m.removeBannerObject).toHaveBeenCalledWith(OLD);
+  });
+  it("returns not_found for a bad ID, a missing event, or a row that was already gone", async () => {
+    expect(await deleteEvent("nope")).toBe("not_found");
+    m.findEventById.mockResolvedValue(null);
+    expect(await deleteEvent(ID)).toBe("not_found");
+    m.findEventById.mockResolvedValue({ id: ID, bannerUrl: null });
+    m.deleteEventRow.mockResolvedValue(false);
+    expect(await deleteEvent(ID)).toBe("not_found");
+    expect(m.removeBannerObject).not.toHaveBeenCalled();
   });
 });

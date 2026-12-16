@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createEventSchema } from "./event";
+import { createEventSchema, updateEventSchema } from "./event";
 
 const DAY = 24 * 60 * 60 * 1000;
 const inDays = (days: number) => new Date(Date.now() + days * DAY).toISOString();
@@ -102,5 +102,16 @@ describe("createEventSchema", () => {
   it("rejects fields the client must not set", () => {
     const result = createEventSchema.safeParse({ ...valid(), registeredCount: 99, createdBy: "me" });
     expect(result.success).toBe(false);
+  });
+});
+describe("updateEventSchema", () => {
+  it("accepts dates in the past so a finished event can be corrected", () => {
+    const past = { ...valid(), startsAt: inDays(-7), registrationDeadline: inDays(-9) };
+    expect(createEventSchema.safeParse(past).success).toBe(false);
+    expect(updateEventSchema.safeParse(past).success).toBe(true);
+  });
+  it("still needs the deadline at or before the start, and rejects unknown fields", () => {
+    expect(updateEventSchema.safeParse({ ...valid(), registrationDeadline: inDays(9) }).success).toBe(false);
+    expect(updateEventSchema.safeParse({ ...valid(), registeredCount: 5 }).success).toBe(false);
   });
 });

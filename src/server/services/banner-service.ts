@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { BANNER_EXTENSIONS, BANNER_MAX_BYTES, type BannerType } from "@/lib/banner";
+import { BANNER_BUCKET, BANNER_EXTENSIONS, BANNER_MAX_BYTES, type BannerType } from "@/lib/banner";
+import { isOwnStorageImage } from "@/lib/event-banner";
 import { removeBannerObject, storeBannerObject } from "@/server/repositories/banner-repository";
 const startsWith = (bytes: Uint8Array, signature: number[], offset = 0) => signature.every((value, i) => bytes[offset + i] === value);
 /** The real image type from the file's first bytes. The type the browser claims is never trusted. */
@@ -33,4 +34,14 @@ export async function discardBanner(path: string): Promise<void> {
   } catch {
     console.error("banner: could not remove an unused banner.");
   }
+}
+const OWN_FILE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(?:jpg|png|webp)$/;
+/**
+ * The file name of a banner we stored, or null for anything else (no banner, a pasted link, another site).
+ * Only names that match our own random-name pattern count, so cleanup can never remove an unrelated file.
+ */
+export function ownBannerPath(bannerUrl: string | null, supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL): string | null {
+  if (!isOwnStorageImage(bannerUrl, supabaseUrl) || !bannerUrl) return null;
+  const name = new URL(bannerUrl).pathname.split("/").pop() ?? "";
+  return OWN_FILE.test(name) && new URL(bannerUrl).pathname.endsWith(`/${BANNER_BUCKET}/${name}`) ? name : null;
 }

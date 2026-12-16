@@ -62,3 +62,11 @@ export function zonedTimeToIso(local: string, timeZone = "UTC"): string | null {
   const second = asUtc - zoneOffsetMs(zone, first);
   return new Date(second).toISOString();
 }
+
+/** The wall-clock time of an ISO moment in `timeZone`, as "YYYY-MM-DDTHH:mm" for a datetime-local input. Empty for an invalid date. */
+export function isoToZonedLocal(iso: string, timeZone = "UTC"): string {
+  const at = new Date(iso).getTime();
+  if (Number.isNaN(at)) return "";
+  const zone = isValidTimeZone(timeZone) ? timeZone : "UTC";
+  return new Date(at + zoneOffsetMs(zone, at)).toISOString().slice(0, 16);
+}

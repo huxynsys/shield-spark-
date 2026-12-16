@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-const m = vi.hoisted(() => ({ insert: vi.fn(), select: vi.fn(), single: vi.fn(), list: vi.fn(), order: vi.fn(), range: vi.fn() }));
-vi.mock("@/server/supabase/admin", () => ({ getSupabaseAdmin: () => ({ from: () => ({ insert: m.insert, select: m.list }) }) }));
-import { findAllEvents, insertEvent } from "./event-admin-repository";
+const m = vi.hoisted(() => ({ insert: vi.fn(), select: vi.fn(), single: vi.fn(), update: vi.fn(), remove: vi.fn(), list: vi.fn(), order: vi.fn(), range: vi.fn() }));
+vi.mock("@/server/supabase/admin", () => ({ getSupabaseAdmin: () => ({ from: () => ({ insert: m.insert, select: m.list, update: m.update, delete: m.remove }) }) }));
+import { deleteEventRow, findAllEvents, insertEvent, updateEventRow } from "./event-admin-repository";
 const input = {
   title: "Intro to CTF",
   category: "ctf" as const,
@@ -48,5 +48,39 @@ describe("findAllEvents", () => {
   it("throws a generic error when the database refuses", async () => {
     m.range.mockResolvedValue({ data: null, count: null, error: { message: "secret detail" } });
     await expect(findAllEvents(20, 0)).rejects.toThrow("Could not load events.");
+  });
+});
+describe("updateEventRow and deleteEventRow", () => {
+  const eq = vi.fn();
+  beforeEach(() => {
+    vi.resetAllMocks();
+    m.update.mockReturnValue({ eq });
+    m.remove.mockReturnValue({ eq });
+  });
+  it("updates by ID without touching created_by or the registered count", async () => {
+    const maybeSingle = vi.fn().mockResolvedValue({ data: row, error: null });
+    eq.mockReturnValue({ select: () => ({ maybeSingle }) });
+    const event = await updateEventRow("i", input, null);
+    expect(eq).toHaveBeenCalledWith("id", "i");
+    const columns = Object.keys(m.update.mock.calls[0][0]);
+    expect(columns).not.toContain("created_by");
+    expect(columns).not.toContain("registered_count");
+    expect(event).toMatchObject({ id: "i" });
+  });
+  it("returns null when no row matches and throws a generic error on failure", async () => {
+    const maybeSingle = vi.fn().mockResolvedValue({ data: null, error: null });
+    eq.mockReturnValue({ select: () => ({ maybeSingle }) });
+    expect(await updateEventRow("i", input, null)).toBeNull();
+    maybeSingle.mockResolvedValue({ data: null, error: { message: "secret" } });
+    await expect(updateEventRow("i", input, null)).rejects.toThrow("Could not update the event.");
+  });
+  it("deletes by ID and says whether a row was removed", async () => {
+    const select = vi.fn().mockResolvedValue({ data: [{ id: "i" }], error: null });
+    eq.mockReturnValue({ select });
+    expect(await deleteEventRow("i")).toBe(true);
+    select.mockResolvedValue({ data: [], error: null });
+    expect(await deleteEventRow("i")).toBe(false);
+    select.mockResolvedValue({ data: null, error: { message: "secret" } });
+    await expect(deleteEventRow("i")).rejects.toThrow("Could not delete the event.");
   });
 });

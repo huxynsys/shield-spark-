@@ -31,6 +31,7 @@ describe("admin events pages", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Events" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "New event" })).toHaveAttribute("href", "/admin/events/new");
     expect(screen.getByRole("link", { name: "Intro to CTF" })).toHaveAttribute("href", "/events/e1");
+    expect(screen.getByRole("link", { name: "Edit Intro to CTF" })).toHaveAttribute("href", "/admin/events/e1");
     expect(screen.getByText("12 / 40")).toBeInTheDocument();
     expect(screen.getByText("Upcoming")).toBeInTheDocument();
     expect(screen.getByText("Past")).toBeInTheDocument();

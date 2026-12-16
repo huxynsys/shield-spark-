@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({ storeBannerObject: vi.fn(), removeBannerObject: vi.fn() }));
 vi.mock("@/server/repositories/banner-repository", () => m);
-import { checkBanner, detectImageType, discardBanner, storeBanner } from "./banner-service";
+import { checkBanner, detectImageType, discardBanner, ownBannerPath, storeBanner } from "./banner-service";
 const JPEG = [0xff, 0xd8, 0xff, 0xe0, 1, 2];
 const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0];
 const WEBP = [0x52, 0x49, 0x46, 0x46, 9, 9, 9, 9, 0x57, 0x45, 0x42, 0x50];
@@ -54,5 +54,22 @@ describe("storeBanner and discardBanner", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     m.removeBannerObject.mockRejectedValue(new Error("down"));
     await expect(discardBanner("a.png")).resolves.toBeUndefined();
+  });
+});
+describe("ownBannerPath", () => {
+  const base = "https://demo.supabase.co/storage/v1/object/public/event-banners";
+  const name = "11111111-2222-4333-8444-555555555555.webp";
+  it("returns the file name of a banner we stored", () => {
+    expect(ownBannerPath(`${base}/${name}`, "https://demo.supabase.co")).toBe(name);
+  });
+  it.each([
+    ["no banner", null],
+    ["another site", `https://example.com/storage/v1/object/public/event-banners/${name}`],
+    ["another bucket", `https://demo.supabase.co/storage/v1/object/public/other/${name}`],
+    ["a name that is not ours", `${base}/logo.png`],
+    ["a sub-folder path", `${base}/x/${name}`],
+    ["a traversal attempt", `${base}/..%2F${name}`],
+  ])("returns null for %s", (_n, url) => {
+    expect(ownBannerPath(url, "https://demo.supabase.co")).toBeNull();
   });
 });

@@ -39,7 +39,7 @@ Already done from the demo spec: scaffold, theme, navbar, footer, button, hero, 
 - [x] E2. `/admin/login` and admin layout (noindex, no public link). (R5)
 - [x] E3. Image upload service (type, size, random name) and `POST /api/admin/events`. (R5)
 - [x] E4. Admin event list and create form. (R5)
-- [ ] E5. Edit and delete events with confirmation. (R5)
+- [x] E5. Edit and delete events with confirmation. (R5)
 - [ ] E6. Inbox: read and unread messages. (R5)
 - [ ] E7. Registrations view and CSV export. (R5)
 - [ ] E8. Team members: add, edit, delete, photo, order, publish. (R5)

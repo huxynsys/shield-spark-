@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-const m = vi.hoisted(() => ({ createEventRequest: vi.fn(), replace: vi.fn(), refresh: vi.fn() }));
-vi.mock("@/lib/event-admin-client", () => ({ createEventRequest: m.createEventRequest }));
+const m = vi.hoisted(() => ({ updateEventRequest: vi.fn(), createEventRequest: vi.fn(), replace: vi.fn(), refresh: vi.fn() }));
+vi.mock("@/lib/event-admin-client", () => ({ createEventRequest: m.createEventRequest, updateEventRequest: m.updateEventRequest }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: m.replace, refresh: m.refresh }) }));
 import { EventForm } from "./EventForm";
 async function fill(user = userEvent.setup()) {
@@ -22,7 +22,7 @@ describe("EventForm", () => {
     expect(screen.getAllByText(/Time zone: Asia\/Kolkata/)).toHaveLength(2);
   });
   it("sends the fields as FormData with times converted to UTC, then returns to the list", async () => {
-    m.createEventRequest.mockResolvedValue({ kind: "created" });
+    m.createEventRequest.mockResolvedValue({ kind: "saved" });
     render(<EventForm timeZone="Asia/Kolkata" />);
     const user = await fill();
     await user.click(screen.getByRole("button", { name: "Create event" }));
@@ -35,7 +35,7 @@ describe("EventForm", () => {
     expect(m.replace).toHaveBeenCalledWith("/admin/events");
   });
   it("attaches the chosen banner", async () => {
-    m.createEventRequest.mockResolvedValue({ kind: "created" });
+    m.createEventRequest.mockResolvedValue({ kind: "saved" });
     render(<EventForm timeZone="UTC" />);
     const user = await fill();
     const file = new File([new Uint8Array([1])], "b.png", { type: "image/png" });
@@ -74,5 +74,43 @@ describe("EventForm", () => {
     await user.click(screen.getByRole("button", { name: "Create event" }));
     expect(await screen.findByText("Please sign in.")).toBeInTheDocument();
     expect(m.replace).not.toHaveBeenCalled();
+  });
+});
+describe("EventForm (editing)", () => {
+  const event = {
+    id: "e1", title: "Intro to CTF", category: "ctf" as const, description: "Guided beginner challenges.", startsAt: "2099-01-01T04:30:00.000Z",
+    platform: "Google Meet", speaker: null, bannerUrl: "https://demo.supabase.co/storage/v1/object/public/event-banners/a.png",
+    registrationDeadline: "2098-12-30T04:30:00.000Z", capacity: 40, registeredCount: 12, createdAt: "2024-01-01T00:00:00.000Z",
+  };
+  beforeEach(() => vi.resetAllMocks());
+  it("fills the fields from the event, with times shown in the site time zone", () => {
+    render(<EventForm timeZone="Asia/Kolkata" event={event} />);
+    expect(screen.getByLabelText("Title")).toHaveValue("Intro to CTF");
+    expect(screen.getByLabelText("Category")).toHaveValue("ctf");
+    expect(screen.getByLabelText("Starts")).toHaveValue("2099-01-01T10:00");
+    expect(screen.getByLabelText("Capacity")).toHaveValue(40);
+    expect(screen.getByText(/12 already registered/)).toBeInTheDocument();
+  });
+  it("saves with the update request, not the create one, and returns to the list", async () => {
+    m.updateEventRequest.mockResolvedValue({ kind: "saved" });
+    render(<EventForm timeZone="Asia/Kolkata" event={event} />);
+    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    expect(m.createEventRequest).not.toHaveBeenCalled();
+    const [id, body] = m.updateEventRequest.mock.calls[0] as [string, FormData];
+    expect(id).toBe("e1");
+    expect(body.get("startsAt")).toBe("2099-01-01T04:30:00.000Z");
+    expect(body.has("removeBanner")).toBe(false);
+    expect(m.replace).toHaveBeenCalledWith("/admin/events");
+  });
+  it("sends removeBanner only when the box is ticked, and only offers it when there is a banner", async () => {
+    m.updateEventRequest.mockResolvedValue({ kind: "saved" });
+    render(<EventForm timeZone="UTC" event={event} />);
+    await userEvent.click(screen.getByLabelText("Remove the current banner"));
+    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    expect((m.updateEventRequest.mock.calls[0][1] as FormData).get("removeBanner")).toBe("true");
+  });
+  it("has no remove option when the event has no banner", () => {
+    render(<EventForm timeZone="UTC" event={{ ...event, bannerUrl: null }} />);
+    expect(screen.queryByLabelText("Remove the current banner")).not.toBeInTheDocument();
   });
 });

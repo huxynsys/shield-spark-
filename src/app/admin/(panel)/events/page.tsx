@@ -35,6 +35,9 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
                 <th scope="col" className={cell}>Starts</th>
                 <th scope="col" className={cell}>Registered</th>
                 <th scope="col" className={cell}>Status</th>
+                <th scope="col" className={cell}>
+                  <span className="sr-only">Actions</span>
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/10">
@@ -53,6 +56,11 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
                     {event.registeredCount} / {event.capacity}
                   </td>
                   <td className={cell}>{registrationStatus(event).state === "past" ? "Past" : "Upcoming"}</td>
+                  <td className={cell}>
+                    <Link href={`/admin/events/${event.id}`} aria-label={`Edit ${event.title}`} className="inline-flex min-h-11 items-center px-2 font-semibold text-primary-light underline">
+                      Edit
+                    </Link>
+                  </td>
                 </tr>
               ))}
             </tbody>
