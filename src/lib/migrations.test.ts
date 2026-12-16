@@ -80,4 +80,8 @@ describe("supabase migrations", () => {
     expect(sql).toMatch(/revoke all on function public\.rate_limit_hit\(text, integer, integer\) from public, anon, authenticated/);
     expect(sql).toMatch(/grant execute on function public\.rate_limit_hit\(text, integer, integer\) to service_role/);
   });
+  it("create a public banner bucket limited to 500 KB and three image types, with no browser write policy on storage", () => {
+    expect(sql).toMatch(/'event-banners', 'event-banners', true, 512000, array\['image\/jpeg', 'image\/png', 'image\/webp'\]/);
+    expect(sql).not.toMatch(/on storage\.objects/);
+  });
 });

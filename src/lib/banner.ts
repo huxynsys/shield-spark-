@@ -1,0 +1,6 @@
+/** Event banner rules, shared by the server checks and the admin form. */
+export const BANNER_MAX_BYTES = 500 * 1024;
+export const BANNER_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+export type BannerType = (typeof BANNER_TYPES)[number];
+export const BANNER_EXTENSIONS: Record<BannerType, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+export const BANNER_BUCKET = "event-banners";
