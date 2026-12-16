@@ -29,3 +29,36 @@ export function formatEventDate(iso: string, timeZone = "UTC"): string {
   const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? "";
   return `${part("weekday")} ${part("day")} ${part("month")} ${part("year")}, ${part("hour")}:${part("minute")} ${part("dayPeriod").toUpperCase()} ${part("timeZoneName")}`;
 }
+
+/** Milliseconds that `timeZone` is ahead of UTC at the given moment. */
+function zoneOffsetMs(timeZone: string, at: number): number {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
+  }).formatToParts(new Date(at));
+  const n = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((p) => p.type === type)?.value);
+  return Date.UTC(n("year"), n("month") - 1, n("day"), n("hour"), n("minute"), n("second")) - Math.floor(at / 1000) * 1000;
+}
+const LOCAL_DATE_TIME = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
+/**
+ * Turns a "YYYY-MM-DDTHH:mm" wall-clock time in `timeZone` (what a datetime-local input gives) into a UTC ISO string.
+ * Returns null for anything that is not a real date and time. Unknown time zones fall back to UTC.
+ */
+export function zonedTimeToIso(local: string, timeZone = "UTC"): string | null {
+  const match = LOCAL_DATE_TIME.exec(local);
+  if (!match) return null;
+  const [year, month, day, hour, minute] = match.slice(1).map(Number);
+  const asUtc = Date.UTC(year, month - 1, day, hour, minute);
+  const check = new Date(asUtc);
+  if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day || check.getUTCHours() !== hour) return null;
+  const zone = isValidTimeZone(timeZone) ? timeZone : "UTC";
+  const first = asUtc - zoneOffsetMs(zone, asUtc);
+  const second = asUtc - zoneOffsetMs(zone, first);
+  return new Date(second).toISOString();
+}

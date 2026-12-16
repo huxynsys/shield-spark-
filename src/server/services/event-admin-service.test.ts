@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-const m = vi.hoisted(() => ({ insertEvent: vi.fn(), storeBannerObject: vi.fn(), removeBannerObject: vi.fn() }));
-vi.mock("@/server/repositories/event-admin-repository", () => ({ insertEvent: m.insertEvent }));
+const m = vi.hoisted(() => ({ findAllEvents: vi.fn(), insertEvent: vi.fn(), storeBannerObject: vi.fn(), removeBannerObject: vi.fn() }));
+vi.mock("@/server/repositories/event-admin-repository", () => ({ insertEvent: m.insertEvent, findAllEvents: m.findAllEvents }));
 vi.mock("@/server/repositories/banner-repository", () => ({ storeBannerObject: m.storeBannerObject, removeBannerObject: m.removeBannerObject }));
-import { createEvent } from "./event-admin-service";
+import { createEvent, listEventsForAdmin } from "./event-admin-service";
 const day = 86_400_000;
 const fields = () => ({
   title: "Intro to CTF",
@@ -45,5 +45,23 @@ describe("createEvent", () => {
     m.insertEvent.mockRejectedValue(new Error("db"));
     await expect(createEvent(fields(), png(), "a")).rejects.toThrow("db");
     expect(m.removeBannerObject).toHaveBeenCalledWith(expect.stringMatching(/\.png$/));
+  });
+});
+describe("listEventsForAdmin", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    m.findAllEvents.mockResolvedValue({ events: [], total: 45 });
+  });
+  it("reads 20 events per page and reports the page count", async () => {
+    expect(await listEventsForAdmin("2")).toEqual({ events: [], page: 2, pageCount: 3 });
+    expect(m.findAllEvents).toHaveBeenCalledWith(20, 20);
+  });
+  it.each([undefined, "", "0", "-3", "1.5", "abc", "99999999"])("treats %j as page 1", async (input) => {
+    expect((await listEventsForAdmin(input)).page).toBe(1);
+    expect(m.findAllEvents).toHaveBeenCalledWith(20, 0);
+  });
+  it("reports one page for an empty list", async () => {
+    m.findAllEvents.mockResolvedValue({ events: [], total: 0 });
+    expect((await listEventsForAdmin(undefined)).pageCount).toBe(1);
   });
 });

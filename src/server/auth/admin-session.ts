@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { errorJson } from "@/server/http";
 import { verifyAdminToken, type AdminUser } from "@/server/services/admin-auth-service";
 /** The "__Host-" prefix makes browsers require Secure, Path=/ and no Domain, so other sites cannot set it. */
@@ -32,4 +33,14 @@ export async function getAdmin(): Promise<AdminUser | null> {
 export async function requireAdmin(): Promise<{ ok: true; admin: AdminUser } | { ok: false; response: Response }> {
   const admin = await getAdmin();
   return admin ? { ok: true, admin } : { ok: false, response: errorJson(401, "unauthorized", "Please sign in.") };
+}
+/**
+ * For admin pages that read private data: the admin, or a redirect to the login page.
+ * Every such page calls this itself. The layout check alone is not enough, because Next.js can render
+ * a page without re-running its layout.
+ */
+export async function requireAdminPage(): Promise<AdminUser> {
+  const admin = await getAdmin();
+  if (!admin) redirect("/admin/login");
+  return admin;
 }

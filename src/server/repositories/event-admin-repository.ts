@@ -24,3 +24,14 @@ export async function insertEvent(input: CreateEventInput, bannerUrl: string | n
   if (error || !data) throw new Error("Could not create the event.", { cause: error });
   return toEventRecord(data as unknown as EventRow);
 }
+/** One page of every event (past and upcoming), newest start first, plus the total. */
+export async function findAllEvents(limit: number, offset: number): Promise<{ events: EventRecord[]; total: number }> {
+  const { data, count, error } = await getSupabaseAdmin()
+    .from("events")
+    .select(EVENT_COLUMNS, { count: "exact" })
+    .order("starts_at", { ascending: false })
+    .order("id", { ascending: false })
+    .range(offset, offset + limit - 1);
+  if (error || !data) throw new Error("Could not load events.", { cause: error });
+  return { events: (data as unknown as EventRow[]).map(toEventRecord), total: count ?? data.length };
+}

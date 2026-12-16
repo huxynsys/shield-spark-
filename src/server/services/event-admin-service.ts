@@ -1,7 +1,7 @@
 import "server-only";
 import { createEventSchema } from "@/lib/schemas/event";
 import { fieldErrors } from "@/server/field-errors";
-import { insertEvent } from "@/server/repositories/event-admin-repository";
+import { findAllEvents, insertEvent } from "@/server/repositories/event-admin-repository";
 import type { EventRecord } from "@/types/event";
 import { checkBanner, discardBanner, storeBanner } from "./banner-service";
 export type CreateEventOutcome =
@@ -25,4 +25,13 @@ export async function createEvent(fields: unknown, banner: File | null, adminId:
     if (stored) await discardBanner(stored.path);
     throw error;
   }
+}
+export const ADMIN_EVENTS_PAGE_SIZE = 20;
+export type AdminEventPage = { events: EventRecord[]; page: number; pageCount: number };
+/** One page of all events for the admin list. A page number that is not a positive whole number counts as 1. */
+export async function listEventsForAdmin(pageInput: unknown): Promise<AdminEventPage> {
+  const parsed = Number(pageInput);
+  const page = Number.isInteger(parsed) && parsed >= 1 && parsed <= 10_000 ? parsed : 1;
+  const { events, total } = await findAllEvents(ADMIN_EVENTS_PAGE_SIZE, (page - 1) * ADMIN_EVENTS_PAGE_SIZE);
+  return { events, page, pageCount: Math.max(1, Math.ceil(total / ADMIN_EVENTS_PAGE_SIZE)) };
 }

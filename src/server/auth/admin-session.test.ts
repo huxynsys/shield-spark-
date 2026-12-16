@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-const m = vi.hoisted(() => ({ set: vi.fn(), get: vi.fn(), verifyAdminToken: vi.fn() }));
+const m = vi.hoisted(() => ({ set: vi.fn(), get: vi.fn(), verifyAdminToken: vi.fn(), redirect: vi.fn((to: string) => { throw new Error(`redirect:${to}`); }) }));
+vi.mock("next/navigation", () => ({ redirect: m.redirect }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ set: m.set, get: m.get }) }));
 vi.mock("@/server/services/admin-auth-service", () => ({ verifyAdminToken: m.verifyAdminToken }));
-import { clearAdminCookie, getAdmin, requireAdmin, SESSION_COOKIE, setAdminCookie } from "./admin-session";
+import { clearAdminCookie, getAdmin, requireAdmin, requireAdminPage, SESSION_COOKIE, setAdminCookie } from "./admin-session";
 describe("admin session", () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -35,5 +36,12 @@ describe("admin session", () => {
     const result = await requireAdmin();
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.response.status).toBe(401);
+  });
+  it("requireAdminPage returns the admin, or redirects to the login page", async () => {
+    m.get.mockReturnValue({ value: "tok" });
+    m.verifyAdminToken.mockResolvedValue({ id: "u1", email: "a@mail.com" });
+    expect(await requireAdminPage()).toEqual({ id: "u1", email: "a@mail.com" });
+    m.verifyAdminToken.mockResolvedValue(null);
+    await expect(requireAdminPage()).rejects.toThrow("redirect:/admin/login");
   });
 });

@@ -14,11 +14,17 @@ function stringRecord(value: unknown): Record<string, string> | null {
   return Object.keys(result).length > 0 ? result : null;
 }
 
-/** POSTs JSON to our API. A 2xx answer is "ok"; everything else becomes a message the form can show. */
+/**
+ * POSTs to our API: JSON for a plain object, multipart for FormData (the browser sets that header and its boundary).
+ * A 2xx answer is "ok"; everything else becomes a message the form can show.
+ */
 export async function postForm(url: string, payload: object, send: typeof fetch = fetch): Promise<PostResult> {
   let response: Response;
   try {
-    response = await send(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    response =
+      payload instanceof FormData
+        ? await send(url, { method: "POST", body: payload })
+        : await send(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
   } catch {
     return { kind: "failed", message: NETWORK };
   }
