@@ -1,5 +1,5 @@
 import { buildEventCalendar, calendarFilename } from "@/lib/ics";
-import { errorJson } from "@/server/http";
+import { errorJson, SERVER_ERROR } from "@/server/http";
 import { getEvent } from "@/server/services/event-service";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +26,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     event = await getEvent(id);
   } catch {
     console.error("calendar: could not load the event.");
-    return errorJson(500, "server_error", "Something went wrong on our side. Please try again.");
+    return errorJson(500, "server_error", SERVER_ERROR);
   }
   if (!event) return errorJson(404, "not_found", "We could not find that event.");
 
@@ -43,6 +43,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     });
   } catch {
     console.error("calendar: could not build the calendar file.");
-    return errorJson(500, "server_error", "Something went wrong on our side. Please try again.");
+    return errorJson(500, "server_error", SERVER_ERROR);
   }
 }

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { httpsUrl, httpsUrlOnDomains, optional, singleLineText } from "./shared";
+import { emailAddress, httpsUrl, httpsUrlOnDomains, optional, singleLineText } from "./shared";
 
 /** Domains each social link may point to. Stops typos and links to look-alike sites. */
 export const LINKEDIN_DOMAINS = ["linkedin.com"] as const;
@@ -27,14 +27,7 @@ export const achievementSchema = z.strictObject({
 
 /** Public contact details. A blank field means "remove this setting". */
 export const siteSettingsSchema = z.strictObject({
-  contactEmail: optional(
-    z
-      .string()
-      .trim()
-      .toLowerCase()
-      .max(254, "Email is too long.")
-      .pipe(z.email("Enter an email like name@mail.com.")),
-  ),
+  contactEmail: optional(emailAddress),
   linkedinUrl: optional(httpsUrlOnDomains("LinkedIn link", LINKEDIN_DOMAINS)),
   instagramUrl: optional(httpsUrlOnDomains("Instagram link", INSTAGRAM_DOMAINS)),
   whatsappUrl: optional(httpsUrlOnDomains("WhatsApp link", WHATSAPP_DOMAINS)),

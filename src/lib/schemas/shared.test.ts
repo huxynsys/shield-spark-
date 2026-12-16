@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { httpsUrl, httpsUrlOnDomains, isOnDomain, isSafeHttpsUrl, multiLineText, optional, singleLineText } from "./shared";
+import { emailAddress, httpsUrl, httpsUrlOnDomains, isOnDomain, isSafeHttpsUrl, multiLineText, optional, singleLineText } from "./shared";
 
 describe("isSafeHttpsUrl", () => {
   it.each(["https://shieldspark.org", "https://www.linkedin.com/company/shieldspark", "https://a.co/x?y=1#z"])(
@@ -94,5 +94,17 @@ describe("httpsUrlOnDomains", () => {
     expect(notHttps.success ? [] : notHttps.error.issues.map((i) => i.message)).toEqual([
       "LinkedIn link must be a link that starts with https://.",
     ]);
+  });
+});
+
+describe("emailAddress", () => {
+  it("trims and lowercases, so the same address always compares equal", () => {
+    expect(emailAddress.parse("  Asha.Khan@Mail.COM ")).toBe("asha.khan@mail.com");
+  });
+
+  it.each(["", "nope", "a@", "@b.co", "a b@c.co", `${"a".repeat(250)}@mail.com`])("rejects %j with a plain message", (value) => {
+    const result = emailAddress.safeParse(value);
+    expect(result.success).toBe(false);
+    expect(result.success ? "" : result.error.issues[0].message).toMatch(/^(Enter an email like name@mail\.com\.|Email is too long\.)$/);
   });
 });

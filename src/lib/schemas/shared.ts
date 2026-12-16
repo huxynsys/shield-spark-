@@ -57,6 +57,14 @@ export const httpsUrlOnDomains = (label: string, domains: readonly string[], max
     `${label} must be a link on ${domains.join(" or ")}.`,
   );
 
+/** An email address: trimmed and lowercased, so the same address always compares equal. */
+export const emailAddress = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(254, "Email is too long.")
+  .pipe(z.email("Enter an email like name@mail.com."));
+
 /** Form fields arrive as "" when left empty. Treat blank text as "not given". */
 export const optional = <T extends z.ZodType>(schema: T) =>
   z.preprocess((value) => (typeof value === "string" && value.trim() === "" ? undefined : value), schema.optional());

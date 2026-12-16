@@ -10,6 +10,9 @@ export function errorJson(status: number, error: string, message: string, extra:
   return json({ error, message, ...extra }, status);
 }
 
+/** The message for any unexpected failure. It never says what went wrong inside. */
+export const SERVER_ERROR = "Something went wrong on our side. Please try again.";
+
 const MAX_BODY_BYTES = 4096;
 
 type BodyResult = { ok: true; body: unknown } | { ok: false; response: Response };
