@@ -14,7 +14,7 @@ function stringRecord(value: unknown): Record<string, string> | null {
   return Object.keys(result).length > 0 ? result : null;
 }
 
-/** POSTs JSON to our API. A 201 answer is "ok"; everything else becomes a message the form can show. */
+/** POSTs JSON to our API. A 2xx answer is "ok"; everything else becomes a message the form can show. */
 export async function postForm(url: string, payload: object, send: typeof fetch = fetch): Promise<PostResult> {
   let response: Response;
   try {
@@ -23,7 +23,7 @@ export async function postForm(url: string, payload: object, send: typeof fetch 
     return { kind: "failed", message: NETWORK };
   }
   const body: unknown = await response.json().catch(() => null);
-  if (response.status === 201) return { kind: "ok", body };
+  if (response.ok) return { kind: "ok", body };
   if (isRecord(body) && body.error === "invalid") {
     const fieldErrors = stringRecord(body.fieldErrors);
     if (fieldErrors) return { kind: "invalid", fieldErrors };

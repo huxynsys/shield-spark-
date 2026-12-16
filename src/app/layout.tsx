@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Orbitron } from "next/font/google";
 import { Footer } from "@/components/ui/Footer";
+import { HideOnAdmin } from "@/components/ui/HideOnAdmin";
 import { Navbar } from "@/components/ui/Navbar";
 import "./globals.css";
 
@@ -26,11 +27,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <Navbar />
+        <HideOnAdmin>
+          <Navbar />
+        </HideOnAdmin>
         <div id="main-content" className="flex flex-1 flex-col">
           {children}
         </div>
-        <Footer />
+        <HideOnAdmin>
+          <Footer />
+        </HideOnAdmin>
       </body>
     </html>
   );

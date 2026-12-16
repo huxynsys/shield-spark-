@@ -19,8 +19,10 @@ export async function clearAdminCookie(): Promise<void> {
 }
 /** The signed-in admin, or null. For pages and handlers that decide for themselves what to do. */
 export async function getAdmin(): Promise<AdminUser | null> {
+  // Read the cookie outside the try: Next.js signals "this page is dynamic" by throwing from cookies(), and that must pass through.
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
   try {
-    return await verifyAdminToken((await cookies()).get(SESSION_COOKIE)?.value);
+    return await verifyAdminToken(token);
   } catch {
     console.error("admin: could not verify the session.");
     return null;
