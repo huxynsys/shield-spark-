@@ -143,3 +143,94 @@ describe("generateMetadata", () => {
     }
   });
 });
+
+describe("EventsPage category filter", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    listUpcomingEvents.mockResolvedValue(page([]));
+    listPastEvents.mockResolvedValue(page([]));
+  });
+
+  it("shows the filter above both lists", async () => {
+    await render_();
+    const filter = screen.getByRole("navigation", { name: "Filter events by category" });
+    const firstSection = section("Upcoming Events");
+    expect(filter.compareDocumentPosition(firstSection) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole("link", { name: "All" })).toHaveAttribute("aria-current", "true");
+  });
+
+  it("asks both lists for the chosen category and marks it current", async () => {
+    await render_({ category: "ctf" });
+    expect(listUpcomingEvents).toHaveBeenCalledWith({ category: "ctf" });
+    expect(listPastEvents).toHaveBeenCalledWith({ category: "ctf" });
+    expect(screen.getByRole("link", { name: "CTF" })).toHaveAttribute("aria-current", "true");
+  });
+
+  it.each(["party", "CTF", "ctf,workshop", ""])("ignores the unknown category %j and shows all events, with no error", async (category) => {
+    await render_({ category });
+    expect(listUpcomingEvents).toHaveBeenCalledWith({});
+    expect(screen.queryByText(/could not load/)).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "All" })).toHaveAttribute("aria-current", "true");
+  });
+
+  it("uses the first value when the category is repeated", async () => {
+    await render_({ category: ["workshop", "ctf"] });
+    expect(listUpcomingEvents).toHaveBeenCalledWith({ category: "workshop" });
+  });
+
+  it("sends the category together with the page position", async () => {
+    await render_({ category: "ctf", upcoming: "u1" });
+    expect(listUpcomingEvents).toHaveBeenCalledWith({ cursor: "u1", category: "ctf" });
+  });
+
+  it("keeps the category in the paging links of both lists", async () => {
+    listUpcomingEvents.mockResolvedValue(page([event("1", "Next CTF")], "u2"));
+    listPastEvents.mockResolvedValue(page([event("2", "Old CTF")], "p2"));
+    await render_({ category: "ctf", past: "p1", upcoming: "u1" });
+    expect(within(section("Upcoming Events")).getByRole("link", { name: "More events" })).toHaveAttribute(
+      "href",
+      "/events?category=ctf&upcoming=u2&past=p1#upcoming",
+    );
+    expect(within(section("Upcoming Events")).getByRole("link", { name: "Back to first page" })).toHaveAttribute(
+      "href",
+      "/events?category=ctf&past=p1#upcoming",
+    );
+    expect(within(section("Past Events")).getByRole("link", { name: "More events" })).toHaveAttribute(
+      "href",
+      "/events?category=ctf&upcoming=u1&past=p2#past",
+    );
+  });
+
+  it("keeps the first-page fallback working with a tampered cursor and a category", async () => {
+    listUpcomingEvents.mockRejectedValueOnce(new InvalidInputError("Invalid page cursor.")).mockResolvedValueOnce(page([event("1", "Next CTF")]));
+    await render_({ category: "ctf", upcoming: "tampered" });
+    expect(listUpcomingEvents).toHaveBeenNthCalledWith(2, { category: "ctf" });
+    expect(screen.getByRole("heading", { level: 3, name: "Next CTF" })).toBeInTheDocument();
+  });
+
+  it("names the category in the empty states, and offers All", async () => {
+    await render_({ category: "workshop" });
+    expect(within(section("Upcoming Events")).getByText("No upcoming workshops yet.")).toBeInTheDocument();
+    expect(within(section("Upcoming Events")).getByText(/choose All/)).toBeInTheDocument();
+    expect(within(section("Past Events")).getByText("No past workshops yet.")).toBeInTheDocument();
+    expect(screen.queryByText(/once we start organizing/)).not.toBeInTheDocument();
+  });
+
+  it("describes CTF events as competitions in the empty state", async () => {
+    await render_({ category: "ctf" });
+    expect(screen.getByText("No upcoming CTF competitions yet.")).toBeInTheDocument();
+  });
+});
+
+describe("generateMetadata with a category", () => {
+  it("keeps filtered views out of search results but lets crawlers follow their links", async () => {
+    const metadata = await generateMetadata({ searchParams: Promise.resolve({ category: "ctf" }) });
+    expect(metadata.robots).toEqual({ index: false, follow: true });
+  });
+
+  it("stays indexable when the category is unknown, because the page then shows all events", async () => {
+    const metadata = await generateMetadata({ searchParams: Promise.resolve({ category: "party" }) });
+    expect(metadata.robots).toBeUndefined();
+  });
+});

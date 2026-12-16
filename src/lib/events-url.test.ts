@@ -17,4 +17,15 @@ describe("eventsHref", () => {
     expect(href).toBe("/events?upcoming=a%26past%3Devil%23x");
     expect(new URL(href, "http://localhost").searchParams.get("past")).toBeNull();
   });
+
+  it("adds the category first, and keeps it with the page positions", () => {
+    expect(eventsHref({ category: "ctf" })).toBe("/events?category=ctf");
+    expect(eventsHref({ category: "ctf", upcoming: "abc", past: "xyz" }, "past")).toBe("/events?category=ctf&upcoming=abc&past=xyz#past");
+    expect(eventsHref({ category: null })).toBe("/events");
+  });
+
+  it("encodes a category value so it cannot add its own parameters", () => {
+    const href = eventsHref({ category: "ctf&past=evil" });
+    expect(new URL(href, "http://localhost").searchParams.get("past")).toBeNull();
+  });
 });

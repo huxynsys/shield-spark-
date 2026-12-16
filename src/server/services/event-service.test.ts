@@ -107,3 +107,28 @@ describe("getEvent", () => {
     },
   );
 });
+
+describe.each([
+  ["listUpcomingEvents", listUpcomingEvents, findUpcomingEvents],
+  ["listPastEvents", listPastEvents, findPastEvents],
+])("%s with a category", (_name, list, finder) => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    finder.mockResolvedValue([]);
+  });
+
+  it.each(["webinar", "ctf", "workshop"])("passes %s to its finder", async (category) => {
+    await list({ category }, NOW);
+    expect(finder).toHaveBeenCalledWith(expect.objectContaining({ category }));
+  });
+
+  it("passes no category when none is given, so every category is listed", async () => {
+    await list({}, NOW);
+    expect(finder.mock.calls[0][0].category).toBeUndefined();
+  });
+
+  it.each(["party", "", "CTF", "ctf,workshop"])("rejects the category %j without touching the database", async (category) => {
+    await expect(list({ category }, NOW)).rejects.toThrow(InvalidInputError);
+    expect(finder).not.toHaveBeenCalled();
+  });
+});

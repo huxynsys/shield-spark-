@@ -116,3 +116,28 @@ describe("event repository", () => {
     await expect(findEventById(ID)).rejects.toThrow("Could not load events.");
   });
 });
+
+describe("event repository category filter", () => {
+  beforeEach(() => {
+    calls.length = 0;
+    result = { data: [], error: null };
+  });
+
+  it.each([
+    ["upcoming", findUpcomingEvents],
+    ["past", findPastEvents],
+  ])("filters %s events by category with an exact match, and only when one is given", async (_name, find) => {
+    await find({ now: NOW, limit: 4, category: "ctf" });
+    expect(calls).toContainEqual(["eq", "category", "ctf"]);
+
+    calls.length = 0;
+    await find({ now: NOW, limit: 4 });
+    expect(calls.some(([name, column]) => name === "eq" && column === "category")).toBe(false);
+  });
+
+  it("combines the category with the paging position", async () => {
+    await findUpcomingEvents({ now: NOW, limit: 4, category: "workshop", after: { startsAt: "2099-02-01T10:00:00.000Z", id: ID } });
+    expect(calls).toContainEqual(["eq", "category", "workshop"]);
+    expect(calls.some(([name]) => name === "or")).toBe(true);
+  });
+});

@@ -8,7 +8,7 @@ import {
   findUpcomingEvents,
   type EventCursor,
 } from "@/server/repositories/event-repository";
-import type { EventRecord } from "@/types/event";
+import type { EventCategory, EventRecord } from "@/types/event";
 
 export type EventPage = { events: EventRecord[]; nextCursor: string | null };
 
@@ -25,15 +25,15 @@ function decodeCursor(value: string): EventCursor {
   }
 }
 
-type Finder = (params: { now: Date; limit: number; after?: EventCursor }) => Promise<EventRecord[]>;
+type Finder = (params: { now: Date; limit: number; after?: EventCursor; category?: EventCategory }) => Promise<EventRecord[]>;
 
 /** One page of events. Asks for one extra row to know whether another page exists. */
 async function listPage(find: Finder, input: unknown, now: Date): Promise<EventPage> {
   const parsed = eventListQuerySchema.safeParse(input);
   if (!parsed.success) throw new InvalidInputError("Invalid event list query.");
-  const { limit, cursor } = parsed.data;
+  const { limit, cursor, category } = parsed.data;
 
-  const rows = await find({ now, limit: limit + 1, after: cursor ? decodeCursor(cursor) : undefined });
+  const rows = await find({ now, limit: limit + 1, after: cursor ? decodeCursor(cursor) : undefined, category });
   const events = rows.slice(0, limit);
   const last = events.at(-1);
   const hasMore = rows.length > limit && last !== undefined;

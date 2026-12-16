@@ -1,12 +1,12 @@
 import "server-only";
 import { getSupabasePublic } from "@/server/supabase/public";
-import type { EventRecord } from "@/types/event";
+import type { EventCategory, EventRecord } from "@/types/event";
 import { EVENT_COLUMNS, toEventRecord, type EventRow } from "./event-mapper";
 
 /** Position in the list: the last event shown. Paging continues after it. */
 export type EventCursor = { startsAt: string; id: string };
 
-type PageParams = { now: Date; limit: number; after?: EventCursor };
+type PageParams = { now: Date; limit: number; after?: EventCursor; category?: EventCategory };
 
 const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?Z$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -26,13 +26,14 @@ function failed(error: unknown): never {
 }
 
 /** Upcoming events, soonest first. Ordered by start time then ID so paging is stable. */
-export async function findUpcomingEvents({ now, limit, after }: PageParams): Promise<EventRecord[]> {
+export async function findUpcomingEvents({ now, limit, after, category }: PageParams): Promise<EventRecord[]> {
   let query = getSupabasePublic()
     .from("events")
     .select(EVENT_COLUMNS)
     .gte("starts_at", now.toISOString())
     .order("starts_at", { ascending: true })
     .order("id", { ascending: true });
+  if (category) query = query.eq("category", category);
   if (after) query = query.or(afterCursor(after, "gt"));
 
   const { data, error } = await query.limit(limit);
@@ -41,13 +42,14 @@ export async function findUpcomingEvents({ now, limit, after }: PageParams): Pro
 }
 
 /** Past events, most recent first. */
-export async function findPastEvents({ now, limit, after }: PageParams): Promise<EventRecord[]> {
+export async function findPastEvents({ now, limit, after, category }: PageParams): Promise<EventRecord[]> {
   let query = getSupabasePublic()
     .from("events")
     .select(EVENT_COLUMNS)
     .lt("starts_at", now.toISOString())
     .order("starts_at", { ascending: false })
     .order("id", { ascending: false });
+  if (category) query = query.eq("category", category);
   if (after) query = query.or(afterCursor(after, "lt"));
 
   const { data, error } = await query.limit(limit);

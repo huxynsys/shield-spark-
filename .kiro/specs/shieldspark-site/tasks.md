@@ -25,7 +25,7 @@ Already done from the demo spec: scaffold, theme, navbar, footer, button, hero, 
 - [x] C5. `POST /api/events/[id]/registrations`: valid, invalid, duplicate, full, closed, spam, rate-limited. (R3)
 - [x] C6. Turnstile widget (loads only on form pages) and the registration form with confirmation. (R3)
 
-- [ ] C7. Category filter on `/events`: `?category=` (validated against the three categories), links above both lists, passed through the service and repository, shareable and noindex when filtered. (R2)
+- [x] C7. Category filter on `/events`: `?category=` (validated against the three categories), links above both lists, passed through the service and repository, shareable and noindex when filtered. (R2)
 - [ ] C8. "Add to calendar": `GET /api/events/[id]/calendar` builds an escaped .ics (CRLF lines, UID, DTSTAMP, UTC times) and the event page links to it. (R3)
 
 ## D. Forms and email

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EVENTS_MAX_PAGE_SIZE, EVENTS_PAGE_SIZE, eventIdSchema, eventListQuerySchema } from "./event-list";
+import { EVENTS_MAX_PAGE_SIZE, EVENTS_PAGE_SIZE, eventCategorySchema, eventIdSchema, eventListQuerySchema } from "./event-list";
 
 describe("eventListQuerySchema", () => {
   it("defaults to a small page", () => {
@@ -26,5 +26,20 @@ describe("eventIdSchema", () => {
 
   it.each(["", "a/b", "../x", "a b", "123", "3f2b8c1e-9d4a-4e7b-8a61-5c0d2f9e7b34\n", "3f2b8c1e-9d4a-4e7b-8a61-5c0d2f9e7b34/x"])("rejects %j", (id) => {
     expect(eventIdSchema.safeParse(id).success).toBe(false);
+  });
+});
+
+describe("category in the list query", () => {
+  it.each(["webinar", "ctf", "workshop"])("accepts %s", (category) => {
+    expect(eventListQuerySchema.parse({ category }).category).toBe(category);
+    expect(eventCategorySchema.safeParse(category).success).toBe(true);
+  });
+
+  it("treats a missing category as all categories", () => {
+    expect(eventListQuerySchema.parse({}).category).toBeUndefined();
+  });
+
+  it.each(["", "CTF", "party", "ctf,workshop", "ctf&limit=50", "ctf)", " ctf", ["ctf"], 7, null])("rejects %j", (category) => {
+    expect(eventListQuerySchema.safeParse({ category }).success).toBe(false);
   });
 });

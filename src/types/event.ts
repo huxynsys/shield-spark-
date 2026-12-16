@@ -7,6 +7,13 @@ export const EVENT_CATEGORY_LABELS: Record<EventCategory, string> = {
   workshop: "Workshop",
 };
 
+/** Plain-language plurals for messages such as "No upcoming webinars yet." */
+export const EVENT_CATEGORY_PLURALS: Record<EventCategory, string> = {
+  webinar: "webinars",
+  ctf: "CTF competitions",
+  workshop: "workshops",
+};
+
 /** A public event. Dates are ISO 8601 strings so the shape is safe to send to the browser. Admin-only fields are not included. */
 export type EventRecord = {
   id: string;
