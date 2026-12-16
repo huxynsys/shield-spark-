@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Finish the turn: commit and update progress",
+      "trigger": "Stop",
+      "description": "At the end of a turn that changed project files: check, commit by name, then update PROGRESS.md. Does nothing after a turn that only answered questions.",
+      "action": {
+        "type": "agent",
+        "prompt": "Run `git status --short`, ignoring PROGRESS.md, AGENTS.md, tsconfig.tsbuildinfo and next-env.d.ts. If nothing else changed and this turn changed no project files, do nothing and say nothing about this step.\n1. Other changes: if code or config changed, confirm `npm test`, `npm run lint` and `npx tsc --noEmit` passed after your last edit (rerun if unsure); if any fails, do not commit and report it. Never commit half-done work.\n2. Commit one logical commit per purpose: stage files by name only (never `git add -A` or `.`; never .env files, keys, service accounts, node_modules or secrets; if a secret appears, stop and tell me). Message `type(scope): what changed` plus a one-line why when not obvious. No push, amend, force or history rewrite.\n3. If this turn changed project files, make sure PROGRESS.md is current (under 15 lines: Works with how it was verified, In progress, Broken or blocked; name the spec task; no secrets; verified facts only) and commit it as `docs(progress): ...`.\nReport the commit hash and message in one line."
+      }
+    }
+  ]
+}
