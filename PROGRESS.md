@@ -1,9 +1,10 @@
 # Progress
-Spec: `shieldspark-site`. Done: A1-A4, B1-B6, C1-C6. Next: C7 (category filter), waiting for "go".
+Spec: `shieldspark-site`. Done: A1-A4, B1-B6, C1-C7 (17 of 39). Next: C8 (.ics calendar link), waiting for "go".
 ## Works
-- C6: full suite, lint, tsc and build pass. Real server: the event page has the form; home and /events do not load Cloudflare's script; the Turnstile secret is accepted (fake token refused with 400).
+- C7: 627 tests, lint, tsc, build pass. On a real server with your Supabase sample events: ?category=ctf/webinar/workshop each list only that category in both lists; ?category=party shows all; filtered pages send noindex. Phone screenshot (375px) checked.
+- Skills installed earlier (d704cea): impeccable (no hooks), ponytail; ui-ux-pro-max kept.
 ## In progress
 - Nothing.
 ## Broken or blocked
-- NOT verified: the widget drawing in a real browser, and a real registration saved. Headless Chrome showed an empty widget area (no error note). Needs one manual try in a normal browser.
-- A manual test writes one real registration to your Supabase project (delete it afterwards in the SQL editor).
+- C6 still needs your manual test in a normal browser (widget drawing, one real registration; delete the row afterwards).
+- Impeccable telemetry unanswered (nothing sent); `npx impeccable@4.13.16 telemetry off` is your choice.
