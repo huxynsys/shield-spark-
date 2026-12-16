@@ -119,4 +119,20 @@ describe("EventDetails", () => {
     show();
     expect(document.querySelector('a[href^="/admin"]')).toBeNull();
   });
+
+  it("links to the calendar file while the event has not started, in every registration state", () => {
+    for (const patch of [{}, { registeredCount: 10 }, { registrationDeadline: "2099-01-09T10:00:00Z" }]) {
+      const view = show(patch);
+      expect(screen.getByRole("link", { name: "Add to calendar (downloads a file)" })).toHaveAttribute(
+        "href",
+        "/api/events/3f2b8c1e-9d4a-4e7b-8a61-5c0d2f9e7b34/calendar",
+      );
+      view.unmount();
+    }
+  });
+
+  it("does not offer the calendar file for an event that has already started", () => {
+    show({ startsAt: "2099-01-05T10:00:00Z", registrationDeadline: "2099-01-04T10:00:00Z" });
+    expect(screen.queryByRole("link", { name: /Add to calendar/ })).not.toBeInTheDocument();
+  });
 });

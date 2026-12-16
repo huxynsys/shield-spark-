@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Button } from "@/components/ui/Button";
 import { registrationStatus, statusLabel } from "@/lib/event-status";
 import { formatEventDate } from "@/lib/format-date";
 import { EVENT_CATEGORY_LABELS, type EventRecord } from "@/types/event";
@@ -68,6 +69,11 @@ export function EventDetails({ event, timeZone, now }: EventDetailsProps) {
             </Row>
             <Row label="Availability">{statusLabel(status)}</Row>
           </dl>
+          {status.state !== "past" && (
+            <Button href={`/api/events/${event.id}/calendar`} download variant="secondary" className="mt-6 w-full">
+              Add to calendar
+            </Button>
+          )}
         </section>
       </div>
 

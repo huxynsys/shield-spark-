@@ -10,6 +10,8 @@ type ButtonProps = {
   href?: string;
   /** For links to other sites: opens a new tab safely and tells screen readers so. */
   external?: boolean;
+  /** For links to a file: a plain link that downloads it, announced to screen readers. */
+  download?: boolean;
   type?: "button" | "submit";
   disabled?: boolean;
   onClick?: MouseEventHandler<HTMLElement>;
@@ -29,6 +31,7 @@ export function Button({
   className,
   href,
   external,
+  download,
   type = "button",
   disabled,
   onClick,
@@ -40,6 +43,13 @@ export function Button({
       <a href={href} target="_blank" rel="noopener noreferrer" className={classes} onClick={onClick}>
         {children}{" "}
         <span className="sr-only">(opens in a new tab)</span>
+      </a>
+    );
+  }
+  if (href && download) {
+    return (
+      <a href={href} download className={classes} onClick={onClick}>
+        {children} <span className="sr-only">(downloads a file)</span>
       </a>
     );
   }

@@ -69,7 +69,10 @@ export function RegistrationForm({ eventId, eventTitle, whenText, siteKey }: Reg
         <p className="mt-2 text-muted">
           When: <span className="font-semibold text-foreground">{whenText}</span>
         </p>
-        <div className="mt-4">
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+          <Button href={`/api/events/${eventId}/calendar`} download className="w-full sm:w-auto">
+            Add to calendar
+          </Button>
           <Button href="/events" variant="secondary" className="w-full sm:w-auto">
             Browse more events
           </Button>

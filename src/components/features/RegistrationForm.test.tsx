@@ -84,6 +84,7 @@ describe("RegistrationForm", () => {
     expect(confirmation).toHaveTextContent("Tue 20 Jan 2099, 10:00 AM UTC");
     expect(screen.getByRole("heading", { level: 3, name: "You are registered" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Browse more events" })).toHaveAttribute("href", "/events");
+    expect(screen.getByRole("link", { name: "Add to calendar (downloads a file)" })).toHaveAttribute("href", `/api/events/${ID}/calendar`);
     expect(confirmation).toHaveFocus();
     expect(screen.queryByRole("button", { name: "Register" })).not.toBeInTheDocument();
   });

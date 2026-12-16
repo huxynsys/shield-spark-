@@ -48,3 +48,13 @@ describe("Button", () => {
     expect(screen.getByRole("button", { name: "Secondary" }).className).toContain("border");
   });
 });
+
+describe("Button download", () => {
+  it("is a plain link that downloads the file, and says so to screen readers", () => {
+    render(<Button href="/api/events/abc/calendar" download>Add to calendar</Button>);
+    const link = screen.getByRole("link", { name: "Add to calendar (downloads a file)" });
+    expect(link).toHaveAttribute("href", "/api/events/abc/calendar");
+    expect(link).toHaveAttribute("download");
+    expect(link).not.toHaveAttribute("target");
+  });
+});
