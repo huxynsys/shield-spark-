@@ -5,6 +5,7 @@ import { EMPTY_SETTINGS } from "@/types/content";
 const { getSiteSettings } = vi.hoisted(() => ({ getSiteSettings: vi.fn() }));
 vi.mock("@/server/services/content-service", () => ({ getSiteSettings }));
 
+vi.mock("@/components/features/MessageForm", () => ({ MessageForm: ({ kind }: { kind: string }) => <form aria-label={`${kind} form`} /> }));
 import CollaborationsPage, { metadata } from "./page";
 
 describe("CollaborationsPage", () => {
@@ -53,12 +54,11 @@ describe("CollaborationsPage", () => {
     expect(screen.queryByText(/previous collaborations/i)).not.toBeInTheDocument();
   });
 
-  it("always points to the contact page, and shows the email only when an admin set one", async () => {
+  it("shows the collaboration form, and the email only when an admin set one", async () => {
     render(await CollaborationsPage());
-    expect(screen.getByRole("link", { name: "Contact us" })).toHaveAttribute("href", "/contact");
+    expect(screen.getByRole("form", { name: "collaboration form" })).toBeInTheDocument();
     expect(document.querySelector('a[href^="mailto:"]')).toBeNull();
   });
-
   it("shows the public email when it is set", async () => {
     getSiteSettings.mockResolvedValue({ ...EMPTY_SETTINGS, contactEmail: "hello@shieldspark.org" });
     render(await CollaborationsPage());

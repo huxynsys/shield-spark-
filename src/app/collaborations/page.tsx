@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Button } from "@/components/ui/Button";
+import { MessageForm } from "@/components/features/MessageForm";
 import { Section } from "@/components/ui/Section";
 import { getSiteSettings } from "@/server/services/content-service";
 
@@ -97,19 +97,18 @@ export default async function CollaborationsPage() {
         </ul>
       </Section>
 
-      {/* Task D3 replaces the buttons below with the collaboration inquiry form. */}
       <Section id="inquiry" title="Start a Collaboration">
-        <p className={bodyText}>Tell us about your community or organization and what you have in mind.</p>
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <Button href="/contact" className="w-full sm:w-auto">
-            Contact us
-          </Button>
-          {settings.contactEmail && (
-            <Button href={`mailto:${settings.contactEmail}`} variant="secondary" className="w-full sm:w-auto">
+        <p className={`${bodyText} mb-6`}>Tell us about your community or organization and what you have in mind.</p>
+        <MessageForm kind="collaboration" siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
+        {settings.contactEmail && (
+          <p className="mt-6 text-muted">
+            Prefer email? Write to{" "}
+            <a href={`mailto:${settings.contactEmail}`} className="text-primary-light underline">
               {settings.contactEmail}
-            </Button>
-          )}
-        </div>
+            </a>
+            .
+          </p>
+        )}
       </Section>
     </main>
   );
