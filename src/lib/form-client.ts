@@ -1,0 +1,33 @@
+export type FormFailure = { kind: "invalid"; fieldErrors: Record<string, string> } | { kind: "failed"; message: string };
+export type PostResult = { kind: "ok"; body: unknown } | FormFailure;
+
+const GENERIC = "Something went wrong. Please try again.";
+const NETWORK = "We could not reach the server. Check your connection and try again.";
+
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+function stringRecord(value: unknown): Record<string, string> | null {
+  if (!isRecord(value)) return null;
+  const result: Record<string, string> = {};
+  for (const [key, text] of Object.entries(value)) if (typeof text === "string") result[key] = text.slice(0, 200);
+  return Object.keys(result).length > 0 ? result : null;
+}
+
+/** POSTs JSON to our API. A 201 answer is "ok"; everything else becomes a message the form can show. */
+export async function postForm(url: string, payload: object, send: typeof fetch = fetch): Promise<PostResult> {
+  let response: Response;
+  try {
+    response = await send(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+  } catch {
+    return { kind: "failed", message: NETWORK };
+  }
+  const body: unknown = await response.json().catch(() => null);
+  if (response.status === 201) return { kind: "ok", body };
+  if (isRecord(body) && body.error === "invalid") {
+    const fieldErrors = stringRecord(body.fieldErrors);
+    if (fieldErrors) return { kind: "invalid", fieldErrors };
+  }
+  const message = isRecord(body) && typeof body.message === "string" && body.message ? body.message.slice(0, 200) : GENERIC;
+  return { kind: "failed", message };
+}

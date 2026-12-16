@@ -30,7 +30,7 @@ Already done from the demo spec: scaffold, theme, navbar, footer, button, hero, 
 
 ## D. Forms and email
 - [x] D1. Message schema, repository, service, `POST /api/contact` and `/api/collaborations`. (R4)
-- [ ] D2. Contact page with form and official channels. (R4)
+- [x] D2. Contact page with form and official channels. (R4)
 - [ ] D3. Collaboration inquiry form. (R4)
 - [ ] D4. Choose the free email service (ask first), `notify()` wired into all three forms, failure never loses data. (R3, R4)
 
