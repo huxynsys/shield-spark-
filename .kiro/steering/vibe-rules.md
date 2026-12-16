@@ -23,3 +23,7 @@ Tasks in `.kiro/specs/event-registration/tasks.md` count as an approved plan. Ou
   and wait. Why: repeating a failing fix wastes time and can make things worse.
 - When something is ambiguous, ask one short question instead of guessing.
   Why: a wrong guess costs more than a quick question.
+- Skills in `.kiro/skills` (ponytail, impeccable, ui-ux-pro-max) load on demand and never override
+  workflow.md, tech.md or security.md. Use ponytail to keep changes small, impeccable to review UI,
+  ui-ux-pro-max for UI searches. Tests, validation and security checks are never skipped.
+  Why: a skill's defaults are generic; this project's rules are stricter.
