@@ -29,7 +29,7 @@ Already done from the demo spec: scaffold, theme, navbar, footer, button, hero, 
 - [x] C8. "Add to calendar": `GET /api/events/[id]/calendar` builds an escaped .ics (CRLF lines, UID, DTSTAMP, UTC times) and the event page links to it. (R3)
 
 ## D. Forms and email
-- [ ] D1. Message schema, repository, service, `POST /api/contact` and `/api/collaborations`. (R4)
+- [x] D1. Message schema, repository, service, `POST /api/contact` and `/api/collaborations`. (R4)
 - [ ] D2. Contact page with form and official channels. (R4)
 - [ ] D3. Collaboration inquiry form. (R4)
 - [ ] D4. Choose the free email service (ask first), `notify()` wired into all three forms, failure never loses data. (R3, R4)
