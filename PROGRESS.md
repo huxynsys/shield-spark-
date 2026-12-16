@@ -1,6 +1,7 @@
 # Progress
-Spec: `shieldspark-site`. Done: A1-A4, B1-B6, C1-C8, D1-D4 (22 of 39). Next: E1 (admin creation script and session).
+Spec: `shieldspark-site`. Done: A1-A4, B1-B6, C1-C8, D1-D4, E1 (23 of 39). Next: E2 (login page and admin layout).
 ## Works
+- E1: npm run create-admin (dry run by default), POST/DELETE /api/admin/session (Turnstile, login rate limit, __Host- cookie), requireAdmin(). Verified: npm test 799 pass, lint, tsc, build. Not run against live Supabase yet.
 - D4 (Resend): notify() on all three forms, failure never loses data. Verified: npm test 770 pass, lint, tsc, build. No live email sent yet: needs EMAIL_API_KEY and NOTIFY_TO_EMAIL in .env.local.
 - D3: collaboration form on /collaborations (reuses MessageForm). Verified: npm test 757 pass, lint, tsc, build. Not tried in a browser.
 - D2 (be7ec6d): /contact page, MessageForm, form-client. Verified: npm test 757 pass, lint, tsc, build pass. Not tried in a browser.

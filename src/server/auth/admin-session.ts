@@ -1,0 +1,33 @@
+import "server-only";
+import { cookies } from "next/headers";
+import { errorJson } from "@/server/http";
+import { verifyAdminToken, type AdminUser } from "@/server/services/admin-auth-service";
+/** The "__Host-" prefix makes browsers require Secure, Path=/ and no Domain, so other sites cannot set it. */
+export const SESSION_COOKIE = "__Host-ss_admin";
+const MAX_AGE_SECONDS = 60 * 60 * 24 * 14;
+export async function setAdminCookie(token: string, expiresIn: number): Promise<void> {
+  (await cookies()).set(SESSION_COOKIE, token, {
+    httpOnly: true,
+    secure: true,
+    sameSite: "strict",
+    path: "/",
+    maxAge: Math.max(60, Math.min(Math.floor(expiresIn), MAX_AGE_SECONDS)),
+  });
+}
+export async function clearAdminCookie(): Promise<void> {
+  (await cookies()).set(SESSION_COOKIE, "", { httpOnly: true, secure: true, sameSite: "strict", path: "/", maxAge: 0 });
+}
+/** The signed-in admin, or null. For pages and handlers that decide for themselves what to do. */
+export async function getAdmin(): Promise<AdminUser | null> {
+  try {
+    return await verifyAdminToken((await cookies()).get(SESSION_COOKIE)?.value);
+  } catch {
+    console.error("admin: could not verify the session.");
+    return null;
+  }
+}
+/** For admin API routes: the admin, or the 401 response to return. Every admin route starts with this. */
+export async function requireAdmin(): Promise<{ ok: true; admin: AdminUser } | { ok: false; response: Response }> {
+  const admin = await getAdmin();
+  return admin ? { ok: true, admin } : { ok: false, response: errorJson(401, "unauthorized", "Please sign in.") };
+}

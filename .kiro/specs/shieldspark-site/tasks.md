@@ -35,7 +35,7 @@ Already done from the demo spec: scaffold, theme, navbar, footer, button, hero, 
 - [x] D4. Choose the free email service (ask first), `notify()` wired into all three forms, failure never loses data. (R3, R4)
 
 ## E. Admin (hidden)
-- [ ] E1. Admin creation script, `POST /api/admin/session`, server guard, rate limit. (R5)
+- [x] E1. Admin creation script, `POST /api/admin/session`, server guard, rate limit. (R5)
 - [ ] E2. `/admin/login` and admin layout (noindex, no public link). (R5)
 - [ ] E3. Image upload service (type, size, random name) and `POST /api/admin/events`. (R5)
 - [ ] E4. Admin event list and create form. (R5)
