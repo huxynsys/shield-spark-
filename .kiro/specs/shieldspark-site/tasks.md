@@ -46,7 +46,7 @@ Already done from the demo spec: scaffold, theme, navbar, footer, button, hero, 
 - [x] E9. Social links, public contact email and achievements editor. (R5)
 
 ## F. Chatbot
-- [ ] F1. Knowledge builder from events and site content, with tests. (R6)
+- [x] F1. Knowledge builder from events and site content, with tests. (R6)
 - [ ] F2. `POST /api/chat` with Gemini, input cap, rate limit, prompt-injection tests. (R6)
 - [ ] F3. Chat widget: accessible, mobile friendly, clear errors. (R6)
 
