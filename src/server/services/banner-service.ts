@@ -13,24 +13,24 @@ export function detectImageType(bytes: Uint8Array): BannerType | null {
 }
 export type CheckedBanner = { ok: true; bytes: Uint8Array; type: BannerType } | { ok: false; message: string };
 /** Checks size and real type. Returns the bytes to store, or a message for the admin. */
-export async function checkBanner(file: File): Promise<CheckedBanner> {
-  if (file.size === 0) return { ok: false, message: "The banner file is empty." };
-  if (file.size > BANNER_MAX_BYTES) return { ok: false, message: "The banner must be 500 KB or smaller." };
+export async function checkBanner(file: File, noun = "banner"): Promise<CheckedBanner> {
+  if (file.size === 0) return { ok: false, message: `The ${noun} file is empty.` };
+  if (file.size > BANNER_MAX_BYTES) return { ok: false, message: `The ${noun} must be 500 KB or smaller.` };
   const bytes = new Uint8Array(await file.arrayBuffer());
   const type = detectImageType(bytes);
-  if (!type) return { ok: false, message: "The banner must be a JPEG, PNG or WebP image." };
+  if (!type) return { ok: false, message: `The ${noun} must be a JPEG, PNG or WebP image.` };
   return { ok: true, bytes, type };
 }
 export type StoredBanner = { url: string; path: string };
 /** Stores a checked banner under a random name (the uploaded file name is never used). */
-export function storeBanner({ bytes, type }: { bytes: Uint8Array; type: BannerType }): Promise<StoredBanner> {
+export function storeBanner({ bytes, type }: { bytes: Uint8Array; type: BannerType }, bucket = BANNER_BUCKET): Promise<StoredBanner> {
   const path = `${randomUUID()}.${BANNER_EXTENSIONS[type]}`;
-  return storeBannerObject(path, bytes, type);
+  return storeBannerObject(path, bytes, type, bucket);
 }
 /** Removes a stored banner. Never throws: it is cleanup after another step failed. */
-export async function discardBanner(path: string): Promise<void> {
+export async function discardBanner(path: string, bucket = BANNER_BUCKET): Promise<void> {
   try {
-    await removeBannerObject(path);
+    await removeBannerObject(path, bucket);
   } catch {
     console.error("banner: could not remove an unused banner.");
   }
@@ -40,8 +40,8 @@ const OWN_FILE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\
  * The file name of a banner we stored, or null for anything else (no banner, a pasted link, another site).
  * Only names that match our own random-name pattern count, so cleanup can never remove an unrelated file.
  */
-export function ownBannerPath(bannerUrl: string | null, supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL): string | null {
+export function ownBannerPath(bannerUrl: string | null, supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL, bucket = BANNER_BUCKET): string | null {
   if (!isOwnStorageImage(bannerUrl, supabaseUrl) || !bannerUrl) return null;
   const name = new URL(bannerUrl).pathname.split("/").pop() ?? "";
-  return OWN_FILE.test(name) && new URL(bannerUrl).pathname.endsWith(`/${BANNER_BUCKET}/${name}`) ? name : null;
+  return OWN_FILE.test(name) && new URL(bannerUrl).pathname.endsWith(`/${bucket}/${name}`) ? name : null;
 }

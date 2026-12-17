@@ -18,6 +18,9 @@ export default async function AdminPanelLayout({ children }: { children: React.R
             <Link href="/admin/events" className="inline-flex min-h-11 items-center rounded-full px-3 text-sm hover:text-primary-light">
               Events
             </Link>
+            <Link href="/admin/team" className="inline-flex min-h-11 items-center rounded-full px-3 text-sm hover:text-primary-light">
+              Team
+            </Link>
             <Link href="/admin/inbox" className="inline-flex min-h-11 items-center rounded-full px-3 text-sm hover:text-primary-light">
               Inbox
             </Link>

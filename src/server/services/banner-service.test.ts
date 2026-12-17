@@ -48,7 +48,7 @@ describe("storeBanner and discardBanner", () => {
     const b = await storeBanner({ bytes: new Uint8Array(PNG), type: "image/png" });
     expect(a.path).toMatch(/^[0-9a-f-]{36}\.png$/);
     expect(a.path).not.toBe(b.path);
-    expect(m.storeBannerObject).toHaveBeenCalledWith(a.path, expect.any(Uint8Array), "image/png");
+    expect(m.storeBannerObject).toHaveBeenCalledWith(a.path, expect.any(Uint8Array), "image/png", "event-banners");
   });
   it("discardBanner never throws", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);

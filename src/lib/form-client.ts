@@ -39,3 +39,15 @@ export async function sendForm(method: "POST" | "PATCH", url: string, payload: o
 }
 /** POSTs to our API. See sendForm. */
 export const postForm = (url: string, payload: object, send: typeof fetch = fetch): Promise<PostResult> => sendForm("POST", url, payload, send);
+
+/** Sends DELETE to our API. Returns an error message for the admin, or null when it worked. */
+export async function deleteRequest(url: string, send: typeof fetch = fetch): Promise<string | null> {
+  try {
+    const response = await send(url, { method: "DELETE" });
+    if (response.ok) return null;
+    const body: unknown = await response.json().catch(() => null);
+    return isRecord(body) && typeof body.message === "string" && body.message ? body.message.slice(0, 200) : GENERIC;
+  } catch {
+    return NETWORK;
+  }
+}

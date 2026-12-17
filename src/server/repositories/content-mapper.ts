@@ -1,6 +1,6 @@
 import { INSTAGRAM_DOMAINS, LINKEDIN_DOMAINS, WHATSAPP_DOMAINS } from "@/lib/schemas/content";
 import { isOnDomain, isSafeHttpsUrl } from "@/lib/schemas/shared";
-import { EMPTY_SETTINGS, SETTING_KEYS, type Achievement, type SiteSettings, type TeamMember } from "@/types/content";
+import { EMPTY_SETTINGS, SETTING_KEYS, type AdminTeamMember, type Achievement, type SiteSettings, type TeamMember } from "@/types/content";
 
 export const TEAM_COLUMNS = "id,name,role,skills,linkedin_url,photo_url,sort_order";
 export const ACHIEVEMENT_COLUMNS = "id,label,value,sort_order";
@@ -63,3 +63,6 @@ export function toSiteSettings(rows: SettingRow[]): SiteSettings {
   }
   return settings;
 }
+export const ADMIN_TEAM_COLUMNS = `${TEAM_COLUMNS},published`;
+export type AdminTeamRow = TeamRow & { published: boolean };
+export const toAdminTeamMember = (row: AdminTeamRow): AdminTeamMember => ({ ...toTeamMember(row), published: row.published });

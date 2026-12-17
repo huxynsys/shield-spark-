@@ -4,3 +4,5 @@ export const BANNER_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export type BannerType = (typeof BANNER_TYPES)[number];
 export const BANNER_EXTENSIONS: Record<BannerType, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 export const BANNER_BUCKET = "event-banners";
+/** Team photos follow the same image rules, in their own bucket. */
+export const TEAM_PHOTO_BUCKET = "team-photos";

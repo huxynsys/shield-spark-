@@ -37,3 +37,6 @@ export const SETTING_KEYS = {
   instagram_url: "instagramUrl",
   whatsapp_url: "whatsappUrl",
 } as const satisfies Record<string, keyof SiteSettings>;
+
+/** A team member as admins see it, including people who are not published yet. */
+export type AdminTeamMember = TeamMember & { published: boolean };

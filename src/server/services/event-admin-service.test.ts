@@ -45,7 +45,7 @@ describe("createEvent", () => {
   it("removes the stored banner when the event cannot be saved, and rethrows", async () => {
     m.insertEvent.mockRejectedValue(new Error("db"));
     await expect(createEvent(fields(), png(), "a")).rejects.toThrow("db");
-    expect(m.removeBannerObject).toHaveBeenCalledWith(expect.stringMatching(/\.png$/));
+    expect(m.removeBannerObject).toHaveBeenCalledWith(expect.stringMatching(/\.png$/), "event-banners");
   });
 });
 describe("listEventsForAdmin", () => {
@@ -99,12 +99,12 @@ describe("updateEvent", () => {
     await updateEvent(ID, fields(), { file: png(), remove: false });
     const url = m.updateEventRow.mock.calls[0][2] as string;
     expect(url).toMatch(/event-banners\/[0-9a-f-]{36}\.png$/);
-    expect(m.removeBannerObject).toHaveBeenCalledWith(OLD);
+    expect(m.removeBannerObject).toHaveBeenCalledWith(OLD, "event-banners");
   });
   it("clears the banner and deletes the old file when asked to remove it", async () => {
     await updateEvent(ID, fields(), { file: null, remove: true });
     expect(m.updateEventRow).toHaveBeenCalledWith(ID, expect.anything(), null);
-    expect(m.removeBannerObject).toHaveBeenCalledWith(OLD);
+    expect(m.removeBannerObject).toHaveBeenCalledWith(OLD, "event-banners");
   });
   it("never deletes a file it did not store (a pasted link or another site)", async () => {
     m.findEventById.mockResolvedValue({ id: ID, registeredCount: 0, bannerUrl: "https://example.com/banner.png" });
@@ -117,7 +117,7 @@ describe("updateEvent", () => {
     m.updateEventRow.mockRejectedValue(new Error("db"));
     await expect(updateEvent(ID, fields(), { file: png(), remove: false })).rejects.toThrow("db");
     expect(m.removeBannerObject).toHaveBeenCalledTimes(1);
-    expect(m.removeBannerObject).not.toHaveBeenCalledWith(OLD);
+    expect(m.removeBannerObject).not.toHaveBeenCalledWith(OLD, "event-banners");
   });
   it("stores nothing when the fields or the banner are invalid", async () => {
     const result = await updateEvent(ID, { ...fields(), title: "x" }, { file: new File([new Uint8Array([1])], "a.png"), remove: false });
@@ -135,7 +135,7 @@ describe("deleteEvent", () => {
   it("deletes the event, then its stored banner", async () => {
     expect(await deleteEvent(ID)).toBe("deleted");
     expect(m.deleteEventRow).toHaveBeenCalledWith(ID);
-    expect(m.removeBannerObject).toHaveBeenCalledWith(OLD);
+    expect(m.removeBannerObject).toHaveBeenCalledWith(OLD, "event-banners");
   });
   it("returns not_found for a bad ID, a missing event, or a row that was already gone", async () => {
     expect(await deleteEvent("nope")).toBe("not_found");
