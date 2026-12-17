@@ -20,6 +20,14 @@ const cronSchema = z.object({ CRON_SECRET: z.string().min(16) });
 /** Secret for Cloudflare Turnstile server-side verification. */
 const turnstileSchema = z.object({ TURNSTILE_SECRET_KEY: z.string().min(10) });
 
+/** Gemini (chatbot). The model is configurable because Google retires models over time. */
+const geminiSchema = z.object({
+  GEMINI_API_KEY: z.string().min(10),
+  GEMINI_MODEL: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.string().regex(/^[a-z0-9.-]{3,60}$/).default("gemini-2.5-flash-lite"),
+  ),
+});
 /** Resend (email notifications). The default sender works before a domain is verified. */
 const notifySchema = z.object({
   EMAIL_API_KEY: z.string().min(10),
@@ -46,3 +54,4 @@ export const parseServerEnv = (source: Source): ServerEnv => parse(serverSchema,
 export const parseCronEnv = (source: Source) => parse(cronSchema, source, "cron");
 export const parseTurnstileEnv = (source: Source) => parse(turnstileSchema, source, "turnstile");
 export const parseNotifyEnv = (source: Source) => parse(notifySchema, source, "email");
+export const parseGeminiEnv = (source: Source) => parse(geminiSchema, source, "gemini");

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseClientEnv, parseCronEnv, parseNotifyEnv, parseServerEnv, parseTurnstileEnv } from "./env";
+import { parseClientEnv, parseCronEnv, parseGeminiEnv, parseNotifyEnv, parseServerEnv, parseTurnstileEnv } from "./env";
 
 const client = {
   NEXT_PUBLIC_SITE_URL: "http://localhost:3000",
@@ -100,5 +100,16 @@ describe("parseNotifyEnv", () => {
   it("rejects a missing key or a bad address, naming only the variable", () => {
     expect(() => parseNotifyEnv({ ...ok, EMAIL_API_KEY: undefined })).toThrow(/EMAIL_API_KEY/);
     expect(() => parseNotifyEnv({ ...ok, NOTIFY_TO_EMAIL: "nope" })).toThrow(/NOTIFY_TO_EMAIL/);
+  });
+});
+
+describe("parseGeminiEnv", () => {
+  it("defaults the model, and treats an empty one as not set", () => {
+    expect(parseGeminiEnv({ GEMINI_API_KEY: "key-1234567890" }).GEMINI_MODEL).toBe("gemini-2.5-flash-lite");
+    expect(parseGeminiEnv({ GEMINI_API_KEY: "key-1234567890", GEMINI_MODEL: "" }).GEMINI_MODEL).toBe("gemini-2.5-flash-lite");
+  });
+  it("rejects a missing key or a model name that could change the URL path", () => {
+    expect(() => parseGeminiEnv({})).toThrow(/GEMINI_API_KEY/);
+    expect(() => parseGeminiEnv({ GEMINI_API_KEY: "key-1234567890", GEMINI_MODEL: "../x?y" })).toThrow(/GEMINI_MODEL/);
   });
 });
