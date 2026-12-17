@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
-vi.mock("@/server/supabase/admin", () => ({ getSupabaseAdmin: () => ({ rpc }) }));
+const { rpc, from } = vi.hoisted(() => ({ rpc: vi.fn(), from: vi.fn() }));
+vi.mock("@/server/supabase/admin", () => ({ getSupabaseAdmin: () => ({ rpc, from }) }));
 
-import { registerForEvent } from "./registration-repository";
+import { findRegistrations, registerForEvent } from "./registration-repository";
 
 const ID = "3f2b8c1e-9d4a-4e7b-8a61-5c0d2f9e7b34";
 const params = { eventId: ID, name: "Asha Khan", email: "asha@mail.com" };
@@ -33,5 +33,29 @@ describe("registration repository", () => {
     const error = await registerForEvent(params).catch((e: Error) => e);
     expect((error as Error).message).toBe("Could not register.");
     expect((error as Error).message).not.toContain("secret");
+  });
+});
+describe("findRegistrations", () => {
+  const chain = { select: vi.fn(), eq: vi.fn(), order: vi.fn(), range: vi.fn() };
+  beforeEach(() => {
+    vi.resetAllMocks();
+    from.mockReturnValue(chain);
+    chain.select.mockReturnValue(chain);
+    chain.eq.mockReturnValue(chain);
+    chain.order.mockReturnValue(chain);
+  });
+  it("reads one event's page, oldest first, without ids, and returns the total", async () => {
+    chain.range.mockResolvedValue({ data: [{ name: "Asha", email: "a@mail.com", created_at: "2024-01-01T10:00:00+00:00" }], count: 31, error: null });
+    const result = await findRegistrations(ID, 25, 25);
+    expect(from).toHaveBeenCalledWith("registrations");
+    expect(chain.select).toHaveBeenCalledWith("name,email,created_at", { count: "exact" });
+    expect(chain.eq).toHaveBeenCalledWith("event_id", ID);
+    expect(chain.order).toHaveBeenCalledWith("created_at", { ascending: true });
+    expect(chain.range).toHaveBeenCalledWith(25, 49);
+    expect(result).toEqual({ registrations: [{ name: "Asha", email: "a@mail.com", createdAt: "2024-01-01T10:00:00.000Z" }], total: 31 });
+  });
+  it("throws a generic error when loading fails", async () => {
+    chain.range.mockResolvedValue({ data: null, count: null, error: { message: "secret detail" } });
+    await expect(findRegistrations(ID, 25, 0)).rejects.toThrow("Could not load registrations.");
   });
 });
