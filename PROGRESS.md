@@ -1,8 +1,9 @@
 # Progress
-Spec: `shieldspark-site`. Done: A1-A4, B1-B6, C1-C8, D1-D4, E1-E9, F2 (33 of 39). Next: F3 (chat widget).
+Spec: `shieldspark-site`. Done: A1-A4, B1-B6, C1-C8, D1-D4, E1-E9, F3 (34 of 39). Next: G1 (security headers, CSP).
 ## Works
 - F1: `getChatKnowledge()` builds the chatbot's data block (site facts, next 10 events, team, contact, achievements; admin text flattened to one line, 8000 char cap). Verified: npm test, lint, tsc.
 - F2: `POST /api/chat` (same-origin, 4 KB body, zod: 500 chars + 6 history turns, rate limit, Gemini `generateContent` via fetch, model from `GEMINI_MODEL`, default gemini-2.5-flash-lite). Site data sits in the system prompt; user text only as user content; replies containing the key are dropped. No Turnstile (chat is not a form).
+- F3: `ChatWidget` (floating button, labelled log, Escape closes, errors in an alert, plain-text replies) on every public page, hidden on /admin. Verified: npm test 1100 pass, lint, tsc, build. Not tried live with a real Gemini key.
 - E9: /admin/settings (contact email, LinkedIn, Instagram, WhatsApp; blank hides) and /admin/achievements (add, edit, delete); APIs under /api/admin/settings and /api/admin/achievements. Verified: npm test 1064 pass, lint, tsc, build. Not tried live.
 - E8: /admin/team (list, add, edit, delete, order, publish/hide), photo upload to new `team-photos` bucket (migration 0007), API /api/admin/team. Verified: npm test 1027 pass, lint, tsc, build. Not run live: migration 0007 not applied.
 - D2-E5 (forms, Resend notify, admin sign-in, events create/edit/delete): verified by tests, lint, tsc, build; not tried live.

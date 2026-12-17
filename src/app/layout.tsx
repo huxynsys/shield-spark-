@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Orbitron } from "next/font/google";
+import { ChatWidget } from "@/components/features/ChatWidget";
 import { Footer } from "@/components/ui/Footer";
 import { HideOnAdmin } from "@/components/ui/HideOnAdmin";
 import { Navbar } from "@/components/ui/Navbar";
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </div>
         <HideOnAdmin>
           <Footer />
+          <ChatWidget />
         </HideOnAdmin>
       </body>
     </html>

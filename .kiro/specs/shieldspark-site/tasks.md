@@ -48,7 +48,7 @@ Already done from the demo spec: scaffold, theme, navbar, footer, button, hero, 
 ## F. Chatbot
 - [x] F1. Knowledge builder from events and site content, with tests. (R6)
 - [x] F2. `POST /api/chat` with Gemini, input cap, rate limit, prompt-injection tests. (R6)
-- [ ] F3. Chat widget: accessible, mobile friendly, clear errors. (R6)
+- [x] F3. Chat widget: accessible, mobile friendly, clear errors. (R6)
 
 ## G. Finish
 - [ ] G1. Security headers and CSP (Supabase, Turnstile, Gemini), `npm audit`, secret scan of the build. (R7)
