@@ -21,6 +21,12 @@ export default async function AdminPanelLayout({ children }: { children: React.R
             <Link href="/admin/team" className="inline-flex min-h-11 items-center rounded-full px-3 text-sm hover:text-primary-light">
               Team
             </Link>
+            <Link href="/admin/achievements" className="inline-flex min-h-11 items-center rounded-full px-3 text-sm hover:text-primary-light">
+              Achievements
+            </Link>
+            <Link href="/admin/settings" className="inline-flex min-h-11 items-center rounded-full px-3 text-sm hover:text-primary-light">
+              Contact and links
+            </Link>
             <Link href="/admin/inbox" className="inline-flex min-h-11 items-center rounded-full px-3 text-sm hover:text-primary-light">
               Inbox
             </Link>

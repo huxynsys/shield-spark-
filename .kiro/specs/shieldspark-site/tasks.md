@@ -43,7 +43,7 @@ Already done from the demo spec: scaffold, theme, navbar, footer, button, hero, 
 - [x] E6. Inbox: read and unread messages. (R5)
 - [x] E7. Registrations view and CSV export. (R5)
 - [x] E8. Team members: add, edit, delete, photo, order, publish. (R5)
-- [ ] E9. Social links, public contact email and achievements editor. (R5)
+- [x] E9. Social links, public contact email and achievements editor. (R5)
 
 ## F. Chatbot
 - [ ] F1. Knowledge builder from events and site content, with tests. (R6)
