@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 import { MessageForm } from "@/components/features/MessageForm";
 import { SocialButtons } from "@/components/features/SocialButtons";
 import { Button } from "@/components/ui/Button";
 import { socialLinks } from "@/lib/social-links";
 import { Section } from "@/components/ui/Section";
 import { getSiteSettings } from "@/server/services/content-service";
-export const metadata: Metadata = {
-  title: "Contact Us",
-  description: "Contact ShieldSpark, a student cybersecurity community, by email, social media or the message form.",
-};
+export const metadata: Metadata = pageMetadata(
+  "Contact Us",
+  "Contact ShieldSpark, a student cybersecurity community, by email, social media or the message form.",
+);
 /** The contact email and links are admin-edited; refresh every 5 minutes. */
 export const revalidate = 300;
 export default async function ContactPage() {

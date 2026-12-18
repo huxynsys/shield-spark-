@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { EventCategoryFilter } from "@/components/features/EventCategoryFilter";
 import { EventList, type EventListResult } from "@/components/features/EventList";
 import { Section } from "@/components/ui/Section";
+import { pageMetadata } from "@/lib/page-metadata";
 import { eventsHref } from "@/lib/events-url";
 import { eventCategorySchema } from "@/lib/schemas/event-list";
 import { getSiteTimeZone } from "@/lib/site-config";
@@ -22,9 +23,10 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   const params = await searchParams;
   const variant = Boolean(firstValue(params.upcoming) || firstValue(params.past) || categoryFrom(params.category));
   return {
-    title: "Events",
-    description:
+    ...pageMetadata(
+      "Events",
       "Find upcoming ShieldSpark cybersecurity webinars, workshops and CTF competitions, and register. Past events are listed too.",
+    ),
     ...(variant ? { robots: { index: false, follow: true } } : {}),
   };
 }

@@ -4,6 +4,8 @@ import { ChatWidget } from "@/components/features/ChatWidget";
 import { Footer } from "@/components/ui/Footer";
 import { HideOnAdmin } from "@/components/ui/HideOnAdmin";
 import { Navbar } from "@/components/ui/Navbar";
+import { HOME_DESCRIPTION, HOME_TITLE, homeMetadata } from "@/lib/page-metadata";
+import { getSiteUrl } from "@/lib/site-config";
 import "./globals.css";
 
 /** The footer reads admin-edited links. Refresh hourly; saving in the admin area will refresh sooner (task E9). */
@@ -13,9 +15,11 @@ const orbitron = Orbitron({ variable: "--font-orbitron", subsets: ["latin"] });
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "ShieldSpark | Student Cybersecurity Community", template: "%s | ShieldSpark" },
-  description:
-    "ShieldSpark is a student cybersecurity community. Find cyber security webinars, CTFs and workshops, and register.",
+  metadataBase: new URL(getSiteUrl()),
+  title: { default: HOME_TITLE, template: "%s | ShieldSpark" },
+  description: HOME_DESCRIPTION,
+  alternates: { canonical: "./" },
+  ...homeMetadata(),
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

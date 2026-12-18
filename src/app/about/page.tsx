@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 import Image from "next/image";
 import { SocialButtons } from "@/components/features/SocialButtons";
 import { Button } from "@/components/ui/Button";
@@ -6,11 +7,7 @@ import { Section } from "@/components/ui/Section";
 import { SITE_TAGLINE } from "@/lib/nav";
 import { getSiteSettings } from "@/server/services/content-service";
 
-export const metadata: Metadata = {
-  title: "About Us",
-  description:
-    "Learn about ShieldSpark, a student cybersecurity community: our story, vision, mission, values, and what our name and logo mean.",
-};
+export const metadata: Metadata = pageMetadata("About Us", "Learn about ShieldSpark, a student cybersecurity community: our story, vision, mission, values, and what our name and logo mean.");
 
 /** Admin-set social links change rarely; refresh every 5 minutes. Saving in the admin area will refresh sooner. */
 export const revalidate = 300;
@@ -20,8 +17,8 @@ const VALUES = [
   { name: "Practicality", meaning: "Applying knowledge through hands-on experience." },
   { name: "Collaboration", meaning: "Growing together as a community." },
   { name: "Innovation", meaning: "Exploring new ideas and solutions." },
-  { name: "Security", meaning: "Promoting responsible cybersecurity practices." },
-  { name: "Integrity", meaning: "Practising ethical and responsible cybersecurity." },
+  { name: "Security", meaning: "Promoting responsible cyber security practices." },
+  { name: "Integrity", meaning: "Practising ethical and responsible security work." },
 ] as const;
 
 const LOGO_PARTS = [
@@ -33,7 +30,7 @@ const LOGO_PARTS = [
   {
     name: "Lightning bolt",
     meaning: "Speed and offense",
-    text: "Speed, energy and innovation, and the offensive side of cybersecurity, including ethical hacking and penetration testing.",
+    text: "Speed, energy and innovation, and the offensive side of security, including ethical hacking and penetration testing.",
   },
   {
     name: "C, I and A",
@@ -43,11 +40,11 @@ const LOGO_PARTS = [
 ] as const;
 
 const OBJECTIVES = [
-  "Offer an inclusive, collaborative platform where students learn cybersecurity.",
+  "Offer an inclusive, collaborative platform where students learn cyber security.",
   "Give students hands-on experience and practical technical skills.",
   "Run webinars, CTF competitions and workshops.",
   "Share knowledge across the community.",
-  "Work with cybersecurity communities and organizations.",
+  "Work with security communities and organizations.",
   "Connect students with like-minded peers and industry professionals.",
 ] as const;
 
@@ -71,12 +68,12 @@ export default async function AboutPage() {
         <div className={`space-y-4 ${bodyText}`}>
           <p>
             ShieldSpark is a student-focused cybersecurity community. It exists to empower students and aspiring
-            cybersecurity professionals through learning, practical experience, collaboration and innovation.
+            security professionals through learning, practical experience, collaboration and innovation.
           </p>
           <p>
             Through community-driven learning, knowledge sharing and collaboration, we aim to bridge the gap between
             theoretical knowledge and practical cyber security skills. Our goal is an environment where students learn
-            together, build their capabilities, develop innovative ideas and grow into responsible cybersecurity
+            together, build their capabilities, develop innovative ideas and grow into responsible cyber security
             professionals.
           </p>
         </div>
@@ -84,21 +81,21 @@ export default async function AboutPage() {
 
       <Section id="vision" title="Vision">
         <p className={bodyText}>
-          To build a knowledgeable, skilled and collaborative generation of cybersecurity professionals by empowering
-          students to explore cybersecurity, develop practical skills, innovate and contribute to a safer digital world.
+          To build a knowledgeable, skilled and collaborative generation of cyber security professionals by empowering
+          students to explore security, develop practical skills, innovate and contribute to a safer digital world.
         </p>
       </Section>
 
       <Section id="mission" title="Mission">
         <div className={`space-y-4 ${bodyText}`}>
           <p>
-            To provide students with an inclusive and collaborative platform where they can learn cybersecurity, gain
+            To provide students with an inclusive and collaborative platform where they can learn cyber security, gain
             hands-on experience, develop technical skills, and connect with like-minded people and industry
             professionals.
           </p>
           <p>
             We work towards this through practical learning opportunities, webinars, CTF competitions, workshops,
-            knowledge sharing, and collaborations with cybersecurity communities and organizations.
+            knowledge sharing, and collaborations with security communities and organizations.
           </p>
         </div>
       </Section>

@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 import { TeamCard } from "@/components/features/TeamCard";
 import { Button } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Section";
 import { getTeamMembers } from "@/server/services/content-service";
 
-export const metadata: Metadata = {
-  title: "Our Team",
-  description:
-    "Meet the founding team and the people who manage ShieldSpark, a student cybersecurity community: their roles, skills and LinkedIn profiles.",
-};
+export const metadata: Metadata = pageMetadata("Our Team", "Meet the founding team and the people who manage ShieldSpark, a student cybersecurity community: their roles, skills and LinkedIn profiles.");
 
 /** The team is edited by admins and changes rarely; refresh every 5 minutes. Saving in the admin area will refresh sooner. */
 export const revalidate = 300;

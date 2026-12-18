@@ -6,7 +6,7 @@ export function WhoWeAre() {
     <Section id="who-we-are" title="Who We Are">
       <div className="max-w-3xl space-y-4 text-base text-muted sm:text-lg">
         <p>
-          ShieldSpark is a student-focused cybersecurity community. We help students and aspiring cybersecurity
+          ShieldSpark is a student-focused cybersecurity community. We help students and aspiring cyber security
           professionals grow through learning, practical experience, collaboration and innovation.
         </p>
         <p>

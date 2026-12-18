@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 import { MessageForm } from "@/components/features/MessageForm";
 import { Section } from "@/components/ui/Section";
 import { getSiteSettings } from "@/server/services/content-service";
 
-export const metadata: Metadata = {
-  title: "Collaborations",
-  description:
-    "Partner with ShieldSpark, a student cybersecurity community, on joint webinars, workshops and events with societies, communities and organizations.",
-};
+export const metadata: Metadata = pageMetadata("Collaborations", "Partner with ShieldSpark, a student cybersecurity community, on joint webinars, workshops and events with societies, communities and organizations.");
 
 /** The contact email is admin-edited; refresh every 5 minutes. Saving in the admin area will refresh sooner. */
 export const revalidate = 300;
@@ -41,7 +38,7 @@ const OPPORTUNITIES = [
 const PARTNERS = [
   "Other cybersecurity communities",
   "University societies and student clubs",
-  "Organizations that support cybersecurity learning",
+  "Organizations that support security learning",
   "Industry professionals",
 ] as const;
 

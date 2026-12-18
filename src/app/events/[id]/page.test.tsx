@@ -43,6 +43,13 @@ describe("EventPage", () => {
     expect(getEvent).toHaveBeenCalledWith(ID);
   });
 
+  it("adds Event JSON-LD that admin text cannot break out of", async () => {
+    getEvent.mockResolvedValue(event({ title: "</script><b>x" }));
+    const { container } = render(await EventPage(params()));
+    const script = container.querySelector('script[type="application/ld+json"]');
+    expect(script?.innerHTML).not.toContain("<");
+    expect(JSON.parse(script?.textContent ?? "")).toMatchObject({ "@type": "Event", name: "</script><b>x", organizer: { name: "ShieldSpark" } });
+  });
   it("answers not found when there is no such event, including a malformed ID", async () => {
     getEvent.mockResolvedValue(null);
     await expect(EventPage(params("not-a-uuid"))).rejects.toThrow("NEXT_NOT_FOUND");
@@ -61,7 +68,7 @@ describe("generateMetadata", () => {
 
   it("uses the event title and description", async () => {
     getEvent.mockResolvedValue(event());
-    expect(await generateMetadata(params())).toEqual({ title: "Intro to Capture The Flag", description: "A beginner friendly CTF." });
+    expect(await generateMetadata(params())).toMatchObject({ title: "Intro to Capture The Flag", description: "A beginner friendly CTF.", openGraph: { title: "Intro to Capture The Flag | ShieldSpark" } });
   });
 
   it("keeps the title and description within the length limits in seo.md", async () => {
