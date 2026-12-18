@@ -20,3 +20,7 @@ next-env.d.ts
 secrets/
 credentials*
 __pycache__/
+
+# Playwright
+/test-results/
+/playwright-report/

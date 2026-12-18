@@ -13,6 +13,7 @@
     "create-admin": "node --env-file=.env.local scripts/create-admin.mjs",
     "seed": "node --env-file=.env.local scripts/seed.mjs",
     "scan-build": "node --env-file=.env.local scripts/scan-build.mjs",
+    "test:e2e": "playwright test",
     "test:sql": "bash scripts/test-sql.sh"
   },
   "dependencies": {
@@ -24,6 +25,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@tailwindcss/postcss": "4.3.3",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
