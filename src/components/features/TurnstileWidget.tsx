@@ -32,20 +32,20 @@ export function TurnstileWidget({ siteKey, onToken, onError, resetCount }: Turns
     loadTurnstile()
       .then((api) => {
         if (cancelled) return;
-        api.ready(() => {
-          if (cancelled || !container.current) return;
-          widgetId.current = api.render(container.current, {
-            sitekey: siteKey,
-            theme: "dark",
-            size: "flexible",
-            callback: (token) => handlers.current.onToken(token),
-            "expired-callback": () => handlers.current.onToken(null),
-            "timeout-callback": () => handlers.current.onToken(null),
-            "error-callback": (code) => {
-              handlers.current.onToken(null);
-              handlers.current.onError(code ?? "unknown");
-            },
-          });
+        // The script has loaded (onload), so render now. turnstile.ready() is only for scripts loaded without async,
+        // and Cloudflare warns it never fires for a script added this way.
+        if (cancelled || !container.current) return;
+        widgetId.current = api.render(container.current, {
+          sitekey: siteKey,
+          theme: "dark",
+          size: "flexible",
+          callback: (token) => handlers.current.onToken(token),
+          "expired-callback": () => handlers.current.onToken(null),
+          "timeout-callback": () => handlers.current.onToken(null),
+          "error-callback": (code) => {
+            handlers.current.onToken(null);
+            handlers.current.onError(code ?? "unknown");
+          },
         });
       })
       .catch(() => {
