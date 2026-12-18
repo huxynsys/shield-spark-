@@ -51,7 +51,7 @@ Already done from the demo spec: scaffold, theme, navbar, footer, button, hero, 
 - [x] F3. Chat widget: accessible, mobile friendly, clear errors. (R6)
 
 ## G. Finish
-- [ ] G1. Security headers and CSP (Supabase, Turnstile, Gemini), `npm audit`, secret scan of the build. (R7)
+- [x] G1. Security headers and CSP (Supabase, Turnstile, Gemini), `npm audit`, secret scan of the build. (R7)
 - [ ] G2. SEO per seo.md: metadata, robots, sitemap, JSON-LD, Open Graph, site-wide keyword density test (report shortfalls, never pad), Lighthouse. (R7)
 - [ ] G3. Playwright: visitor flows, admin flow, forms, chatbot. (R1-R6)
 - [ ] G4. Responsive and accessibility pass at 375px and 1280px, ux.md check, reviewer agent. (R7)

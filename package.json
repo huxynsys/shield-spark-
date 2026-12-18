@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "create-admin": "node --env-file=.env.local scripts/create-admin.mjs",
     "seed": "node --env-file=.env.local scripts/seed.mjs",
+    "scan-build": "node --env-file=.env.local scripts/scan-build.mjs",
     "test:sql": "bash scripts/test-sql.sh"
   },
   "dependencies": {
