@@ -17,6 +17,12 @@ describe("HomePage", () => {
     getSiteSettings.mockResolvedValue(EMPTY_SETTINGS);
   });
 
+  it("describes the organization for search engines, linking the social profiles that are set", async () => {
+    getSiteSettings.mockResolvedValue({ ...EMPTY_SETTINGS, instagramUrl: "https://www.instagram.com/shield.spark" });
+    const { container } = render(await HomePage());
+    const data = JSON.parse(container.querySelector('script[type="application/ld+json"]')?.textContent ?? "");
+    expect(data).toMatchObject({ "@type": "Organization", name: "ShieldSpark", sameAs: ["https://www.instagram.com/shield.spark"] });
+  });
   it("has one main landmark, one h1, and no heading deeper than h3", async () => {
     render(await HomePage());
     expect(screen.getAllByRole("main")).toHaveLength(1);

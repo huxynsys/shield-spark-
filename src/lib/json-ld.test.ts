@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { EventRecord } from "@/types/event";
-import { buildEventJsonLd, serializeJsonLd } from "./json-ld";
+import { EMPTY_SETTINGS } from "@/types/content";
+import { buildEventJsonLd, buildOrganizationJsonLd, serializeJsonLd } from "./json-ld";
 
 const event: EventRecord = {
   id: "6f1c1c0e-0000-4000-8000-000000000001",
@@ -43,5 +44,19 @@ describe("serializeJsonLd", () => {
     const text = serializeJsonLd({ name: "</script><script>alert(1)</script>" });
     expect(text).not.toContain("<");
     expect(JSON.parse(text).name).toBe("</script><script>alert(1)</script>");
+  });
+});
+
+describe("buildOrganizationJsonLd", () => {
+  it("lists only the social links that are set, in a fixed order", () => {
+    const data = buildOrganizationJsonLd(
+      { ...EMPTY_SETTINGS, instagramUrl: "https://www.instagram.com/x", linkedinUrl: "https://www.linkedin.com/company/x/" },
+      "https://shieldspark.org",
+    );
+    expect(data).toMatchObject({ "@type": "Organization", name: "ShieldSpark", url: "https://shieldspark.org" });
+    expect(data.sameAs).toEqual(["https://www.linkedin.com/company/x/", "https://www.instagram.com/x"]);
+  });
+  it("leaves sameAs out when no link is set", () => {
+    expect(buildOrganizationJsonLd(EMPTY_SETTINGS, "https://shieldspark.org")).not.toHaveProperty("sameAs");
   });
 });
