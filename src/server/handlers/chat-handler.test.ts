@@ -38,6 +38,18 @@ describe("POST /api/chat", () => {
     expect(m.answerChat).not.toHaveBeenCalled();
   });
 
+  it("accepts a full conversation of long answers", async () => {
+    const history = Array.from({ length: 6 }, (_, i) => ({ role: i % 2 ? "model" : "user", text: i % 2 ? "é".repeat(1500) : "q".repeat(500) }));
+    expect((await post({ message: "next?", history })).status).toBe(200);
+  });
+
+  it("says busy when every visitor together is over the shared limit", async () => {
+    m.checkRateLimit.mockImplementation(async (policy: string) => ({ allowed: policy !== "chatGlobal" }));
+    const response = await post({ message: "hi" });
+    expect([response.status, (await response.json()).error]).toEqual([503, "busy"]);
+    expect(m.answerChat).not.toHaveBeenCalled();
+  });
+
   it("returns 429 when the visitor is over the limit", async () => {
     m.checkRateLimit.mockResolvedValue({ allowed: false });
     expect((await post({ message: "hi" })).status).toBe(429);

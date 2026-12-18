@@ -18,16 +18,16 @@ const MAX_BODY_BYTES = 4096;
 type BodyResult = { ok: true; body: unknown } | { ok: false; response: Response };
 
 /** Reads a small JSON body. Refuses other content types, oversized bodies and invalid JSON before any other work. */
-export async function readJsonBody(request: Request): Promise<BodyResult> {
+export async function readJsonBody(request: Request, maxBytes = MAX_BODY_BYTES): Promise<BodyResult> {
   if (!(request.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json")) {
     return { ok: false, response: errorJson(415, "unsupported_media_type", "Send the form as JSON.") };
   }
   const declared = Number(request.headers.get("content-length") ?? 0);
-  if (declared > MAX_BODY_BYTES) {
+  if (declared > maxBytes) {
     return { ok: false, response: errorJson(413, "too_large", "That request is too large.") };
   }
   const text = await request.text();
-  if (new TextEncoder().encode(text).length > MAX_BODY_BYTES) {
+  if (new TextEncoder().encode(text).length > maxBytes) {
     return { ok: false, response: errorJson(413, "too_large", "That request is too large.") };
   }
   try {

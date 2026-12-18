@@ -1,11 +1,10 @@
 import "server-only";
 import { z } from "zod";
 import { parseGeminiEnv } from "@/lib/env";
-import type { ChatRequest } from "@/lib/schemas/chat";
+import { CHAT_LIMITS, type ChatRequest } from "@/lib/schemas/chat";
 import { getChatKnowledge } from "@/server/services/chat-knowledge";
 
 const TIMEOUT_MS = 15000;
-const MAX_REPLY_CHARS = 1500;
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models";
 
 const answerSchema = z.object({
@@ -61,7 +60,7 @@ export async function answerChat({ message, history }: ChatRequest): Promise<Cha
       ? (parsed.data.candidates[0].content?.parts.map((part) => part.text ?? "").join("").trim() ?? "")
       : "";
     if (!reply || reply.includes(env.GEMINI_API_KEY)) return { status: "unavailable" };
-    return { status: "ok", reply: reply.slice(0, MAX_REPLY_CHARS) };
+    return { status: "ok", reply: reply.slice(0, CHAT_LIMITS.reply) };
   } catch {
     console.error("chat: could not reach Gemini.");
     return { status: "unavailable" };

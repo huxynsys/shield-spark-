@@ -8,6 +8,8 @@ export const RATE_LIMITS = {
   collaboration: { limit: 10, windowSeconds: 60 * 60 },
   login: { limit: 10, windowSeconds: 15 * 60 },
   chat: { limit: 20, windowSeconds: 60 },
+  /** All visitors together, so a few people cannot use up the shared Gemini free-tier quota. */
+  chatGlobal: { limit: 12, windowSeconds: 60 },
 } as const;
 
 export type RateLimitPolicy = keyof typeof RATE_LIMITS;

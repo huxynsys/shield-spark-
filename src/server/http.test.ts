@@ -43,6 +43,10 @@ describe("readJsonBody", () => {
     expect(!undeclared.ok && undeclared.response.status).toBe(413);
   });
 
+  it("accepts a larger body when the caller raises the cap", async () => {
+    const big = JSON.stringify({ name: "x".repeat(5000) });
+    expect((await readJsonBody(post(big, { "content-type": "application/json" }), 8192)).ok).toBe(true);
+  });
   it("refuses invalid JSON with 400 and a plain message", async () => {
     const result = await readJsonBody(post("{not json"));
     expect(!result.ok && result.response.status).toBe(400);

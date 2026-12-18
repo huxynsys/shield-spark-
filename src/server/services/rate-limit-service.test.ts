@@ -48,6 +48,6 @@ describe("checkRateLimit", () => {
       expect(policy.limit).toBeGreaterThan(0);
       expect(policy.windowSeconds).toBeGreaterThan(0);
     }
-    expect(Object.keys(RATE_LIMITS).sort()).toEqual(["chat", "collaboration", "contact", "login", "registration"]);
+    expect(Object.keys(RATE_LIMITS).sort()).toEqual(["chat", "chatGlobal", "collaboration", "contact", "login", "registration"]);
   });
 });
