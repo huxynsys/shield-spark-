@@ -45,7 +45,7 @@ export function ChatWidget() {
   return (
     <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-3" onKeyDown={(e) => open && e.key === "Escape" && close()}>
       {open && (
-        <section aria-label="ShieldSpark assistant" className="flex h-[min(32rem,calc(100dvh-6rem))] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-white/10 bg-surface-deep shadow-2xl">
+        <section aria-label="ShieldSpark assistant" className="flex h-[min(32rem,calc(100dvh-11rem))] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-white/10 bg-surface-deep shadow-2xl">
           <header className="flex items-center justify-between border-b border-white/10 px-4 py-3">
             <h2 className="font-display text-sm font-semibold">Ask ShieldSpark</h2>
             <button type="button" onClick={close} className="min-h-11 min-w-11 rounded-full text-muted hover:text-foreground" aria-label="Close assistant">

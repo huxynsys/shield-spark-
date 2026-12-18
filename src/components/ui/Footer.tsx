@@ -12,7 +12,7 @@ export function FooterView({ settings }: { settings: SiteSettings }) {
   const hasConnect = social.length > 0 || settings.contactEmail !== null;
 
   return (
-    <footer className="border-t border-white/10 px-4 py-10 sm:px-6">
+    <footer className="border-t border-white/10 px-4 pb-24 pt-10 sm:px-6">
       <div className="mx-auto grid max-w-6xl gap-8 sm:grid-cols-2 lg:grid-cols-3">
         <div>
           <p className="font-display text-lg font-bold">{SITE_NAME}</p>

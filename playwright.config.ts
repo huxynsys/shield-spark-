@@ -15,7 +15,7 @@ export default defineConfig({
   use: { baseURL: `http://localhost:${PORT}`, channel: "chrome", trace: "retain-on-failure" },
   projects: [
     { name: "laptop", use: { ...devices["Desktop Chrome"], channel: "chrome", viewport: { width: 1280, height: 800 } } },
-    { name: "phone", use: { ...devices["Pixel 7"], channel: "chrome" } },
+    { name: "phone", use: { ...devices["Pixel 7"], channel: "chrome", viewport: { width: 375, height: 667 } } },
   ],
   webServer: {
     // Production build, with Cloudflare's documented always-pass Turnstile test keys so no real challenge runs.
