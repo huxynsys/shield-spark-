@@ -23,6 +23,11 @@ export function AdminLoginForm({ siteKey }: { siteKey: string | undefined }) {
     if (busy) return;
     setErrors({});
     setMessage(null);
+    // The session cookie is Secure, so browsers keep it only on https or http://localhost. Elsewhere sign-in would seem to work and then return here.
+    if (window.isSecureContext === false) {
+      setMessage("This address cannot keep an admin session. Open the site as http://localhost:3000 (or over https) and sign in there.");
+      return;
+    }
     if (!token) {
       setMessage("Please wait for the security check to finish, then press Sign in again.");
       return;

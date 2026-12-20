@@ -31,6 +31,19 @@ describe("AdminLoginForm", () => {
     expect(screen.getByLabelText("Password")).toHaveAttribute("type", "password");
     expect(screen.getByLabelText("Password")).toHaveAttribute("autocomplete", "current-password");
   });
+  it("explains an address that cannot keep the session cookie, without sending the password", async () => {
+    vi.stubGlobal("isSecureContext", false);
+    try {
+      render(<AdminLoginForm siteKey="k" />);
+      const user = await fill();
+      give("token");
+      await user.click(screen.getByRole("button", { name: "Sign in" }));
+      expect(screen.getByRole("alert")).toHaveTextContent(/http:\/\/localhost:3000/);
+      expect(m.signIn).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
   it("waits for the security check before sending", async () => {
     render(<AdminLoginForm siteKey="k" />);
     const user = await fill();
