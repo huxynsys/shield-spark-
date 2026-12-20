@@ -10,4 +10,4 @@ Spec: `shieldspark-site`. Done: A1-A4, B1-B6, C1-C8, D1-D4, E1-E9, F1-F3, G1-G3 
 ## In progress
 - G4: list the unfixed reviewer findings for the user (forged model turns, knowledge cache, CSP unsafe-inline).
 ## Broken or blocked
-- C6 manual registration test still open. Admin account exists and sign-in e2e passes (G3 done). Login from a non-localhost http address now shows a message (06ecae0); the user's own sign-in not yet confirmed.
+- C6 manual registration test still open. Admin account exists and sign-in e2e passes (G3 done). Login on a non-localhost http address shows a message (06ecae0) and the form posts, never GETs (a09b3c6). User must use http://localhost:3000; their sign-in not yet confirmed.
