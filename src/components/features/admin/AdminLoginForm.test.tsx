@@ -26,6 +26,10 @@ describe("AdminLoginForm", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(/site key is missing/);
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
+  it("never submits as a GET, so the password cannot end up in the address if scripts have not loaded", () => {
+    const { container } = render(<AdminLoginForm siteKey="k" />);
+    expect(container.querySelector("form")).toHaveAttribute("method", "post");
+  });
   it("uses a masked password field with the right autofill hints", () => {
     render(<AdminLoginForm siteKey="k" />);
     expect(screen.getByLabelText("Password")).toHaveAttribute("type", "password");

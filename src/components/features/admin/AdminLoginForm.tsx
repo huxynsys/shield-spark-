@@ -76,7 +76,7 @@ export function AdminLoginForm({ siteKey }: { siteKey: string | undefined }) {
     </div>
   );
   return (
-    <form onSubmit={onSubmit} noValidate aria-busy={busy} className="space-y-5">
+    <form method="post" onSubmit={onSubmit} noValidate aria-busy={busy} className="space-y-5">
       {message && (
         <p role="alert" className="rounded-xl border border-danger/60 bg-background p-4 text-sm">
           {message}
