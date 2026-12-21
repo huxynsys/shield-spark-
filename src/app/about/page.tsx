@@ -9,8 +9,6 @@ import { getSiteSettings } from "@/server/services/content-service";
 
 export const metadata: Metadata = pageMetadata("About Us", "Learn about ShieldSpark, a student cybersecurity community: our story, vision, mission, values, and what our name and logo mean.");
 
-/** Admin-set social links change rarely; refresh every 5 minutes. Saving in the admin area will refresh sooner. */
-export const revalidate = 300;
 
 const VALUES = [
   { name: "Learning", meaning: "Continuous learning and knowledge sharing." },

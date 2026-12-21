@@ -8,8 +8,6 @@ import { getSiteTimeZone, getSiteUrl } from "@/lib/site-config";
 import { truncate } from "@/lib/text";
 import { getEvent } from "@/server/services/event-service";
 
-/** Spots left change as people register; refresh every minute. Registering will refresh it at once (task C5). */
-export const revalidate = 60;
 
 type Props = { params: Promise<{ id: string }> };
 

@@ -10,8 +10,6 @@ export const metadata: Metadata = pageMetadata(
   "Contact Us",
   "Contact ShieldSpark, a student cybersecurity community, by email, social media or the message form.",
 );
-/** The contact email and links are admin-edited; refresh every 5 minutes. */
-export const revalidate = 300;
 export default async function ContactPage() {
   const settings = await getSiteSettings();
   return (

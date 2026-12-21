@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Inter, Orbitron } from "next/font/google";
 import { ChatWidget } from "@/components/features/ChatWidget";
 import { Footer } from "@/components/ui/Footer";
@@ -8,8 +9,6 @@ import { HOME_DESCRIPTION, HOME_TITLE, homeMetadata } from "@/lib/page-metadata"
 import { getSiteUrl } from "@/lib/site-config";
 import "./globals.css";
 
-/** The footer reads admin-edited links. Refresh hourly; saving in the admin area will refresh sooner (task E9). */
-export const revalidate = 3600;
 
 const orbitron = Orbitron({ variable: "--font-orbitron", subsets: ["latin"] });
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -22,7 +21,9 @@ export const metadata: Metadata = {
   ...homeMetadata(),
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+/** Every page renders per request so Next.js can put this request's CSP nonce on its scripts (src/proxy.ts). */
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  await connection();
   return (
     <html lang="en" className={`${orbitron.variable} ${inter.variable}`}>
       <body className="flex min-h-dvh flex-col antialiased">

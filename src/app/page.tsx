@@ -9,8 +9,6 @@ import { buildOrganizationJsonLd, serializeJsonLd } from "@/lib/json-ld";
 import { getSiteUrl } from "@/lib/site-config";
 import { getAchievements, getSiteSettings } from "@/server/services/content-service";
 
-/** Events and admin-edited content change rarely; refresh every 5 minutes. Saving in the admin area will refresh sooner. */
-export const revalidate = 300;
 
 export default async function HomePage() {
   const [achievements, settings] = await Promise.all([getAchievements(), getSiteSettings()]);

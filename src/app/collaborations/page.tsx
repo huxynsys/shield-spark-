@@ -6,8 +6,6 @@ import { getSiteSettings } from "@/server/services/content-service";
 
 export const metadata: Metadata = pageMetadata("Collaborations", "Partner with ShieldSpark, a student cybersecurity community, on joint webinars, workshops and events with societies, communities and organizations.");
 
-/** The contact email is admin-edited; refresh every 5 minutes. Saving in the admin area will refresh sooner. */
-export const revalidate = 300;
 
 const REASONS = [
   {
