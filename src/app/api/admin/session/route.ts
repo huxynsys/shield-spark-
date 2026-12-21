@@ -1,8 +1,8 @@
-import { clearAdminCookie, setAdminCookie } from "@/server/auth/admin-session";
+import { clearAdminCookie, readAdminToken, setAdminCookie } from "@/server/auth/admin-session";
 import { isSameOrigin } from "@/server/auth/origin";
 import { errorJson, json, SERVER_ERROR } from "@/server/http";
 import { guardPublicForm } from "@/server/public-form";
-import { loginAdmin, parseLogin } from "@/server/services/admin-auth-service";
+import { endAdminSession, loginAdmin, parseLogin } from "@/server/services/admin-auth-service";
 export const dynamic = "force-dynamic";
 /**
  * Admin sign-in. Same checks as the public forms (same site, small JSON, rate limit, Turnstile), then Supabase Auth.
@@ -25,9 +25,10 @@ export async function POST(request: Request) {
     return errorJson(503, "unavailable", SERVER_ERROR);
   }
 }
-/** Sign out: removes the cookie. */
+/** Sign out: ends the session at Supabase, then removes the cookie. */
 export async function DELETE(request: Request) {
   if (!isSameOrigin(request)) return errorJson(403, "forbidden", "That request was not allowed.");
+  await endAdminSession(await readAdminToken());
   await clearAdminCookie();
   return json({ status: "signed_out" });
 }

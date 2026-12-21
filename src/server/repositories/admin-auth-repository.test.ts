@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-const m = vi.hoisted(() => ({ signInWithPassword: vi.fn(), getUser: vi.fn() }));
+const m = vi.hoisted(() => ({ signInWithPassword: vi.fn(), getUser: vi.fn(), signOut: vi.fn() }));
 vi.mock("@/server/supabase/public", () => ({ getSupabasePublic: () => ({ auth: { signInWithPassword: m.signInWithPassword } }) }));
-vi.mock("@/server/supabase/admin", () => ({ getSupabaseAdmin: () => ({ auth: { getUser: m.getUser } }) }));
-import { findUserByToken, signInWithPassword } from "./admin-auth-repository";
+vi.mock("@/server/supabase/admin", () => ({ getSupabaseAdmin: () => ({ auth: { getUser: m.getUser, admin: { signOut: m.signOut } } }) }));
+import { findUserByToken, revokeSession, signInWithPassword } from "./admin-auth-repository";
 const user = { id: "u1", email: "a@mail.com", app_metadata: { role: "admin" } };
 describe("admin auth repository", () => {
   beforeEach(() => vi.resetAllMocks());
@@ -21,5 +21,12 @@ describe("admin auth repository", () => {
     expect(await findUserByToken("tok")).toEqual({ id: "u1", email: "a@mail.com", role: "admin" });
     m.getUser.mockResolvedValue({ data: { user: null }, error: { message: "expired" } });
     expect(await findUserByToken("tok")).toBeNull();
+  });
+  it("revokes only this session, and throws when Supabase refuses", async () => {
+    m.signOut.mockResolvedValue({ error: null });
+    await revokeSession("tok");
+    expect(m.signOut).toHaveBeenCalledWith("tok", "local");
+    m.signOut.mockResolvedValue({ error: { message: "nope" } });
+    await expect(revokeSession("tok")).rejects.toThrow("Session revoke failed.");
   });
 });

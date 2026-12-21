@@ -24,3 +24,9 @@ export async function findUserByToken(accessToken: string): Promise<AuthUser | n
   if (error || !data.user) return null;
   return toUser(data.user);
 }
+
+/** Ends this session at Supabase, so the token stops working at once instead of at expiry. Throws if Supabase refuses. */
+export async function revokeSession(accessToken: string): Promise<void> {
+  const { error } = await getSupabaseAdmin().auth.admin.signOut(accessToken, "local");
+  if (error) throw new Error("Session revoke failed.", { cause: error });
+}

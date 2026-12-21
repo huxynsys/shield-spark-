@@ -1,7 +1,7 @@
 import "server-only";
 import { loginSchema } from "@/lib/schemas/admin";
 import { fieldErrors } from "@/server/field-errors";
-import { findUserByToken, signInWithPassword } from "@/server/repositories/admin-auth-repository";
+import { findUserByToken, revokeSession, signInWithPassword } from "@/server/repositories/admin-auth-repository";
 export type AdminUser = { id: string; email: string };
 export type ParsedLogin = { ok: true; data: { email: string; password: string } } | { ok: false; fieldErrors: Record<string, string> };
 export const parseLogin = (input: unknown): ParsedLogin => {
@@ -24,4 +24,17 @@ export async function verifyAdminToken(token: string | undefined): Promise<Admin
   if (!token || token.length > 4096) return null;
   const user = await findUserByToken(token);
   return user && isAdminRole(user.role) ? { id: user.id, email: user.email } : null;
+}
+
+/**
+ * Ends the admin's session at Supabase. Never throws: the cookie is cleared whatever happens here.
+ * If Supabase cannot be reached, the token still stops working when it expires.
+ */
+export async function endAdminSession(token: string | undefined): Promise<void> {
+  if (!token || token.length > 4096) return;
+  try {
+    await revokeSession(token);
+  } catch {
+    console.error("admin: could not end the session at the auth service; it will expire on its own.");
+  }
 }

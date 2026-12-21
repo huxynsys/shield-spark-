@@ -5,13 +5,15 @@ const m = vi.hoisted(() => ({
   loginAdmin: vi.fn(),
   setAdminCookie: vi.fn(),
   clearAdminCookie: vi.fn(),
+  readAdminToken: vi.fn(),
+  endAdminSession: vi.fn(),
 }));
 vi.mock("@/server/services/rate-limit-service", () => ({ checkRateLimit: m.checkRateLimit }));
 vi.mock("@/server/services/turnstile-service", () => ({ verifyTurnstile: m.verifyTurnstile }));
-vi.mock("@/server/auth/admin-session", () => ({ setAdminCookie: m.setAdminCookie, clearAdminCookie: m.clearAdminCookie }));
+vi.mock("@/server/auth/admin-session", () => ({ setAdminCookie: m.setAdminCookie, clearAdminCookie: m.clearAdminCookie, readAdminToken: m.readAdminToken }));
 vi.mock("@/server/services/admin-auth-service", async () => {
   const actual = await vi.importActual<typeof import("@/server/services/admin-auth-service")>("@/server/services/admin-auth-service");
-  return { ...actual, loginAdmin: m.loginAdmin };
+  return { ...actual, loginAdmin: m.loginAdmin, endAdminSession: m.endAdminSession };
 });
 import { DELETE, POST } from "./route";
 const valid = { email: "admin@mail.com", password: "correct horse", turnstileToken: "token-1" };
@@ -69,14 +71,17 @@ describe("POST /api/admin/session", () => {
 });
 describe("DELETE /api/admin/session", () => {
   beforeEach(() => vi.resetAllMocks());
-  it("clears the cookie for a same-site request", async () => {
+  it("ends the session at Supabase and clears the cookie for a same-site request", async () => {
+    m.readAdminToken.mockResolvedValue("token-abc");
     const request = new Request("https://shieldspark.org/api/admin/session", { method: "DELETE", headers: { host: "shieldspark.org", origin: "https://shieldspark.org" } });
     expect((await DELETE(request)).status).toBe(200);
+    expect(m.endAdminSession).toHaveBeenCalledWith("token-abc");
     expect(m.clearAdminCookie).toHaveBeenCalled();
   });
   it("refuses a cross-site request", async () => {
     const request = new Request("https://shieldspark.org/api/admin/session", { method: "DELETE", headers: { host: "shieldspark.org", origin: "https://evil.example" } });
     expect((await DELETE(request)).status).toBe(403);
+    expect(m.endAdminSession).not.toHaveBeenCalled();
     expect(m.clearAdminCookie).not.toHaveBeenCalled();
   });
 });

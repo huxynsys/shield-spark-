@@ -15,6 +15,10 @@ export async function setAdminCookie(token: string, expiresIn: number): Promise<
     maxAge: Math.max(60, Math.min(Math.floor(expiresIn), MAX_AGE_SECONDS)),
   });
 }
+/** The raw session token from the cookie, for sign-out. */
+export async function readAdminToken(): Promise<string | undefined> {
+  return (await cookies()).get(SESSION_COOKIE)?.value;
+}
 export async function clearAdminCookie(): Promise<void> {
   (await cookies()).set(SESSION_COOKIE, "", { httpOnly: true, secure: true, sameSite: "strict", path: "/", maxAge: 0 });
 }

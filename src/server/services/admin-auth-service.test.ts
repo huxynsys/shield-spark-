@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-const m = vi.hoisted(() => ({ signInWithPassword: vi.fn(), findUserByToken: vi.fn() }));
+const m = vi.hoisted(() => ({ signInWithPassword: vi.fn(), findUserByToken: vi.fn(), revokeSession: vi.fn() }));
 vi.mock("@/server/repositories/admin-auth-repository", () => m);
-import { loginAdmin, parseLogin, verifyAdminToken } from "./admin-auth-service";
+import { endAdminSession, loginAdmin, parseLogin, verifyAdminToken } from "./admin-auth-service";
 const signed = (role: unknown) => ({ accessToken: "tok", expiresIn: 3600, user: { id: "u1", email: "a@mail.com", role } });
 describe("admin auth service", () => {
   beforeEach(() => vi.resetAllMocks());
@@ -31,5 +31,20 @@ describe("admin auth service", () => {
     expect(await verifyAdminToken(undefined)).toBeNull();
     expect(await verifyAdminToken("x".repeat(5000))).toBeNull();
     expect(m.findUserByToken).not.toHaveBeenCalled();
+  });
+});
+
+describe("endAdminSession", () => {
+  beforeEach(() => vi.resetAllMocks());
+  it("revokes the token, skips a missing or oversized one, and never throws", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    await endAdminSession("tok");
+    expect(m.revokeSession).toHaveBeenCalledWith("tok");
+    await endAdminSession(undefined);
+    await endAdminSession("x".repeat(5000));
+    expect(m.revokeSession).toHaveBeenCalledTimes(1);
+    m.revokeSession.mockRejectedValue(new Error("down"));
+    await expect(endAdminSession("tok")).resolves.toBeUndefined();
+    expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain("tok");
   });
 });
