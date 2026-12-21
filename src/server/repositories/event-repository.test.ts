@@ -94,6 +94,20 @@ describe("event repository", () => {
     expect(names()).not.toContain("or");
   });
 
+  it("drops a row the database returned in an unexpected shape, and logs only the count", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    result = { data: [row("Good"), { ...row("Bad"), category: "party", starts_at: "never" }], error: null };
+    const events = await findUpcomingEvents({ now: NOW, limit: 7 });
+    expect(events.map((e) => e.title)).toEqual(["Good"]);
+    expect(error).toHaveBeenCalledWith("events: skipped 1 row(s) that did not match the expected shape.");
+    error.mockRestore();
+  });
+
+  it("refuses a single event row in an unexpected shape", async () => {
+    result = { data: { ...row("Bad"), capacity: -1 }, error: null };
+    await expect(findEventById(ID)).rejects.toThrow("did not match the expected shape");
+  });
+
   it("throws a generic error without database details when a query fails", async () => {
     result = { data: null, error: { message: "relation public.events secret detail" } };
     const error = await findUpcomingEvents({ now: NOW, limit: 3 }).catch((e: Error) => e);

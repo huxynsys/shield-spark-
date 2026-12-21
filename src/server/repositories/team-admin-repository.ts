@@ -2,7 +2,8 @@ import "server-only";
 import type { TeamMemberInput } from "@/lib/schemas/content";
 import { getSupabaseAdmin } from "@/server/supabase/admin";
 import type { AdminTeamMember } from "@/types/content";
-import { ADMIN_TEAM_COLUMNS, toAdminTeamMember, type AdminTeamRow } from "./content-mapper";
+import { ADMIN_TEAM_COLUMNS, adminTeamRowSchema, toAdminTeamMember } from "./content-mapper";
+import { parseRow } from "./row-parsing";
 const LIMIT = 100;
 const toRow = (input: TeamMemberInput, photoUrl: string | null) => ({
   name: input.name,
@@ -13,7 +14,7 @@ const toRow = (input: TeamMemberInput, photoUrl: string | null) => ({
   sort_order: input.sortOrder,
   published: input.published,
 });
-const mapRow = (data: unknown) => toAdminTeamMember(data as AdminTeamRow);
+const mapRow = (data: unknown) => toAdminTeamMember(parseRow(adminTeamRowSchema, data, "team member"));
 /** Every team member, published or not, in display order. The table is small, so one bounded read is enough. */
 export async function findAllTeamMembers(): Promise<AdminTeamMember[]> {
   const { data, error } = await getSupabaseAdmin()

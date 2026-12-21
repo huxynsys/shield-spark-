@@ -2,9 +2,10 @@ import "server-only";
 import type { AchievementInput, SiteSettingsInput } from "@/lib/schemas/content";
 import { getSupabaseAdmin } from "@/server/supabase/admin";
 import { SETTING_KEYS, type Achievement } from "@/types/content";
-import { ACHIEVEMENT_COLUMNS, toAchievement, type AchievementRow } from "./content-mapper";
+import { ACHIEVEMENT_COLUMNS, achievementRowSchema, toAchievement } from "./content-mapper";
+import { parseRow } from "./row-parsing";
 const toRow = (input: AchievementInput) => ({ label: input.label, value: input.value, sort_order: input.sortOrder });
-const mapRow = (data: unknown) => toAchievement(data as AchievementRow);
+const mapRow = (data: unknown) => toAchievement(parseRow(achievementRowSchema, data, "achievement"));
 /** Saves each given setting and removes each blank one. Blank means "not set", so the public site hides it. */
 export async function saveSettingRows(input: SiteSettingsInput): Promise<void> {
   const db = getSupabaseAdmin().from("site_settings");

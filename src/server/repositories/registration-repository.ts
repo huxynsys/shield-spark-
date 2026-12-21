@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getSupabaseAdmin } from "@/server/supabase/admin";
 import type { RegistrationRecord } from "@/types/event";
 import { REGISTRATION_STATUSES, type RegistrationResult } from "@/types/registration";
+import { parseRows, timestamp } from "./row-parsing";
 
 const resultSchema = z.object({ status: z.enum(REGISTRATION_STATUSES), spots_left: z.number().int().min(0) });
 
@@ -22,7 +23,8 @@ export async function registerForEvent({ eventId, name, email }: RegisterParams)
   if (error || !parsed.success) throw new Error("Could not register.", { cause: error ?? parsed.error });
   return { status: parsed.data.status, spotsLeft: parsed.data.spots_left };
 }
-type RegistrationRow = { name: string; email: string; created_at: string };
+const registrationRowSchema = z.object({ name: z.string(), email: z.string(), created_at: timestamp });
+type RegistrationRow = z.infer<typeof registrationRowSchema>;
 const toRecord = (row: RegistrationRow): RegistrationRecord => ({
   name: row.name,
   email: row.email,
@@ -42,5 +44,5 @@ export async function findRegistrations(
     .order("id", { ascending: true })
     .range(offset, offset + limit - 1);
   if (error || !data) throw new Error("Could not load registrations.", { cause: error });
-  return { registrations: (data as unknown as RegistrationRow[]).map(toRecord), total: count ?? data.length };
+  return { registrations: parseRows(registrationRowSchema, data, "registrations").map(toRecord), total: count ?? data.length };
 }

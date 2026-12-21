@@ -2,7 +2,8 @@ import "server-only";
 import type { CreateEventInput } from "@/lib/schemas/event";
 import { getSupabaseAdmin } from "@/server/supabase/admin";
 import type { EventRecord } from "@/types/event";
-import { EVENT_COLUMNS, toEventRecord, type EventRow } from "./event-mapper";
+import { EVENT_COLUMNS, eventRowSchema, toEventRecord } from "./event-mapper";
+import { parseRow, parseRows } from "./row-parsing";
 /** Inserts an event with the service-role client. The caller has already checked the admin and the input. */
 export async function insertEvent(input: CreateEventInput, bannerUrl: string | null, createdBy: string): Promise<EventRecord> {
   const { data, error } = await getSupabaseAdmin()
@@ -11,7 +12,7 @@ export async function insertEvent(input: CreateEventInput, bannerUrl: string | n
     .select(EVENT_COLUMNS)
     .single();
   if (error || !data) throw new Error("Could not create the event.", { cause: error });
-  return toEventRecord(data as unknown as EventRow);
+  return toEventRecord(parseRow(eventRowSchema, data, "event"));
 }
 /** One page of every event (past and upcoming), newest start first, plus the total. */
 export async function findAllEvents(limit: number, offset: number): Promise<{ events: EventRecord[]; total: number }> {
@@ -22,7 +23,7 @@ export async function findAllEvents(limit: number, offset: number): Promise<{ ev
     .order("id", { ascending: false })
     .range(offset, offset + limit - 1);
   if (error || !data) throw new Error("Could not load events.", { cause: error });
-  return { events: (data as unknown as EventRow[]).map(toEventRecord), total: count ?? data.length };
+  return { events: parseRows(eventRowSchema, data, "events").map(toEventRecord), total: count ?? data.length };
 }
 const toRow = (input: CreateEventInput, bannerUrl: string | null) => ({
   title: input.title,
@@ -39,7 +40,7 @@ const toRow = (input: CreateEventInput, bannerUrl: string | null) => ({
 export async function updateEventRow(id: string, input: CreateEventInput, bannerUrl: string | null): Promise<EventRecord | null> {
   const { data, error } = await getSupabaseAdmin().from("events").update(toRow(input, bannerUrl)).eq("id", id).select(EVENT_COLUMNS).maybeSingle();
   if (error) throw new Error("Could not update the event.", { cause: error });
-  return data ? toEventRecord(data as unknown as EventRow) : null;
+  return data ? toEventRecord(parseRow(eventRowSchema, data, "event")) : null;
 }
 /** Deletes an event. Its registrations go with it (ON DELETE CASCADE). Returns false when no event has that ID. */
 export async function deleteEventRow(id: string): Promise<boolean> {

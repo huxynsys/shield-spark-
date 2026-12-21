@@ -1,7 +1,8 @@
 import "server-only";
 import { getSupabasePublic } from "@/server/supabase/public";
 import type { EventCategory, EventRecord } from "@/types/event";
-import { EVENT_COLUMNS, toEventRecord, type EventRow } from "./event-mapper";
+import { EVENT_COLUMNS, eventRowSchema, toEventRecord } from "./event-mapper";
+import { parseRow, parseRows } from "./row-parsing";
 
 /** Position in the list: the last event shown. Paging continues after it. */
 export type EventCursor = { startsAt: string; id: string };
@@ -38,7 +39,7 @@ export async function findUpcomingEvents({ now, limit, after, category }: PagePa
 
   const { data, error } = await query.limit(limit);
   if (error || !data) failed(error);
-  return (data as unknown as EventRow[]).map(toEventRecord);
+  return parseRows(eventRowSchema, data, "events").map(toEventRecord);
 }
 
 /** Past events, most recent first. */
@@ -54,12 +55,12 @@ export async function findPastEvents({ now, limit, after, category }: PageParams
 
   const { data, error } = await query.limit(limit);
   if (error || !data) failed(error);
-  return (data as unknown as EventRow[]).map(toEventRecord);
+  return parseRows(eventRowSchema, data, "events").map(toEventRecord);
 }
 
 /** One event by ID, or null when it does not exist. The caller validates the ID first. */
 export async function findEventById(id: string): Promise<EventRecord | null> {
   const { data, error } = await getSupabasePublic().from("events").select(EVENT_COLUMNS).eq("id", id).maybeSingle();
   if (error) failed(error);
-  return data ? toEventRecord(data as unknown as EventRow) : null;
+  return data ? toEventRecord(parseRow(eventRowSchema, data, "event")) : null;
 }

@@ -1,6 +1,8 @@
 import "server-only";
 import { getSupabaseAdmin } from "@/server/supabase/admin";
-import type { InboxMessage, MessageData, MessageKind } from "@/types/message";
+import { z } from "zod";
+import { MESSAGE_KINDS, type InboxMessage, type MessageData, type MessageKind } from "@/types/message";
+import { parseRows, timestamp } from "./row-parsing";
 
 /** Saves one message. Uses the server key because the browser roles have no access to this table. */
 export async function insertMessage(kind: MessageKind, data: MessageData): Promise<void> {
@@ -10,16 +12,17 @@ export async function insertMessage(kind: MessageKind, data: MessageData): Promi
   if (error) throw new Error("Could not save the message.", { cause: error });
 }
 const INBOX_COLUMNS = "id,kind,name,email,organisation,body,created_at,read_at";
-type MessageRow = {
-  id: string;
-  kind: MessageKind;
-  name: string;
-  email: string;
-  organisation: string | null;
-  body: string;
-  created_at: string;
-  read_at: string | null;
-};
+const messageRowSchema = z.object({
+  id: z.string().min(1),
+  kind: z.enum(MESSAGE_KINDS),
+  name: z.string(),
+  email: z.string(),
+  organisation: z.string().nullable(),
+  body: z.string(),
+  created_at: timestamp,
+  read_at: timestamp.nullable(),
+});
+type MessageRow = z.infer<typeof messageRowSchema>;
 const toInboxMessage = (row: MessageRow): InboxMessage => ({
   id: row.id,
   kind: row.kind,
@@ -39,7 +42,7 @@ export async function findMessages(limit: number, offset: number, unreadOnly: bo
     .order("id", { ascending: false })
     .range(offset, offset + limit - 1);
   if (error || !data) throw new Error("Could not load messages.", { cause: error });
-  return { messages: (data as unknown as MessageRow[]).map(toInboxMessage), total: count ?? data.length };
+  return { messages: parseRows(messageRowSchema, data, "messages").map(toInboxMessage), total: count ?? data.length };
 }
 export async function countUnreadMessages(): Promise<number> {
   const { count, error } = await getSupabaseAdmin().from("messages").select("id", { count: "exact", head: true }).is("read_at", null);

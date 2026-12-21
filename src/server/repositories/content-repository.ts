@@ -7,10 +7,11 @@ import {
   toAchievement,
   toSiteSettings,
   toTeamMember,
-  type AchievementRow,
-  type SettingRow,
-  type TeamRow,
+  achievementRowSchema,
+  settingRowSchema,
+  teamRowSchema,
 } from "./content-mapper";
+import { parseRows } from "./row-parsing";
 
 // Every query has a limit so a table can never be read without bounds.
 const TEAM_LIMIT = 100;
@@ -31,7 +32,7 @@ export async function findPublishedTeamMembers(): Promise<TeamMember[]> {
     .order("name", { ascending: true })
     .limit(TEAM_LIMIT);
   if (error || !data) failed(error);
-  return (data as unknown as TeamRow[]).map(toTeamMember);
+  return parseRows(teamRowSchema, data, "team").map(toTeamMember);
 }
 
 export async function findAchievements(): Promise<Achievement[]> {
@@ -42,11 +43,11 @@ export async function findAchievements(): Promise<Achievement[]> {
     .order("label", { ascending: true })
     .limit(ACHIEVEMENT_LIMIT);
   if (error || !data) failed(error);
-  return (data as unknown as AchievementRow[]).map(toAchievement);
+  return parseRows(achievementRowSchema, data, "achievements").map(toAchievement);
 }
 
 export async function findSiteSettings(): Promise<SiteSettings> {
   const { data, error } = await getSupabasePublic().from("site_settings").select("key,value").limit(SETTINGS_LIMIT);
   if (error || !data) failed(error);
-  return toSiteSettings(data as unknown as SettingRow[]);
+  return toSiteSettings(parseRows(settingRowSchema, data, "settings"));
 }

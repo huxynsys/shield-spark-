@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { INSTAGRAM_DOMAINS, LINKEDIN_DOMAINS, WHATSAPP_DOMAINS } from "@/lib/schemas/content";
 import { isOnDomain, isSafeHttpsUrl } from "@/lib/schemas/shared";
 import { EMPTY_SETTINGS, SETTING_KEYS, type AdminTeamMember, type Achievement, type SiteSettings, type TeamMember } from "@/types/content";
@@ -5,19 +6,20 @@ import { EMPTY_SETTINGS, SETTING_KEYS, type AdminTeamMember, type Achievement, t
 export const TEAM_COLUMNS = "id,name,role,skills,linkedin_url,photo_url,sort_order";
 export const ACHIEVEMENT_COLUMNS = "id,label,value,sort_order";
 
-export type TeamRow = {
-  id: string;
-  name: string;
-  role: string;
-  skills: string | null;
-  linkedin_url: string | null;
-  photo_url: string | null;
-  sort_order: number;
-};
-
-export type AchievementRow = { id: string; label: string; value: string; sort_order: number };
-export type SettingRow = { key: string; value: string };
-
+export const teamRowSchema = z.object({
+  id: z.string().min(1),
+  name: z.string(),
+  role: z.string(),
+  skills: z.string().nullable(),
+  linkedin_url: z.string().nullable(),
+  photo_url: z.string().nullable(),
+  sort_order: z.number().int(),
+});
+export type TeamRow = z.infer<typeof teamRowSchema>;
+export const achievementRowSchema = z.object({ id: z.string().min(1), label: z.string(), value: z.string(), sort_order: z.number().int() });
+export type AchievementRow = z.infer<typeof achievementRowSchema>;
+export const settingRowSchema = z.object({ key: z.string(), value: z.string() });
+export type SettingRow = z.infer<typeof settingRowSchema>;
 /**
  * Keeps a stored link only if it is still a safe https link (and on the expected site, when given).
  * The database already checks this, so a failure means the row was changed outside the app.
@@ -64,5 +66,6 @@ export function toSiteSettings(rows: SettingRow[]): SiteSettings {
   return settings;
 }
 export const ADMIN_TEAM_COLUMNS = `${TEAM_COLUMNS},published`;
-export type AdminTeamRow = TeamRow & { published: boolean };
+export const adminTeamRowSchema = teamRowSchema.extend({ published: z.boolean() });
+export type AdminTeamRow = z.infer<typeof adminTeamRowSchema>;
 export const toAdminTeamMember = (row: AdminTeamRow): AdminTeamMember => ({ ...toTeamMember(row), published: row.published });
