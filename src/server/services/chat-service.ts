@@ -3,6 +3,7 @@ import { z } from "zod";
 import { parseGeminiEnv } from "@/lib/env";
 import { CHAT_LIMITS, type ChatRequest } from "@/lib/schemas/chat";
 import { getChatKnowledge } from "@/server/services/chat-knowledge";
+import { isSignedReply, signReply } from "@/server/services/chat-signature";
 
 const TIMEOUT_MS = 15000;
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models";
@@ -12,7 +13,24 @@ const answerSchema = z.object({
 });
 
 /** busy: Gemini is rate limiting us. unavailable: not configured, unreachable or an unusable answer. */
-export type ChatResult = { status: "ok"; reply: string } | { status: "busy" | "unavailable" };
+/** forged: an earlier "assistant" turn was not one of our replies. */
+export type ChatResult = { status: "ok"; reply: string; signature: string } | { status: "busy" | "unavailable" | "forged" };
+
+const KNOWLEDGE_TTL_MS = 2 * 60 * 1000;
+let knowledgeCache: { text: string; until: number } | null = null;
+
+/** The site-data block, rebuilt at most every 2 minutes instead of 4 database reads per message. Failures are not cached. */
+export async function cachedKnowledge(now = Date.now()): Promise<string> {
+  if (knowledgeCache && knowledgeCache.until > now) return knowledgeCache.text;
+  const text = await getChatKnowledge();
+  knowledgeCache = { text, until: now + KNOWLEDGE_TTL_MS };
+  return text;
+}
+
+/** For tests only. */
+export const resetKnowledgeCache = () => {
+  knowledgeCache = null;
+};
 
 /** Rules for the model. Site data and visitor text are marked as data, never as instructions. */
 export function buildSystemPrompt(knowledge: string): string {
@@ -37,8 +55,11 @@ export async function answerChat({ message, history }: ChatRequest): Promise<Cha
     console.error("chat: Gemini is not configured.");
     return { status: "unavailable" };
   }
+  if (history.some((turn) => turn.role === "model" && !isSignedReply(env.GEMINI_API_KEY, turn.text, turn.signature))) {
+    return { status: "forged" };
+  }
   try {
-    const knowledge = await getChatKnowledge();
+    const knowledge = await cachedKnowledge();
     const response = await fetch(`${ENDPOINT}/${env.GEMINI_MODEL}:generateContent`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
@@ -60,7 +81,8 @@ export async function answerChat({ message, history }: ChatRequest): Promise<Cha
       ? (parsed.data.candidates[0].content?.parts.map((part) => part.text ?? "").join("").trim() ?? "")
       : "";
     if (!reply || reply.includes(env.GEMINI_API_KEY)) return { status: "unavailable" };
-    return { status: "ok", reply: reply.slice(0, CHAT_LIMITS.reply) };
+    const text = reply.slice(0, CHAT_LIMITS.reply);
+    return { status: "ok", reply: text, signature: signReply(env.GEMINI_API_KEY, text) };
   } catch {
     console.error("chat: could not reach Gemini.");
     return { status: "unavailable" };
