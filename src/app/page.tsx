@@ -1,6 +1,7 @@
 import { FeaturedEvents } from "@/components/features/FeaturedEvents";
 import { AchievementsSection } from "@/components/features/home/AchievementsSection";
 import { ContactCta } from "@/components/features/home/ContactCta";
+import { Faq } from "@/components/features/home/Faq";
 import { JoinCommunity } from "@/components/features/home/JoinCommunity";
 import { WhatWeDo } from "@/components/features/home/WhatWeDo";
 import { WhoWeAre } from "@/components/features/home/WhoWeAre";
@@ -22,6 +23,7 @@ export default async function HomePage() {
       <FeaturedEvents />
       <AchievementsSection achievements={achievements} />
       <JoinCommunity settings={settings} />
+      <Faq />
       <ContactCta settings={settings} />
     </main>
   );

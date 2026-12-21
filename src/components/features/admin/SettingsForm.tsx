@@ -1,5 +1,6 @@
 "use client";
 import { useId, useState, type FormEvent } from "react";
+import { useUnsavedChangesWarning } from "@/lib/use-unsaved-changes";
 import { Button } from "@/components/ui/Button";
 import { saveSettingsRequest } from "@/lib/content-admin-client";
 import type { SiteSettings } from "@/types/content";
@@ -19,6 +20,8 @@ export function SettingsForm({ settings }: { settings: SiteSettings }) {
     instagramUrl: settings.instagramUrl ?? "",
     whatsappUrl: settings.whatsappUrl ?? "",
   });
+  const [savedValues, setSavedValues] = useState(values);
+  useUnsavedChangesWarning(JSON.stringify(values) !== JSON.stringify(savedValues));
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -33,6 +36,7 @@ export function SettingsForm({ settings }: { settings: SiteSettings }) {
     setErrors(result.kind === "invalid" ? result.fieldErrors : {});
     setMessage(result.kind === "failed" ? result.message : result.kind === "invalid" ? (result.fieldErrors.form ?? null) : null);
     setSaved(result.kind === "saved");
+    if (result.kind === "saved") setSavedValues(values);
   }
   return (
     <form onSubmit={onSubmit} noValidate aria-busy={busy} className="space-y-5">
@@ -72,9 +76,14 @@ export function SettingsForm({ settings }: { settings: SiteSettings }) {
           )}
         </div>
       ))}
-      <Button type="submit" disabled={busy} className="w-full sm:w-auto sm:min-w-48">
-        {busy ? "Saving…" : "Save changes"}
-      </Button>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <Button type="submit" disabled={busy} className="w-full sm:w-auto sm:min-w-48">
+          {busy ? "Saving…" : "Save changes"}
+        </Button>
+        <Button href="/admin" variant="secondary" className="w-full sm:w-auto">
+          Cancel
+        </Button>
+      </div>
     </form>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useUnsavedChangesWarning } from "@/lib/use-unsaved-changes";
 import { Button } from "@/components/ui/Button";
 import { BANNER_MAX_BYTES, BANNER_TYPES } from "@/lib/banner";
 import { createEventRequest, updateEventRequest } from "@/lib/event-admin-client";
@@ -48,6 +49,10 @@ export function EventForm({ timeZone, event }: { timeZone: string; event?: Event
   const [values, setValues] = useState(() => initialValues(event, timeZone));
   const [removeBanner, setRemoveBanner] = useState(false);
   const [banner, setBanner] = useState<File | null>(null);
+  const [initial] = useState(() => JSON.stringify(initialValues(event, timeZone)));
+  // A new event cannot start in the past, so the picker starts at now. Editing keeps any date, so old events can be fixed.
+  const [earliest] = useState(() => (event ? undefined : isoToZonedLocal(new Date().toISOString(), timeZone)));
+  useUnsavedChangesWarning(JSON.stringify(values) !== initial || banner !== null || removeBanner);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -129,7 +134,7 @@ export function EventForm({ timeZone, event }: { timeZone: string; event?: Event
         return <textarea {...common(field)} rows={6} maxLength={EVENT_LIMITS.description.max} value={values.description} onChange={set("description")} />;
       case "startsAt":
       case "registrationDeadline":
-        return <input {...common(field)} type="datetime-local" value={values[field]} onChange={set(field)} />;
+        return <input {...common(field)} type="datetime-local" min={earliest} value={values[field]} onChange={set(field)} />;
       case "capacity":
         return <input {...common(field)} type="number" inputMode="numeric" min={EVENT_LIMITS.capacity.min} max={EVENT_LIMITS.capacity.max} step={1} value={values.capacity} onChange={set("capacity")} />;
       case "banner":

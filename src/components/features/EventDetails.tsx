@@ -1,8 +1,9 @@
+import { CategoryName } from "./CategoryName";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { registrationStatus, statusLabel } from "@/lib/event-status";
 import { formatEventDate } from "@/lib/format-date";
-import { EVENT_CATEGORY_LABELS, type EventRecord } from "@/types/event";
+import type { EventRecord } from "@/types/event";
 import { EventBanner } from "./EventBanner";
 import { RegistrationForm } from "./RegistrationForm";
 
@@ -20,7 +21,6 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 /** The whole event page body. The registration form (task C6) goes in the Register section. */
 export function EventDetails({ event, timeZone, now }: EventDetailsProps) {
   const status = registrationStatus(event, now);
-  const category = EVENT_CATEGORY_LABELS[event.category];
   const deadline = formatEventDate(event.registrationDeadline, timeZone);
 
   const registerNote = {
@@ -41,7 +41,7 @@ export function EventDetails({ event, timeZone, now }: EventDetailsProps) {
       </div>
 
       <p className="mt-6 w-fit rounded-full border border-primary/40 px-3 py-1 text-xs font-semibold text-primary-light">
-        {category}
+        <CategoryName category={event.category} />
       </p>
       <h1 className="mt-3 font-display text-3xl font-bold sm:text-4xl">{event.title}</h1>
       <p className="mt-2 text-muted">A ShieldSpark event for the student cybersecurity community.</p>

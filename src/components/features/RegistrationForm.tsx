@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useUnsavedChangesWarning } from "@/lib/use-unsaved-changes";
 import { Button } from "@/components/ui/Button";
 import { submitRegistration } from "@/lib/registration-client";
 import { TurnstileWidget } from "./TurnstileWidget";
@@ -31,6 +32,7 @@ export function RegistrationForm({ eventId, eventTitle, whenText, siteKey }: Reg
 
   const [values, setValues] = useState({ name: "", email: "" });
   const [phase, setPhase] = useState<Phase>("editing");
+  useUnsavedChangesWarning(phase !== "done" && (values.name.trim() !== "" || values.email.trim() !== ""));
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<Field, string>>>({});
   const [formMessage, setFormMessage] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(null);

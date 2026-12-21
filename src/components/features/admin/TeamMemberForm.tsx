@@ -1,6 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useUnsavedChangesWarning } from "@/lib/use-unsaved-changes";
 import { Button } from "@/components/ui/Button";
 import { BANNER_MAX_BYTES, BANNER_TYPES } from "@/lib/banner";
 import { createTeamMemberRequest, updateTeamMemberRequest } from "@/lib/team-admin-client";
@@ -45,6 +46,8 @@ export function TeamMemberForm({ member }: { member?: AdminTeamMember }) {
   const [published, setPublished] = useState(member?.published ?? true);
   const [removePhoto, setRemovePhoto] = useState(false);
   const [photo, setPhoto] = useState<File | null>(null);
+  const [initial] = useState(() => JSON.stringify(initialValues(member)));
+  useUnsavedChangesWarning(JSON.stringify(values) !== initial || published !== (member?.published ?? true) || photo !== null || removePhoto);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);

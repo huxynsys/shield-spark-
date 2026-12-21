@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useUnsavedChangesWarning } from "@/lib/use-unsaved-changes";
 import { Button } from "@/components/ui/Button";
 import { sendMessage } from "@/lib/message-client";
 import { MESSAGE_LIMITS } from "@/lib/schemas/message";
@@ -17,6 +18,11 @@ const CHECK_DID_NOT_LOAD = "The security check could not load. Reload the page, 
 const LABELS: Record<Field, string> = { name: "Your name", email: "Email", organisation: "Organisation", message: "Message" };
 const inputClass = (invalid: boolean) =>
   `mt-2 w-full rounded-xl border bg-background px-4 text-base ${invalid ? "border-danger" : "border-white/20"}`;
+const HINTS: Partial<Record<Field, string>> = {
+  email: "We reply to this address, for example name@mail.com.",
+  organisation: "Your society, club, community or company.",
+  message: `Up to ${MESSAGE_LIMITS.message.max} characters.`,
+};
 const EMPTY = { name: "", email: "", organisation: "", message: "" };
 export function MessageForm({ kind, siteKey }: MessageFormProps) {
   const prefix = useId();
@@ -24,6 +30,7 @@ export function MessageForm({ kind, siteKey }: MessageFormProps) {
   const fields: Field[] = kind === "collaboration" ? ["name", "email", "organisation", "message"] : ["name", "email", "message"];
   const [values, setValues] = useState(EMPTY);
   const [phase, setPhase] = useState<Phase>("editing");
+  useUnsavedChangesWarning(phase !== "done" && fields.some((field) => values[field].trim() !== ""));
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<Field, string>>>({});
   const [formMessage, setFormMessage] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
@@ -95,7 +102,7 @@ export function MessageForm({ kind, siteKey }: MessageFormProps) {
       onChange: (e: { target: { value: string } }) => setValues((v) => ({ ...v, [field]: e.target.value })),
       "aria-required": true as const,
       "aria-invalid": Boolean(fieldErrors[field]),
-      "aria-describedby": fieldErrors[field] ? `${id(field)}-error` : undefined,
+      "aria-describedby": [HINTS[field] && `${id(field)}-hint`, fieldErrors[field] && `${id(field)}-error`].filter(Boolean).join(" ") || undefined,
       className: inputClass(Boolean(fieldErrors[field])),
     };
     if (field === "message") return <textarea {...common} rows={6} maxLength={MESSAGE_LIMITS.message.max} className={`${common.className} py-3`} />;
@@ -137,6 +144,11 @@ export function MessageForm({ kind, siteKey }: MessageFormProps) {
             {LABELS[field]}
           </label>
           {input(field)}
+          {HINTS[field] && (
+            <p id={`${id(field)}-hint`} className="mt-1 text-sm text-muted">
+              {HINTS[field]}
+            </p>
+          )}
           {fieldErrors[field] && (
             <p id={`${id(field)}-error`} className="mt-1 text-sm text-danger">
               {fieldErrors[field]}

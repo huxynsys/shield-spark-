@@ -1,7 +1,8 @@
+import { CategoryName } from "./CategoryName";
 import Link from "next/link";
 import { registrationStatus, statusLabel } from "@/lib/event-status";
 import { formatEventDate } from "@/lib/format-date";
-import { EVENT_CATEGORY_LABELS, type EventRecord } from "@/types/event";
+import type { EventRecord } from "@/types/event";
 import { EventBanner } from "./EventBanner";
 
 type EventCardProps = { event: EventRecord; timeZone: string; now?: Date };
@@ -9,14 +10,13 @@ type EventCardProps = { event: EventRecord; timeZone: string; now?: Date };
 /** One event in a list. The whole card is one link (the title), so it is easy to hit on a phone. */
 export function EventCard({ event, timeZone, now }: EventCardProps) {
   const status = registrationStatus(event, now);
-  const category = EVENT_CATEGORY_LABELS[event.category];
 
   return (
     <article className="group relative flex w-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-surface transition-shadow focus-within:shadow-[0_0_24px_var(--color-primary)]/20 hover:shadow-[0_0_24px_var(--color-primary)]/20">
       <EventBanner event={event} sizes="(min-width: 1024px) 352px, (min-width: 640px) 50vw, 100vw" />
       <div className="flex flex-1 flex-col gap-3 p-5">
         <p className="w-fit rounded-full border border-primary/40 px-3 py-1 text-xs font-semibold text-primary-light">
-          {category}
+          <CategoryName category={event.category} />
         </p>
         <h3 className="text-lg font-semibold">
           <Link href={`/events/${event.id}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">

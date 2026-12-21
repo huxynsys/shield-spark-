@@ -65,6 +65,7 @@ describe("site-wide keyword density (static pages together)", () => {
   });
 
   it("keeps each primary keyword between 1.2% and 2.0% of all words", () => {
+    console.info("primary:", primary.map((k) => `${k} ${density(k).toFixed(2)}%`).join(", "));
     const outside = primary.map((k) => ({ k, d: density(k) })).filter(({ d }) => d < MIN || d > MAX);
     expect(outside).toEqual([]);
   });
