@@ -7,7 +7,7 @@ test.describe("chatbot", () => {
     let body: { message?: string } = {};
     await page.route("**/api/chat", (route) => {
       body = route.request().postDataJSON();
-      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ reply: "<b>CTF Night</b> is next." }) });
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ reply: "<b>CTF Night</b> is next.", signature: "sig" }) });
     });
     await page.goto("/");
     const toggle = page.getByRole("button", { name: "Ask a question" });

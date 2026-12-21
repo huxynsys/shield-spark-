@@ -15,7 +15,7 @@ export const chatRequestSchema = z.strictObject({
     .array(
       z.discriminatedUnion("role", [
         z.strictObject({ role: z.literal("user"), text: text(CHAT_LIMITS.message) }),
-        z.strictObject({ role: z.literal("model"), text: text(CHAT_LIMITS.reply) }),
+        z.strictObject({ role: z.literal("model"), text: text(CHAT_LIMITS.reply), signature: z.string().min(1).max(100) }),
       ]),
     )
     .max(CHAT_LIMITS.historyTurns)

@@ -36,7 +36,7 @@ export function ChatWidget() {
     setError("");
     setText("");
     const reply = await askChat(message, turns);
-    setTurns((all) => [...all, { role: "user", text: message }, ...(reply.kind === "reply" ? [{ role: "model" as const, text: reply.text }] : [])]);
+    setTurns((all): ChatTurn[] => [...all, { role: "user", text: message }, ...(reply.kind === "reply" ? [{ role: "model" as const, text: reply.text, signature: reply.signature }] : [])]);
     if (reply.kind === "failed") setError(reply.message);
     setSending(false);
     inputRef.current?.focus();

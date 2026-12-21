@@ -25,7 +25,8 @@ export async function handleChat(request: Request): Promise<Response> {
     return errorJson(503, "unavailable", "The assistant is unavailable right now. Please try again in a moment.");
   }
   const result = await answerChat(parsed.data);
-  if (result.status === "ok") return json({ reply: result.reply });
+  if (result.status === "ok") return json({ reply: result.reply, signature: result.signature });
+  if (result.status === "forged") return errorJson(400, "invalid_history", "This conversation could not be continued. Please close the chat and start again.");
   return result.status === "busy"
     ? errorJson(503, "busy", "The assistant is busy. Please try again in a minute.")
     : errorJson(503, "unavailable", "The assistant is unavailable right now. Please try again in a moment.");

@@ -20,18 +20,18 @@ describe("ChatWidget", () => {
   });
 
   it("sends the question with earlier turns and shows the reply as plain text", async () => {
-    askChat.mockResolvedValueOnce({ kind: "reply", text: "<b>CTF Night</b> is on Friday." });
+    askChat.mockResolvedValueOnce({ kind: "reply", text: "<b>CTF Night</b> is on Friday.", signature: "sig1" });
     const user = userEvent.setup();
     render(<ChatWidget />);
     await user.click(screen.getByRole("button", { name: "Ask a question" }));
     await user.type(screen.getByLabelText("Your question"), "Next event?{Enter}");
     expect(askChat).toHaveBeenCalledWith("Next event?", []);
     expect(await screen.findByText(/<b>CTF Night<\/b> is on Friday\./)).toBeInTheDocument();
-    askChat.mockResolvedValueOnce({ kind: "reply", text: "Ok" });
+    askChat.mockResolvedValueOnce({ kind: "reply", text: "Ok", signature: "sig2" });
     await user.type(screen.getByLabelText("Your question"), "More?{Enter}");
     expect(askChat).toHaveBeenLastCalledWith("More?", [
       { role: "user", text: "Next event?" },
-      { role: "model", text: "<b>CTF Night</b> is on Friday." },
+      { role: "model", text: "<b>CTF Night</b> is on Friday.", signature: "sig1" },
     ]);
   });
 

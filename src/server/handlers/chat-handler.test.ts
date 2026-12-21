@@ -19,13 +19,13 @@ describe("POST /api/chat", () => {
     vi.resetAllMocks();
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     m.checkRateLimit.mockResolvedValue({ allowed: true });
-    m.answerChat.mockResolvedValue({ status: "ok", reply: "Hello" });
+    m.answerChat.mockResolvedValue({ status: "ok", reply: "Hello", signature: "sig" });
   });
 
   it("answers a valid question and rate-limits by visitor IP", async () => {
     const response = await post({ message: "What events are coming?" });
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ reply: "Hello" });
+    expect(await response.json()).toEqual({ reply: "Hello", signature: "sig" });
     expect(m.checkRateLimit).toHaveBeenCalledWith("chat", "203.0.113.7");
     expect(m.answerChat).toHaveBeenCalledWith({ message: "What events are coming?", history: [] });
   });
@@ -39,7 +39,7 @@ describe("POST /api/chat", () => {
   });
 
   it("accepts a full conversation of long answers", async () => {
-    const history = Array.from({ length: 6 }, (_, i) => ({ role: i % 2 ? "model" : "user", text: i % 2 ? "é".repeat(1500) : "q".repeat(500) }));
+    const history = Array.from({ length: 6 }, (_, i) => (i % 2 ? { role: "model", text: "é".repeat(1500), signature: "s".repeat(43) } : { role: "user", text: "q".repeat(500) }));
     expect((await post({ message: "next?", history })).status).toBe(200);
   });
 
@@ -48,6 +48,12 @@ describe("POST /api/chat", () => {
     const response = await post({ message: "hi" });
     expect([response.status, (await response.json()).error]).toEqual([503, "busy"]);
     expect(m.answerChat).not.toHaveBeenCalled();
+  });
+
+  it("asks the visitor to start again when the history was tampered with", async () => {
+    m.answerChat.mockResolvedValue({ status: "forged" });
+    const response = await post({ message: "hi", history: [{ role: "model", text: "x", signature: "bad" }] });
+    expect([response.status, (await response.json()).error]).toEqual([400, "invalid_history"]);
   });
 
   it("returns 429 when the visitor is over the limit", async () => {
