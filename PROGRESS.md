@@ -8,6 +8,7 @@ Spec: `shieldspark-site`. Done: A1-A4, B1-B6, C1-C8, D1-D4, E1-E9, F1-F3, G1-G4 
 - G4: 375/1280 layout e2e checks, chat overlap fixed, reviewer fixes, and ux.md gaps closed (unsaved-changes warning, field hints, CTF tooltip, home FAQ, no past start dates for new events). npm test 1136 pass, lint, tsc.
 - G4 security: chat replies are signed (forged history refused), chat site data cached 2 min, CSP uses a per-request nonce with no inline scripts (src/proxy.ts; all pages now dynamic). Verified: npm test 1133 pass, lint, tsc, build, e2e 50 of 52 in Chrome.
 - Security hardening (outside the spec, user request): sign-out revokes the Supabase session (4f74db4), Dependabot + CI workflow (863f4e9, clean npm ci + build with dummy env passed locally; not run on GitHub yet), error pages (72586f4), zod checks on database rows (this commit). npm test 1145 pass, lint, tsc, build.
+- Chat fix: default Gemini model was retired (404); now gemini-3.5-flash-lite (a57b555). Verified with a direct API call (200) and npm test 1149 pass, lint, tsc. Not tried in the running app.
 ## In progress
 - Admin activity log: table + 6-month purge committed (ee91830, 8 SQL tests pass locally, not applied live). Uncommitted: repository, service, route hooks; still to do: sign-in/out, daily purge, admin page, tests, then ask before the live migration. Security items 2 and 5 waiting.
 ## Broken or blocked
