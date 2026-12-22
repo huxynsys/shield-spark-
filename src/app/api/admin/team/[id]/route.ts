@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { readTeamForm } from "@/server/admin-team-form";
 import { requireAdmin } from "@/server/auth/admin-session";
+import { recordAdminAction } from "@/server/services/audit-service";
 import { isSameOrigin } from "@/server/auth/origin";
 import { errorJson, json, SERVER_ERROR } from "@/server/http";
 import { deleteTeamMember, saveTeamMember } from "@/server/services/team-admin-service";
@@ -21,6 +22,7 @@ export async function PATCH(request: Request, { params }: Context) {
     if (outcome.status === "invalid") {
       return errorJson(400, "invalid", "Please fix the highlighted fields.", { fieldErrors: outcome.fieldErrors });
     }
+    await recordAdminAction(session.admin.id, "update", "team_member", id);
     revalidatePath("/team");
     return json({ status: "updated", member: outcome.member });
   } catch {
@@ -36,6 +38,7 @@ export async function DELETE(request: Request, { params }: Context) {
   if (!session.ok) return session.response;
   try {
     if ((await deleteTeamMember(id)) === "not_found") return NOT_FOUND();
+    await recordAdminAction(session.admin.id, "delete", "team_member", id);
     revalidatePath("/team");
     return json({ status: "deleted" });
   } catch {

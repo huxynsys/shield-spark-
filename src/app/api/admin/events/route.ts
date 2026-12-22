@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/server/auth/admin-session";
+import { recordAdminAction } from "@/server/services/audit-service";
 import { isSameOrigin } from "@/server/auth/origin";
 import { readEventForm } from "@/server/admin-event-form";
 import { errorJson, json, SERVER_ERROR } from "@/server/http";
@@ -20,6 +21,7 @@ export async function POST(request: Request) {
     if (outcome.status === "invalid") {
       return errorJson(400, "invalid", "Please fix the highlighted fields.", { fieldErrors: outcome.fieldErrors });
     }
+    await recordAdminAction(session.admin.id, "create", "event", outcome.event.id);
     revalidatePath("/");
     revalidatePath("/events");
     return json({ status: "created", event: outcome.event }, 201);

@@ -1,4 +1,5 @@
 import { requireAdmin } from "@/server/auth/admin-session";
+import { recordAdminAction } from "@/server/services/audit-service";
 import { errorJson, SERVER_ERROR } from "@/server/http";
 import { exportRegistrationsCsv } from "@/server/services/registration-admin-service";
 export const dynamic = "force-dynamic";
@@ -10,6 +11,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   try {
     const file = await exportRegistrationsCsv(id);
     if (!file) return errorJson(404, "not_found", "We could not find that event.");
+    await recordAdminAction(session.admin.id, "export", "registrations", id);
     return new Response(file.csv, {
       headers: {
         "Content-Type": "text/csv; charset=utf-8",

@@ -1,4 +1,5 @@
 import { requireAdmin } from "@/server/auth/admin-session";
+import { recordAdminAction } from "@/server/services/audit-service";
 import { isSameOrigin } from "@/server/auth/origin";
 import { errorJson, json, readJsonBody, SERVER_ERROR } from "@/server/http";
 import { markMessage, readStateSchema } from "@/server/services/inbox-service";
@@ -15,6 +16,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   if (!parsed.success) return errorJson(400, "invalid", "Send { \"read\": true } or { \"read\": false }.");
   try {
     if ((await markMessage(id, parsed.data.read)) === "not_found") return errorJson(404, "not_found", "We could not find that message.");
+    await recordAdminAction(session.admin.id, "update", "message", id);
     return json({ status: "updated", read: parsed.data.read });
   } catch {
     console.error("admin: could not update a message.");

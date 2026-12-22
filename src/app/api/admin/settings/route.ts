@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/server/auth/admin-session";
+import { recordAdminAction } from "@/server/services/audit-service";
 import { isSameOrigin } from "@/server/auth/origin";
 import { errorJson, json, readJsonBody, SERVER_ERROR } from "@/server/http";
 import { saveSettings } from "@/server/services/content-admin-service";
@@ -14,6 +15,7 @@ export async function PATCH(request: Request) {
   try {
     const outcome = await saveSettings(body.body);
     if (outcome.status === "invalid") return errorJson(400, "invalid", "Please fix the highlighted fields.", { fieldErrors: outcome.fieldErrors });
+    await recordAdminAction(session.admin.id, "update", "settings");
     revalidatePath("/", "layout");
     return json({ status: "saved" });
   } catch {
