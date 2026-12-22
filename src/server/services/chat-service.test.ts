@@ -30,7 +30,7 @@ describe("answerChat", () => {
     const result = await answerChat({ message: ignore, history: [{ role: "user", text: "hi" }, { role: "model", text: "hello", signature: signReply(KEY, "hello") }] });
     expect(result).toEqual({ status: "ok", reply: "The next event is CTF Night.", signature: signReply(KEY, "The next event is CTF Night.") });
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toContain("/gemini-2.5-flash-lite:generateContent");
+    expect(url).toContain("/gemini-3.5-flash-lite:generateContent");
     expect(url).not.toContain(KEY);
     expect(init.headers["x-goog-api-key"]).toBe(KEY);
     const body = JSON.parse(init.body);

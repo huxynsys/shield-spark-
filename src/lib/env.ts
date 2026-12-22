@@ -25,7 +25,7 @@ const geminiSchema = z.object({
   GEMINI_API_KEY: z.string().min(10),
   GEMINI_MODEL: z.preprocess(
     (value) => (value === "" ? undefined : value),
-    z.string().regex(/^[a-z0-9.-]{3,60}$/).default("gemini-2.5-flash-lite"),
+    z.string().regex(/^[a-z0-9.-]{3,60}$/).default("gemini-3.5-flash-lite"),
   ),
 });
 /** Resend (email notifications). The default sender works before a domain is verified. */

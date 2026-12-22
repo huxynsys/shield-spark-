@@ -105,8 +105,8 @@ describe("parseNotifyEnv", () => {
 
 describe("parseGeminiEnv", () => {
   it("defaults the model, and treats an empty one as not set", () => {
-    expect(parseGeminiEnv({ GEMINI_API_KEY: "key-1234567890" }).GEMINI_MODEL).toBe("gemini-2.5-flash-lite");
-    expect(parseGeminiEnv({ GEMINI_API_KEY: "key-1234567890", GEMINI_MODEL: "" }).GEMINI_MODEL).toBe("gemini-2.5-flash-lite");
+    expect(parseGeminiEnv({ GEMINI_API_KEY: "key-1234567890" }).GEMINI_MODEL).toBe("gemini-3.5-flash-lite");
+    expect(parseGeminiEnv({ GEMINI_API_KEY: "key-1234567890", GEMINI_MODEL: "" }).GEMINI_MODEL).toBe("gemini-3.5-flash-lite");
   });
   it("rejects a missing key or a model name that could change the URL path", () => {
     expect(() => parseGeminiEnv({})).toThrow(/GEMINI_API_KEY/);
