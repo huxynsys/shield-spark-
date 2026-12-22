@@ -15,11 +15,13 @@ describe("Hero", () => {
     expect(screen.getByText("Learn | Build | Secure | Innovate")).toBeInTheDocument();
   });
 
-  it("has a single Browse events call to action linking to /events", () => {
+  it("has a Browse events call to action and a beginner path to the FAQ", () => {
     render(<Hero />);
-    const links = screen.getAllByRole("link");
-    expect(links).toHaveLength(1);
-    expect(links[0]).toHaveTextContent("Browse events");
-    expect(links[0]).toHaveAttribute("href", "/events");
+    expect(screen.getByRole("link", { name: "Browse events" })).toHaveAttribute("href", "/events");
+    expect(screen.getByRole("link", { name: "New here? Start here" })).toHaveAttribute("href", "#faq");
+  });
+  it("shows the logo image", () => {
+    render(<Hero />);
+    expect(screen.getByRole("img", { name: /ShieldSpark logo/ })).toBeInTheDocument();
   });
 });

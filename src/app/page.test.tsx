@@ -2,8 +2,8 @@ import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_SETTINGS } from "@/types/content";
 
-const { getAchievements, getSiteSettings } = vi.hoisted(() => ({ getAchievements: vi.fn(), getSiteSettings: vi.fn() }));
-vi.mock("@/server/services/content-service", () => ({ getAchievements, getSiteSettings }));
+const { getAchievements, getSiteSettings, getTeamMembers } = vi.hoisted(() => ({ getAchievements: vi.fn(), getSiteSettings: vi.fn(), getTeamMembers: vi.fn() }));
+vi.mock("@/server/services/content-service", () => ({ getAchievements, getSiteSettings, getTeamMembers }));
 vi.mock("@/components/features/FeaturedEvents", () => ({
   FeaturedEvents: () => <section aria-label="Upcoming Events">featured events</section>,
 }));
@@ -14,6 +14,7 @@ describe("HomePage", () => {
   beforeEach(() => {
     vi.resetAllMocks();
     getAchievements.mockResolvedValue([]);
+    getTeamMembers.mockResolvedValue([]);
     getSiteSettings.mockResolvedValue(EMPTY_SETTINGS);
   });
 
@@ -33,15 +34,16 @@ describe("HomePage", () => {
   it("shows the sections in the planned order, leaving out empty ones", async () => {
     render(await HomePage());
     const titles = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    expect(titles).toEqual(["Who We Are", "What We Do", "Questions", "Get in Touch"]);
+    expect(titles).toEqual(["What We Do", "Who We Are", "Questions", "Get in Touch"]);
   });
 
   it("adds achievements and the community links when an admin has set them", async () => {
     getAchievements.mockResolvedValue([{ id: "a1", label: "Webinars held", value: "12", sortOrder: 0 }]);
+    getTeamMembers.mockResolvedValue([{ id: "t1", name: "Test Person", role: "Lead", skills: null, linkedinUrl: null, photoUrl: null, sortOrder: 0 }]);
     getSiteSettings.mockResolvedValue({ ...EMPTY_SETTINGS, linkedinUrl: "https://www.linkedin.com/company/shieldspark" });
     render(await HomePage());
     const titles = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    expect(titles).toEqual(["Who We Are", "What We Do", "Our Achievements", "Join Our Community", "Questions", "Get in Touch"]);
+    expect(titles).toEqual(["What We Do", "Who We Are", "Meet the Team", "Our Achievements", "Join Our Community", "Questions", "Get in Touch"]);
   });
 
   it("still renders when content is empty because the database is down", async () => {

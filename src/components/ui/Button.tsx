@@ -22,7 +22,7 @@ const BASE =
 
 const VARIANTS: Record<Variant, string> = {
   primary: "bg-linear-to-r from-primary-light to-primary text-background hover:opacity-90",
-  secondary: "border border-white/20 text-foreground hover:border-primary hover:text-primary-light",
+  secondary: "border border-white/40 text-foreground hover:border-primary hover:text-primary-light",
 };
 
 export function Button({

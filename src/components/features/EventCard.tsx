@@ -33,7 +33,7 @@ export function EventCard({ event, timeZone, now }: EventCardProps) {
         <div className="mt-auto flex items-center justify-between gap-3 pt-2 text-sm">
           <span className={status.state === "open" ? "font-semibold text-success" : "text-muted"}>{statusLabel(status)}</span>
           <span aria-hidden="true" className="font-semibold text-primary-light">
-            {status.state === "open" ? "Register →" : "View details →"}
+            {status.state === "open" ? "Details & register →" : "View details →"}
           </span>
         </div>
       </div>

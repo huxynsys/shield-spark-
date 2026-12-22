@@ -57,7 +57,7 @@ describe("EventCard", () => {
   });
 
   it.each([
-    ["open", {}, "6 spots left", "Register →"],
+    ["open", {}, "6 spots left", "Details & register →"],
     ["full", { registeredCount: 10 }, "Full", "View details →"],
     ["closed", { registrationDeadline: "2099-01-09T10:00:00Z" }, "Registration closed", "View details →"],
     ["past", { startsAt: "2099-01-05T10:00:00Z", registrationDeadline: "2099-01-04T10:00:00Z" }, "Past event", "View details →"],
