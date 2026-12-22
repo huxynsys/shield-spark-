@@ -12,7 +12,7 @@ export function EventCard({ event, timeZone, now, wide }: EventCardProps) {
   const status = registrationStatus(event, now);
 
   return (
-    <article className={`group relative flex w-full flex-col overflow-hidden ${wide ? "sm:flex-row" : ""} rounded-2xl border border-white/10 bg-surface transition-shadow focus-within:shadow-[0_0_24px_var(--color-primary)]/20 hover:shadow-[0_0_24px_var(--color-primary)]/20`}>
+    <article className={`group relative flex w-full flex-col overflow-hidden ${wide ? "sm:flex-row" : ""} rounded-2xl border border-white/10 bg-surface transition-shadow has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary hover:shadow-[0_0_24px_var(--color-primary)]/20`}>
       <div className={wide ? "sm:w-1/2 sm:shrink-0" : ""}>
         <EventBanner event={event} sizes="(min-width: 1024px) 352px, (min-width: 640px) 50vw, 100vw" />
       </div>
