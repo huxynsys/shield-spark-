@@ -24,6 +24,8 @@ out=$(sql < supabase/tests/register_for_event.sql 2>&1) || { echo "$out" | grep 
 echo "$out" | grep -c "ok:" | xargs -I{} echo "registration checks passed: {}"
 out=$(sql < supabase/tests/rate_limit.sql 2>&1) || { echo "$out" | grep -E "FAIL|ERROR" ; exit 1; }
 echo "$out" | grep -c "ok:" | xargs -I{} echo "rate limit checks passed: {}"
+out=$(sql < supabase/tests/admin_audit_log.sql 2>&1) || { echo "$out" | grep -E "FAIL|ERROR" ; exit 1; }
+echo "$out" | grep -c "ok:" | xargs -I{} echo "audit log checks passed: {}"
 
 # Concurrency: many people at once for a few spots, and one person many times at once.
 sql -c "insert into public.events (id,title,category,description,starts_at,platform,registration_deadline,capacity)
