@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { isIP } from "node:net";
 
 /**
@@ -11,3 +12,6 @@ export function clientIp(headers: Headers): string {
   const ip = candidate.trim();
   return isIP(ip) ? ip : "unknown";
 }
+
+/** A short one-way hash of an IP, so limits and logs can tell visitors apart without storing the address. */
+export const hashIp = (ip: string): string => createHash("sha256").update(ip).digest("hex").slice(0, 32);

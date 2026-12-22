@@ -1,6 +1,6 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { RATE_LIMITS, type RateLimitPolicy } from "@/lib/rate-limits";
+import { hashIp } from "@/server/auth/client-ip";
 import { hitRateLimit } from "@/server/repositories/rate-limit-repository";
 
 /**
@@ -10,6 +10,6 @@ import { hitRateLimit } from "@/server/repositories/rate-limit-repository";
  */
 export async function checkRateLimit(policy: RateLimitPolicy, ip: string): Promise<{ allowed: boolean }> {
   const { limit, windowSeconds } = RATE_LIMITS[policy];
-  const key = `${policy}:${createHash("sha256").update(ip).digest("hex").slice(0, 32)}`;
+  const key = `${policy}:${hashIp(ip)}`;
   return { allowed: await hitRateLimit(key, limit, windowSeconds) };
 }
