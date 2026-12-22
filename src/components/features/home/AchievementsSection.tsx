@@ -9,7 +9,7 @@ export function AchievementsSection({ achievements }: { achievements: Achievemen
       <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {achievements.map(({ id, label, value }) => (
           <li key={id} className="rounded-2xl border border-white/10 bg-surface p-6 text-center">
-            <p className="bg-linear-to-r from-primary-light to-primary bg-clip-text font-display text-4xl font-bold text-transparent">
+            <p className="font-display text-4xl font-bold text-primary-light">
               {value}
             </p>
             <p className="mt-2 text-sm text-muted">{label}</p>

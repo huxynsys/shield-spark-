@@ -15,7 +15,7 @@ export default async function TeamPage() {
     <main className="flex flex-1 flex-col">
       <header className="px-4 pb-8 pt-32 sm:px-6">
         <div className="mx-auto max-w-6xl">
-          <h1 className="bg-linear-to-r from-primary-light via-primary to-foreground bg-clip-text font-display text-4xl font-bold text-transparent sm:text-5xl">
+          <h1 className="font-display text-4xl font-bold text-foreground sm:text-5xl">
             Our Team
           </h1>
           <p className="mt-4 max-w-3xl text-base text-muted sm:text-lg">

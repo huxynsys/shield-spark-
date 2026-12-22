@@ -6,14 +6,14 @@ fileMatchPattern: "**/*.{tsx,css}"
 # Design
 
 Style: dark, bold and techy, like the reference (black hero, floating pill
-navbar, big gradient headline, gradient pill buttons). Dark mode only.
+navbar, solid headline with one orange accent word, gradient pill buttons). Dark mode only.
 Colours come from the logo (orange lightning on a dark slate shield).
 
 ## Colours (define once as Tailwind theme tokens, never hard-code hex in components)
 - background `#0B0B0F`, surface/cards `#2F3A4C` fading to `#231615`
 - primary orange `#F26A2A`, light orange `#EB8F62` (4.5:1 on the card colour; #E8895A was 4.46)
 - text `#FFFFFF`, muted text `#A7ADB8`, border white at 10% opacity
-- gradient for headlines and buttons: light orange -> orange -> white
+- gradient for buttons only: light orange -> orange. Headlines are solid (white, one orange accent word)
 - error `#FF5C5C`, success `#4ADE80`
 
 ## Fonts

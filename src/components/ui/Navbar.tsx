@@ -35,7 +35,7 @@ export function Navbar() {
       >
         <Link
           href="/"
-          className="inline-flex min-h-11 items-center font-display text-lg font-bold bg-linear-to-r from-primary-light to-primary bg-clip-text text-transparent"
+          className="inline-flex min-h-11 items-center font-display text-lg font-bold text-primary-light"
         >
           {SITE_NAME}
         </Link>

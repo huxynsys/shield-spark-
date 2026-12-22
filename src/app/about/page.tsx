@@ -46,7 +46,7 @@ const OBJECTIVES = [
   "Connect students with like-minded peers and industry professionals.",
 ] as const;
 
-const bodyText = "max-w-3xl text-base text-muted sm:text-lg";
+const bodyText = "max-w-[70ch] text-base text-muted sm:text-lg";
 
 export default async function AboutPage() {
   const settings = await getSiteSettings();
@@ -55,7 +55,7 @@ export default async function AboutPage() {
     <main className="flex flex-1 flex-col">
       <header className="px-4 pb-8 pt-32 sm:px-6">
         <div className="mx-auto max-w-6xl">
-          <h1 className="bg-linear-to-r from-primary-light via-primary to-foreground bg-clip-text font-display text-4xl font-bold text-transparent sm:text-5xl">
+          <h1 className="font-display text-4xl font-bold text-foreground sm:text-5xl">
             About ShieldSpark
           </h1>
           <p className={`mt-4 ${bodyText}`}>A student cybersecurity community. {SITE_TAGLINE}</p>

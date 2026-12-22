@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Page not found" };
 export default function NotFound() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-4 py-32 text-center sm:px-6">
-      <h1 className="bg-linear-to-r from-primary-light via-primary to-foreground bg-clip-text font-display text-4xl font-bold text-transparent sm:text-5xl">
+      <h1 className="font-display text-4xl font-bold text-foreground sm:text-5xl">
         Page not found
       </h1>
       <p className="mt-4 text-base text-muted sm:text-lg">

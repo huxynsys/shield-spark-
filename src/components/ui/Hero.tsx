@@ -21,8 +21,8 @@ export function Hero() {
           className="h-auto w-24"
         />
       </div>
-      <h1 className="max-w-3xl bg-linear-to-r from-primary-light via-primary to-foreground bg-clip-text font-display text-4xl font-bold text-transparent sm:text-6xl lg:text-7xl">
-        The student cybersecurity community
+      <h1 className="max-w-3xl font-display text-4xl font-bold text-foreground sm:text-6xl lg:text-7xl">
+        The student <span className="text-primary-light">cybersecurity</span> community
       </h1>
       <p className="mt-6 font-display text-sm tracking-wide text-foreground sm:text-base">{SITE_TAGLINE}</p>
       <p className="mt-4 max-w-xl text-pretty text-base text-muted sm:text-lg">
