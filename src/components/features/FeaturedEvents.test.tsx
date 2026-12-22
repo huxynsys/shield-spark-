@@ -41,7 +41,8 @@ describe("FeaturedEvents", () => {
   it("shows a friendly message when there are no upcoming events", async () => {
     listUpcomingEvents.mockResolvedValue({ events: [], nextCursor: null });
     render(await FeaturedEvents());
-    expect(screen.getByText("No upcoming events yet. Check back soon.")).toBeInTheDocument();
+    expect(screen.getByText(/No upcoming events yet/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "get in touch" })).toHaveAttribute("href", "/contact");
     expect(screen.getByRole("link", { name: "See all events" })).toBeInTheDocument();
   });
 
@@ -49,6 +50,7 @@ describe("FeaturedEvents", () => {
     listUpcomingEvents.mockRejectedValue(new Error("secret db detail"));
     render(await FeaturedEvents());
     expect(screen.getByText(/could not load events right now/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Events page" })).toHaveAttribute("href", "/events");
     expect(document.body.textContent).not.toContain("secret");
     expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain("secret");
   });

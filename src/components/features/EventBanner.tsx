@@ -28,7 +28,7 @@ export function EventBanner({ event, sizes, width = 640 }: EventBannerProps) {
       aria-hidden="true"
       className="flex aspect-video w-full items-center justify-center bg-linear-to-br from-surface to-surface-deep"
     >
-      <span className="font-display text-3xl font-bold text-primary/40">{label}</span>
+      <span className="font-display text-3xl font-bold text-primary-light">{label}</span>
     </div>
   );
 }

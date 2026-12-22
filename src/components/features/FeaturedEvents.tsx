@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Section";
 import { getSiteTimeZone } from "@/lib/site-config";
@@ -20,14 +21,19 @@ export async function FeaturedEvents() {
   return (
     <Section id="events" title="Upcoming Events">
       {events === null ? (
-        <p className="text-muted">We could not load events right now. Please try again in a few minutes.</p>
+        <p className="text-muted">
+          We could not load events right now. Try the <Link href="/events" className="text-primary-light underline underline-offset-4">Events page</Link> in a few minutes, or{" "}
+          <Link href="/contact" className="text-primary-light underline underline-offset-4">contact us</Link>.
+        </p>
       ) : events.length === 0 ? (
-        <p className="text-muted">No upcoming events yet. Check back soon.</p>
+        <p className="text-muted">
+          No upcoming events yet. Check back soon, or <Link href="/contact" className="text-primary-light underline underline-offset-4">get in touch</Link> to hear first.
+        </p>
       ) : (
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className={events.length === 1 ? "max-w-4xl" : "grid gap-6 sm:grid-cols-2 lg:grid-cols-3"}>
           {events.map((event) => (
             <li key={event.id} className="flex">
-              <EventCard event={event} timeZone={timeZone} />
+              <EventCard event={event} timeZone={timeZone} wide={events.length === 1} />
             </li>
           ))}
         </ul>

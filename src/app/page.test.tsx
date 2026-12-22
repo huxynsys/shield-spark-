@@ -34,7 +34,7 @@ describe("HomePage", () => {
   it("shows the sections in the planned order, leaving out empty ones", async () => {
     render(await HomePage());
     const titles = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    expect(titles).toEqual(["What We Do", "Who We Are", "Questions", "Get in Touch"]);
+    expect(titles).toEqual(["What We Do", "Who We Are", "Common questions", "Get in Touch"]);
   });
 
   it("adds achievements and the community links when an admin has set them", async () => {
@@ -43,7 +43,7 @@ describe("HomePage", () => {
     getSiteSettings.mockResolvedValue({ ...EMPTY_SETTINGS, linkedinUrl: "https://www.linkedin.com/company/shieldspark" });
     render(await HomePage());
     const titles = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    expect(titles).toEqual(["What We Do", "Who We Are", "Meet the Team", "Our Achievements", "Join Our Community", "Questions", "Get in Touch"]);
+    expect(titles).toEqual(["What We Do", "Who We Are", "Meet the Team", "Our Achievements", "Join Our Community", "Common questions", "Get in Touch"]);
   });
 
   it("still renders when content is empty because the database is down", async () => {

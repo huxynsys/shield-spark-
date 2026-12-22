@@ -4,7 +4,7 @@ import { Button } from "./Button";
 
 export function Hero() {
   return (
-    <section className="relative isolate flex min-h-[min(85dvh,44rem)] flex-col items-center justify-center overflow-hidden px-4 pb-16 pt-32 text-center sm:px-6">
+    <section className="relative isolate flex min-h-[min(70dvh,38rem)] flex-col items-center justify-center overflow-hidden px-4 pb-12 pt-32 text-center sm:px-6">
       <div
         aria-hidden="true"
         className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,var(--color-surface-deep),transparent_65%)]"
@@ -25,8 +25,8 @@ export function Hero() {
         The student cybersecurity community
       </h1>
       <p className="mt-6 font-display text-sm tracking-wide text-foreground sm:text-base">{SITE_TAGLINE}</p>
-      <p className="mt-4 max-w-xl text-base text-muted sm:text-lg">
-        Learn cyber security hands-on through webinars, CTF competitions and workshops with fellow students.
+      <p className="mt-4 max-w-xl text-pretty text-base text-muted sm:text-lg">
+        Learn cyber security hands-on through webinars, Capture The Flag (CTF) competitions and workshops with fellow students.
       </p>
       <div className="mt-8 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
         <Button href="/events" className="w-full sm:w-auto sm:min-w-48">

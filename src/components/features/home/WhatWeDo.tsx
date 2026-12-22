@@ -26,7 +26,7 @@ export function WhatWeDo() {
         {ACTIVITIES.map(({ title, text }) => (
           <li key={title} className="rounded-2xl border border-white/10 bg-surface p-6">
             <h3 className="text-lg font-semibold text-primary-light">{title}</h3>
-            <p className="mt-2 text-sm text-muted">{text}</p>
+            <p className="mt-2 text-pretty text-sm text-muted">{text}</p>
           </li>
         ))}
       </ul>

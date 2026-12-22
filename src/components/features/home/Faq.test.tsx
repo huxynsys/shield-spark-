@@ -6,7 +6,7 @@ import { Faq } from "./Faq";
 describe("Faq", () => {
   it("lists the questions as h3s, opens an answer on click, and links to Contact", async () => {
     const { container } = render(<Faq />);
-    expect(screen.getByRole("heading", { level: 2, name: "Questions" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Common questions" })).toBeInTheDocument();
     expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(3);
     const first = container.querySelector("details");
     expect(first).not.toHaveAttribute("open");

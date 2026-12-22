@@ -9,7 +9,7 @@ const QUESTIONS = [
   },
   {
     q: "I am new to cyber security. Where do I start?",
-    a: "Start with a webinar or a workshop. They introduce the topics step by step. You can also ask the assistant in the corner of this page which event suits you.",
+    a: "Start with a webinar or a workshop. They introduce the topics step by step. You can also use the \"Ask a question\" button in the corner of this page to ask which event suits you.",
   },
   {
     q: "How do I register for an event?",
@@ -20,12 +20,12 @@ const QUESTIONS = [
 /** Uses native details/summary, so it works without JavaScript and with the keyboard. */
 export function Faq() {
   return (
-    <Section id="faq" title="Questions">
+    <Section id="faq" title="Common questions">
       <div className="max-w-3xl space-y-3">
         {QUESTIONS.map(({ q, a }) => (
           <details key={q} className="group rounded-2xl border border-white/10 bg-surface px-5">
             <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold">
-              <h3 className="text-base">{q}</h3>
+              <h3 className="text-balance text-base">{q}</h3>
               <span aria-hidden="true" className="text-primary-light transition-transform group-open:rotate-45 motion-reduce:transition-none">
                 +
               </span>
