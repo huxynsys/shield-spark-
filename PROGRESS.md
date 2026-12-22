@@ -1,7 +1,7 @@
 # Progress
 Spec: `shieldspark-site`. Done: A1-A4, B1-B6, C1-C8, D1-D4, E1-E9, F1-F3, G1-G4 (38 of 39). Next: G5 (README, setup guide, deploy after asking).
 ## Works
-- Home critique fixes (022a00d, d05ff5e): logo and "Start here" in hero, events first, team strip, sample events deleted from the database. Verified: lint, tsc, build, npm test 1148 of 1149 (the EventForm timeout passed alone). Gradient headline left as in design.md.
+- Audit fixes (card focus ring, reduced motion, solid headlines, 70ch About copy); lint, tsc, build pass, npm test 1146 of 1149 (3 EventForm timeouts under load, pass alone). Home critique fixes (022a00d, d05ff5e): logo and "Start here" in hero, events first, team strip, sample events deleted from the database. Verified: lint, tsc, build, npm test 1148 of 1149 (the EventForm timeout passed alone). Gradient headline left as in design.md.
 - G2: per-page title, description, canonical, Open Graph and Twitter tags (`pageMetadata`), robots.ts, sitemap.ts, Event JSON-LD. Lighthouse mobile on a prod build: SEO 100, accessibility 100, performance 92 (home, about); events scored 79 before the contrast fix and was not rerun. Density test: cybersecurity and cyber security in 1.2-2.0%; secondary keywords under 1.2% (reported, not padded). Light orange token changed to #EB8F62 for 4.5:1 contrast. Home page also emits Organization JSON-LD with `sameAs` from the admin-set social links.
 - F3: `ChatWidget` (floating button, labelled log, Escape closes, errors in an alert, plain-text replies) on every public page, hidden on /admin. Verified: npm test 1100 pass, lint, tsc, build. Not tried live with a real Gemini key.
 - Turnstile widget fix (1239bdc): it now renders in a real browser; e2e saw the test token issued and forms submit.
