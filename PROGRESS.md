@@ -1,7 +1,7 @@
 # Progress
 Spec: `shieldspark-site`. Done: A1-A4, B1-B6, C1-C8, D1-D4, E1-E9, F1-F3, G1-G4 (38 of 39). Next: G5 (README, setup guide, deploy after asking).
 ## Works
-- User request (outside the spec): registration asks for LinkedIn, student or professional, university or organization, and a CNIC when the event asks (0d8e7a6); collaborative events with partner name and external link, no on-site form (f6e2996); admin sidebar, dashboard overview, shared headers, tables and empty states (a44d5d6); images up to 700 KB. Verified: npm test 1227 pass, lint, tsc, build, impeccable detect clean. Not seen in a browser (needs the migrations below).
+- User request (outside the spec): registration asks for LinkedIn, student or professional, university or organization, and a CNIC when the event asks (0d8e7a6); collaborative events with partner name and external link, no on-site form (f6e2996); admin sidebar, dashboard overview, shared headers, tables and empty states (a44d5d6); images up to 700 KB; achievements as milestone, shield, award or certificate with details, giver, date and a required picture (4a45aaf). Verified: npm test 1267 pass, lint, tsc, build, impeccable detect clean. Not seen in a browser (needs the migrations below).
 - Audit fixes (card focus ring, reduced motion, solid headlines, 70ch About copy) and Home critique fixes (022a00d, d05ff5e). Gradient headline left as in design.md.
 - G2: per-page metadata, robots.ts, sitemap.ts, Event JSON-LD. Lighthouse mobile: SEO 100, accessibility 100, performance 92 (home, about). Secondary keywords under 1.2% (reported, not padded).
 - F3: `ChatWidget` on every public page, hidden on /admin. Model gemini-3.5-flash-lite (a57b555); direct API call 200, not tried in the running app.
@@ -10,5 +10,5 @@ Spec: `shieldspark-site`. Done: A1-A4, B1-B6, C1-C8, D1-D4, E1-E9, F1-F3, G1-G4 
 ## In progress
 - Admin activity log: table + 6-month purge committed (ee91830, not applied live). Still to do: repository, service, route hooks, sign-in/out, daily purge, admin page, tests. Security items 2 and 5 waiting.
 ## Broken or blocked
-- Migrations 0009 and 0010 are not applied to the live database. Until they are, pages that read events or registrations fail. `npm run test:sql` not run (Docker was not running).
+- Migrations 0009, 0010 and 0011 are not applied to the live database. Until they are, pages that read events or registrations fail. `npm run test:sql` not run (Docker was not running).
 - Admin sign-in e2e fails: ADMIN_PASSWORD in .env.local differs from the Supabase account password. C6 manual registration test still open.
