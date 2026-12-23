@@ -8,10 +8,28 @@ export type TeamMember = {
   sortOrder: number;
 };
 
+export const ACHIEVEMENT_KINDS = ["milestone", "shield", "award", "certificate"] as const;
+export type AchievementKind = (typeof ACHIEVEMENT_KINDS)[number];
+export const ACHIEVEMENT_KIND_LABELS: Record<AchievementKind, string> = {
+  milestone: "Milestone",
+  shield: "Shield",
+  award: "Award",
+  certificate: "Certificate",
+};
+/**
+ * A milestone is a number and a label ("12", "Events held"). A shield, award or certificate has a title (label),
+ * details and a picture, and may say who gave it and when. Fields that do not apply are null.
+ */
 export type Achievement = {
   id: string;
+  kind: AchievementKind;
   label: string;
-  value: string;
+  value: string | null;
+  details: string | null;
+  issuer: string | null;
+  /** Date only, YYYY-MM-DD. */
+  receivedOn: string | null;
+  imageUrl: string | null;
   sortOrder: number;
 };
 

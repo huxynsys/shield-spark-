@@ -62,23 +62,49 @@ describe("teamMemberSchema", () => {
 });
 
 describe("achievementSchema", () => {
-  it("accepts a label and a value", () => {
-    expect(achievementSchema.parse({ label: "Webinars held", value: "12+" })).toEqual({
+  const award = () => ({ kind: "award", label: "Best Student Community", details: "Given at the national cyber fest.", issuer: "NCSA", receivedOn: "2024-11-02" });
+  it("accepts a milestone with a label and a value, clearing award fields", () => {
+    expect(achievementSchema.parse({ label: "Webinars held", value: "12+", details: "ignored" })).toEqual({
+      kind: "milestone",
       label: "Webinars held",
       value: "12+",
+      details: null,
+      issuer: null,
+      receivedOn: null,
       sortOrder: 0,
     });
   });
-
+  it.each(["shield", "award", "certificate"])("accepts a %s with details, who gave it and the date, clearing the value", (kind) => {
+    expect(achievementSchema.parse({ ...award(), kind, value: "9" })).toEqual({ ...award(), kind, value: null, sortOrder: 0 });
+  });
+  it("treats who gave it and the date as optional", () => {
+    expect(achievementSchema.parse({ ...award(), issuer: "", receivedOn: "" })).toMatchObject({ issuer: null, receivedOn: null });
+  });
   it.each([
     ["label too short", { label: "A", value: "12" }, "label"],
     ["value empty", { label: "Webinars held", value: "  " }, "value"],
     ["value too long", { label: "Webinars held", value: "1".repeat(41) }, "value"],
+    ["award without details", { ...award(), details: "" }, "details"],
+    ["details too long", { ...award(), details: "a".repeat(501) }, "details"],
+    ["issuer too long", { ...award(), issuer: "a".repeat(121) }, "issuer"],
+    ["date in the wrong format", { ...award(), receivedOn: "02/11/2024" }, "receivedOn"],
+    ["date in the future", { ...award(), receivedOn: "2999-01-01" }, "receivedOn"],
+    ["unknown kind", { ...award(), kind: "medal" }, "kind"],
   ])("rejects %s", (_name, input, field) => {
     expect(fields(achievementSchema, input)).toContain(field);
   });
+  it("gives plain-language messages for the missing value and details", () => {
+    const missing = (input: object) => {
+      const result = achievementSchema.safeParse(input);
+      return result.success ? "" : result.error.issues[0].message;
+    };
+    expect(missing({ label: "Webinars held" })).toBe("Enter the number, for example 12.");
+    expect(missing({ ...award(), details: undefined })).toBe("Enter a few words about what it was for.");
+  });
+  it("refuses fields it does not know, such as a picture link", () => {
+    expect(achievementSchema.safeParse({ ...award(), imageUrl: "https://x.test/a.png" }).success).toBe(false);
+  });
 });
-
 describe("siteSettingsSchema", () => {
   const settings = () => ({
     contactEmail: "Hello@ShieldSpark.org",

@@ -1,10 +1,10 @@
 import { z } from "zod";
 import { INSTAGRAM_DOMAINS, LINKEDIN_DOMAINS, WHATSAPP_DOMAINS } from "@/lib/schemas/content";
 import { isOnDomain, isSafeHttpsUrl } from "@/lib/schemas/shared";
-import { EMPTY_SETTINGS, SETTING_KEYS, type AdminTeamMember, type Achievement, type SiteSettings, type TeamMember } from "@/types/content";
+import { ACHIEVEMENT_KINDS, EMPTY_SETTINGS, SETTING_KEYS, type AdminTeamMember, type Achievement, type SiteSettings, type TeamMember } from "@/types/content";
 
 export const TEAM_COLUMNS = "id,name,role,skills,linkedin_url,photo_url,sort_order";
-export const ACHIEVEMENT_COLUMNS = "id,label,value,sort_order";
+export const ACHIEVEMENT_COLUMNS = "id,kind,label,value,details,issuer,received_on,image_url,sort_order";
 
 export const teamRowSchema = z.object({
   id: z.string().min(1),
@@ -16,7 +16,17 @@ export const teamRowSchema = z.object({
   sort_order: z.number().int(),
 });
 export type TeamRow = z.infer<typeof teamRowSchema>;
-export const achievementRowSchema = z.object({ id: z.string().min(1), label: z.string(), value: z.string(), sort_order: z.number().int() });
+export const achievementRowSchema = z.object({
+  id: z.string().min(1),
+  kind: z.enum(ACHIEVEMENT_KINDS),
+  label: z.string(),
+  value: z.string().nullable(),
+  details: z.string().nullable(),
+  issuer: z.string().nullable(),
+  received_on: z.string().nullable(),
+  image_url: z.string().nullable(),
+  sort_order: z.number().int(),
+});
 export type AchievementRow = z.infer<typeof achievementRowSchema>;
 export const settingRowSchema = z.object({ key: z.string(), value: z.string() });
 export type SettingRow = z.infer<typeof settingRowSchema>;
@@ -41,8 +51,13 @@ export const toTeamMember = (row: TeamRow): TeamMember => ({
 
 export const toAchievement = (row: AchievementRow): Achievement => ({
   id: row.id,
+  kind: row.kind,
   label: row.label,
   value: row.value,
+  details: row.details,
+  issuer: row.issuer,
+  receivedOn: row.received_on,
+  imageUrl: safeLink(row.image_url),
   sortOrder: row.sort_order,
 });
 

@@ -7,3 +7,5 @@ export const BANNER_EXTENSIONS: Record<BannerType, string> = { "image/jpeg": "jp
 export const BANNER_BUCKET = "event-banners";
 /** Team photos follow the same image rules, in their own bucket. */
 export const TEAM_PHOTO_BUCKET = "team-photos";
+/** Pictures of shields, awards and certificates. */
+export const ACHIEVEMENT_IMAGE_BUCKET = "achievement-images";

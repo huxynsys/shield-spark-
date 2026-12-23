@@ -39,8 +39,15 @@ describe("buildKnowledge", () => {
     expect(text).toContain("Contact email: hi@club.org");
     expect(text).not.toMatch(/LinkedIn:|Instagram:|WhatsApp:|TEAM|ACHIEVEMENTS/);
   });
+  it("describes a shield, award or certificate by kind, title, giver and date, without the picture link", () => {
+    const text = build({
+      achievements: [{ id: "a", kind: "award", label: "Best Community", value: null, details: "d", issuer: "NCSA", receivedOn: "2024-11-02", imageUrl: "https://x.test/a.png", sortOrder: 0 }],
+    });
+    expect(text).toContain("- Award: Best Community from NCSA (2024-11-02)");
+    expect(text).not.toContain("x.test");
+  });
   it("includes team and achievements when present", () => {
-    const text = build({ team: [{ id: "t", name: "Ravi Rao", role: "Lead", skills: null, linkedinUrl: null, photoUrl: null, sortOrder: 0 }], achievements: [{ id: "a", label: "Events held", value: "12", sortOrder: 0 }] });
+    const text = build({ team: [{ id: "t", name: "Ravi Rao", role: "Lead", skills: null, linkedinUrl: null, photoUrl: null, sortOrder: 0 }], achievements: [{ id: "a", kind: "milestone" as const, details: null, issuer: null, receivedOn: null, imageUrl: null, label: "Events held", value: "12", sortOrder: 0 }] });
     expect(text).toContain("Ravi Rao, Lead");
     expect(text).toContain("Events held: 12");
   });
@@ -57,7 +64,7 @@ describe("buildKnowledge", () => {
     expect(text).toContain("Event 9 ");
     expect(text).not.toContain("Event 10 ");
     expect(text).not.toContain("x".repeat(301));
-    const huge = build({ events, achievements: Array.from({ length: 10 }, (_, i) => ({ id: String(i), label: "L".repeat(200), value: "V".repeat(200), sortOrder: i })) });
+    const huge = build({ events, achievements: Array.from({ length: 10 }, (_, i) => ({ id: String(i), kind: "milestone" as const, details: null, issuer: null, receivedOn: null, imageUrl: null, label: "L".repeat(200), value: "V".repeat(200), sortOrder: i })) });
     expect(huge.length).toBeLessThanOrEqual(MAX_KNOWLEDGE_CHARS);
   });
   it("shows past-deadline events as closed", () => {

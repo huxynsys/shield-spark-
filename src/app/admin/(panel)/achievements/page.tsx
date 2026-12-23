@@ -9,7 +9,7 @@ export default async function AdminAchievementsPage() {
   const achievements = await listAchievementsForAdmin();
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
-      <AdminPageHeader title="Achievements" description="The Home page shows this section only when at least one achievement exists. Use real numbers only." />
+      <AdminPageHeader title="Achievements" description="Milestones show as numbers on the Home page; shields, awards and certificates show as cards with their picture. The section stays hidden until one exists. Use real facts only." />
       <h2 className="mb-4 mt-8 text-lg font-semibold">Add</h2>
       <AchievementForm />
       <h2 className="mb-4 mt-10 text-lg font-semibold">Current</h2>

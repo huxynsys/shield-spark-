@@ -6,7 +6,7 @@ import { getSiteTimeZone } from "@/lib/site-config";
 import { getAchievements, getSiteSettings, getTeamMembers } from "@/server/services/content-service";
 import { listUpcomingEvents } from "@/server/services/event-service";
 import { EVENT_CATEGORY_LABELS, type EventRecord } from "@/types/event";
-import type { Achievement, SiteSettings, TeamMember } from "@/types/content";
+import { ACHIEVEMENT_KIND_LABELS, type Achievement, type SiteSettings, type TeamMember } from "@/types/content";
 const MAX_EVENTS = 10;
 const MAX_DESCRIPTION = 300;
 const MAX_FIELD = 120;
@@ -47,6 +47,13 @@ function eventLines(events: EventRecord[] | null, now: Date, timeZone: string): 
     return parts.filter(Boolean).join("; ");
   });
 }
+/** A milestone as "label: value"; a shield, award or certificate as its kind, title, giver and date. */
+function achievementLine(a: Achievement): string {
+  if (a.kind === "milestone") return `${oneLine(a.label, MAX_FIELD)}: ${oneLine(a.value ?? "", MAX_FIELD)}`;
+  const from = a.issuer ? ` from ${oneLine(a.issuer, MAX_FIELD)}` : "";
+  const when = a.receivedOn ? ` (${a.receivedOn})` : "";
+  return `${ACHIEVEMENT_KIND_LABELS[a.kind]}: ${oneLine(a.label, MAX_FIELD)}${from}${when}`;
+}
 /** Contact details that are set. Unset ones are left out, so the bot never invents them. */
 function contactLines(settings: SiteSettings): string[] {
   const entries: [string, string | null][] = [
@@ -67,7 +74,7 @@ export function buildKnowledge({ events, team, settings, achievements, now, time
     [`UPCOMING EVENTS (times in ${timeZone})`, eventLines(events, now, timeZone)],
     ["TEAM", team.slice(0, MAX_TEAM).map((m) => `${oneLine(m.name, MAX_FIELD)}, ${oneLine(m.role, MAX_FIELD)}`)],
     ["CONTACT", contactLines(settings)],
-    ["ACHIEVEMENTS", achievements.slice(0, MAX_ACHIEVEMENTS).map((a) => `${oneLine(a.label, MAX_FIELD)}: ${oneLine(a.value, MAX_FIELD)}`)],
+    ["ACHIEVEMENTS", achievements.slice(0, MAX_ACHIEVEMENTS).map(achievementLine)],
   ];
   const text = sections
     .filter(([, lines]) => lines.length > 0)

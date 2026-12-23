@@ -46,12 +46,22 @@ describe("toTeamMember", () => {
 
 describe("toAchievement", () => {
   it("renames columns", () => {
-    expect(toAchievement({ id: "a1", label: "Webinars held", value: "12+", sort_order: 1 })).toEqual({
+    const row = { id: "a1", kind: "certificate", label: "Webinars held", value: null, details: "d", issuer: "NCSA", received_on: "2024-11-02", image_url: "https://x.test/a.png", sort_order: 1 } as const;
+    expect(toAchievement(row)).toEqual({
       id: "a1",
+      kind: "certificate",
       label: "Webinars held",
-      value: "12+",
+      value: null,
+      details: "d",
+      issuer: "NCSA",
+      receivedOn: "2024-11-02",
+      imageUrl: "https://x.test/a.png",
       sortOrder: 1,
     });
+  });
+  it("drops a picture link that is not https", () => {
+    const row = { id: "a1", kind: "award", label: "x", value: null, details: "d", issuer: null, received_on: null, image_url: "javascript:alert(1)", sort_order: 0 } as const;
+    expect(toAchievement(row).imageUrl).toBeNull();
   });
 });
 

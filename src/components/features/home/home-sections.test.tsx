@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import { EMPTY_SETTINGS } from "@/types/content";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { EMPTY_SETTINGS, type Achievement } from "@/types/content";
 import { AchievementsSection } from "./AchievementsSection";
 import { ContactCta } from "./ContactCta";
 import { JoinCommunity } from "./JoinCommunity";
@@ -36,7 +36,56 @@ describe("WhatWeDo", () => {
   });
 });
 
+const milestone = (over: Partial<Achievement> = {}): Achievement => ({
+  id: "a",
+  kind: "milestone",
+  label: "Events held",
+  value: "12",
+  details: null,
+  issuer: null,
+  receivedOn: null,
+  imageUrl: null,
+  sortOrder: 0,
+  ...over,
+});
+const SUPABASE = "https://demo.supabase.co";
+const award = (over: Partial<Achievement> = {}): Achievement =>
+  milestone({
+    id: "w1",
+    kind: "award",
+    label: "Best Student Community",
+    value: null,
+    details: "Given at the national cyber fest.",
+    issuer: "NCSA",
+    receivedOn: "2024-11-02",
+    imageUrl: `${SUPABASE}/storage/v1/object/public/achievement-images/a.png`,
+    ...over,
+  });
 describe("AchievementsSection", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  it("shows a shield, award or certificate as a card with its picture, giver, date and details", () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", SUPABASE);
+    render(<AchievementsSection achievements={[award(), award({ id: "c1", kind: "certificate", label: "ISO course", issuer: null, receivedOn: null })]} />);
+    expect(screen.getByRole("heading", { level: 3, name: "Best Student Community" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Award: Best Student Community" })).toBeInTheDocument();
+    expect(screen.getByText(/^NCSA ·/)).toBeInTheDocument();
+    expect(screen.getByText("2 Nov 2024")).toHaveAttribute("dateTime", "2024-11-02");
+    expect(screen.getAllByText("Given at the national cyber fest.")).toHaveLength(2);
+    expect(screen.getByText("Certificate")).toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: /milestone/i })).not.toBeInTheDocument();
+  });
+  it("shows no picture from outside our own storage", () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", SUPABASE);
+    render(<AchievementsSection achievements={[award({ imageUrl: "https://evil.example/a.png" })]} />);
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: "Best Student Community" })).toBeInTheDocument();
+  });
+  it("shows milestones and recognitions together", () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", SUPABASE);
+    render(<AchievementsSection achievements={[milestone(), award()]} />);
+    expect(screen.getByText("12")).toBeInTheDocument();
+    expect(screen.getAllByRole("list")).toHaveLength(2);
+  });
   it("is left out entirely when there are no achievements", () => {
     const { container } = render(<AchievementsSection achievements={[]} />);
     expect(container).toBeEmptyDOMElement();
@@ -46,8 +95,8 @@ describe("AchievementsSection", () => {
     render(
       <AchievementsSection
         achievements={[
-          { id: "a1", label: "Webinars held", value: "12", sortOrder: 0 },
-          { id: "a2", label: "Members", value: "300+", sortOrder: 1 },
+          milestone({ id: "a1", label: "Webinars held", value: "12" }),
+          milestone({ id: "a2", label: "Members", value: "300+", sortOrder: 1 }),
         ]}
       />,
     );

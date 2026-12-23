@@ -2,21 +2,22 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/server/auth/admin-session";
 import { recordAdminAction } from "@/server/services/audit-service";
 import { isSameOrigin } from "@/server/auth/origin";
-import { errorJson, json, readJsonBody, SERVER_ERROR } from "@/server/http";
+import { readAchievementForm } from "@/server/admin-achievement-form";
+import { errorJson, json, SERVER_ERROR } from "@/server/http";
 import { deleteAchievement, saveAchievement } from "@/server/services/content-admin-service";
 export const dynamic = "force-dynamic";
 type Context = { params: Promise<{ id: string }> };
 const NOT_FOUND = () => errorJson(404, "not_found", "We could not find that achievement.");
-/** Edits an achievement (admin only). */
+/** Edits an achievement (admin only). Same form as adding, plus an optional "removeImage" field. */
 export async function PATCH(request: Request, { params }: Context) {
   const { id } = await params;
   if (!isSameOrigin(request)) return errorJson(403, "forbidden", "That request was not allowed.");
   const session = await requireAdmin();
   if (!session.ok) return session.response;
-  const body = await readJsonBody(request);
-  if (!body.ok) return body.response;
+  const read = await readAchievementForm(request);
+  if (!read.ok) return read.response;
   try {
-    const outcome = await saveAchievement(id, body.body);
+    const outcome = await saveAchievement(id, read.data.fields, { file: read.data.image, remove: read.data.removeImage });
     if (outcome.status === "not_found") return NOT_FOUND();
     if (outcome.status === "invalid") return errorJson(400, "invalid", "Please fix the highlighted fields.", { fieldErrors: outcome.fieldErrors });
     await recordAdminAction(session.admin.id, "update", "achievement", id);

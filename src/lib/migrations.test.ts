@@ -93,6 +93,13 @@ describe("supabase migrations", () => {
     expect(latest.indexOf("'external'")).toBeLessThan(latest.indexOf("'past'"));
     expect(latest).toContain("grant execute on function public.register_for_event(uuid, text, text, text, text, text, text) to service_role;");
   });
+  it("give achievements a kind, details and a picture, required for shields, awards and certificates", () => {
+    const latest = readFileSync(`${DIR}/0011_achievement_details.sql`, "utf8");
+    expect(latest).toMatch(/kind in \('milestone', 'shield', 'award', 'certificate'\)/);
+    expect(latest).toMatch(/kind <> 'milestone' and details is not null and image_url is not null/);
+    expect(latest).toMatch(/image_url ~ '\^https:\/\/'/);
+    expect(latest).toMatch(/'achievement-images', 'achievement-images', true, 716800, array\['image\/jpeg', 'image\/png', 'image\/webp'\]/);
+  });
   it("raise both image buckets to 700 KB", () => {
     expect(sql).toMatch(/update storage\.buckets set file_size_limit = 716800 where id in \('event-banners', 'team-photos'\)/);
   });

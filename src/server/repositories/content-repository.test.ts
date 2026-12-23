@@ -46,8 +46,10 @@ describe("content repository", () => {
   });
 
   it("reads achievements in order, with a limit", async () => {
-    result = { data: [{ id: "a1", label: "Webinars", value: "12", sort_order: 1 }], error: null };
-    expect(await findAchievements()).toEqual([{ id: "a1", label: "Webinars", value: "12", sortOrder: 1 }]);
+    result = { data: [{ id: "a1", kind: "milestone", label: "Webinars", value: "12", details: null, issuer: null, received_on: null, image_url: null, sort_order: 1 }], error: null };
+    expect(await findAchievements()).toEqual([
+      { id: "a1", kind: "milestone", label: "Webinars", value: "12", details: null, issuer: null, receivedOn: null, imageUrl: null, sortOrder: 1 },
+    ]);
     expect(calls[0]).toEqual(["from", "achievements"]);
     expect(calls.at(-1)).toEqual(["limit", 50]);
   });
