@@ -22,6 +22,34 @@ const errorFields = (input: unknown) => {
 };
 
 describe("createEventSchema", () => {
+  describe("collaborative events", () => {
+    const collab = () => ({ ...valid(), isCollaborative: true, partnerName: "Cyber Club", registrationUrl: "https://forms.example.com/ctf" });
+    it("accepts a partner and link, drops capacity and the CNIC rule", () => {
+      const result = createEventSchema.parse({ ...collab(), capacity: 40, collectCnic: true });
+      expect(result).toMatchObject({ isCollaborative: true, partnerName: "Cyber Club", registrationUrl: "https://forms.example.com/ctf", capacity: null, collectCnic: false });
+    });
+    it("needs no capacity", () => {
+      expect(createEventSchema.safeParse({ ...collab(), capacity: "" }).success).toBe(true);
+    });
+    it.each([
+      ["partnerName", { partnerName: "" }, "Enter the partner organization's name."],
+      ["registrationUrl", { registrationUrl: "" }, "Enter the partner's registration link, starting with https://."],
+    ])("requires %s", (field, patch, message) => {
+      const result = createEventSchema.safeParse({ ...collab(), ...patch });
+      expect(result.success ? [] : result.error.issues.map((i) => [i.path[0], i.message])).toContainEqual([field, message]);
+    });
+    it.each(["http://forms.example.com", "javascript:alert(1)", "data:text/html,x"])("refuses the unsafe link %s", (registrationUrl) => {
+      expect(errorFields({ ...collab(), registrationUrl })).toContain("registrationUrl");
+    });
+    it("ignores partner details on an event with registration here, which still needs a capacity", () => {
+      expect(createEventSchema.parse({ ...valid(), partnerName: "Cyber Club" })).toMatchObject({ partnerName: null, registrationUrl: null, capacity: 40 });
+      expect(errorFields({ ...valid(), capacity: "" })).toContain("capacity");
+    });
+    it("applies the same rules when editing", () => {
+      expect(updateEventSchema.safeParse({ ...collab(), partnerName: "" }).success).toBe(false);
+      expect(updateEventSchema.parse(collab()).capacity).toBeNull();
+    });
+  });
   it("does not ask for a CNIC unless told to, and refuses a non-boolean value", () => {
     expect(createEventSchema.parse(valid()).collectCnic).toBe(false);
     expect(createEventSchema.parse({ ...valid(), collectCnic: true }).collectCnic).toBe(true);

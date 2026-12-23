@@ -27,6 +27,9 @@ const event = (n: number): EventRecord => ({
   capacity: 50,
   registeredCount: 0,
   collectCnic: false,
+  isCollaborative: false,
+  partnerName: null,
+  registrationUrl: null,
   createdAt: "2098-12-01T00:00:00.000Z",
 });
 

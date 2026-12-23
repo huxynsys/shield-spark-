@@ -95,6 +95,13 @@ describe("updateEvent", () => {
     expect(result).toMatchObject({ status: "invalid", fieldErrors: { capacity: expect.stringContaining("10 people already registered") } });
     expect(m.updateEventRow).not.toHaveBeenCalled();
   });
+  it("turns an event into a collaborative one without a capacity check, saving no capacity", async () => {
+    m.updateEventRow.mockResolvedValue({ id: ID, bannerUrl: null });
+    const partner = { isCollaborative: true, partnerName: "Cyber Club", registrationUrl: "https://forms.example.com/x", capacity: "" };
+    const result = await updateEvent(ID, { ...fields(), ...partner }, { file: null, remove: false });
+    expect(result.status).toBe("updated");
+    expect(m.updateEventRow.mock.calls[0][1]).toMatchObject({ isCollaborative: true, partnerName: "Cyber Club", capacity: null });
+  });
   it("stores a new banner, saves its URL, then deletes the old file", async () => {
     await updateEvent(ID, fields(), { file: png(), remove: false });
     const url = m.updateEventRow.mock.calls[0][2] as string;

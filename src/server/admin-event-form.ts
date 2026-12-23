@@ -6,6 +6,6 @@ export async function readEventForm(request: Request): Promise<{ ok: true; data:
   const read = await readImageForm(request, { fileField: "banner", removeField: "removeBanner", numberFields: ["capacity"], noun: "event", fileNoun: "banner" });
   if (!read.ok) return read;
   const { fields, file, remove } = read.data;
-  if ("collectCnic" in fields) fields.collectCnic = fields.collectCnic === "true";
+  for (const box of ["collectCnic", "isCollaborative"]) if (box in fields) fields[box] = fields[box] === "true";
   return { ok: true, data: { fields, banner: file, removeBanner: remove } };
 }

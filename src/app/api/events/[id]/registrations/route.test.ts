@@ -170,6 +170,7 @@ describe("POST /api/events/[id]/registrations", () => {
     ["closed", 409, "Registration for this event has closed."],
     ["past", 409, "This event has already taken place."],
     ["not_found", 404, "We could not find that event."],
+    ["external", 409, "This event takes registrations on the partner's site, not here."],
     ["cnic_required", 409, "This event now asks for your CNIC. Please reload the page and try again."],
   ])("maps the %s decision to %i with a plain message and refreshes nothing", async (status, code, message) => {
     m.registerForEvent.mockResolvedValue({ status, spotsLeft: 0 });

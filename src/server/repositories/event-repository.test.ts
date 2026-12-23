@@ -39,6 +39,9 @@ const row = (title: string) => ({
   capacity: 20,
   registered_count: 0,
   collect_cnic: false,
+  is_collaborative: false,
+  partner_name: null,
+  registration_url: null,
   created_at: "2098-01-01T00:00:00+00:00",
 });
 

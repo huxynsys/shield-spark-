@@ -27,11 +27,20 @@ const event = (patch: Partial<EventRecord> = {}): EventRecord => ({
   capacity: 10,
   registeredCount: 4,
   collectCnic: false,
+  isCollaborative: false,
+  partnerName: null,
+  registrationUrl: null,
   createdAt: "2098-12-01T00:00:00Z",
   ...patch,
 });
 
 describe("EventCard", () => {
+  it("shows a collaborative event's partner and invites to register", () => {
+    render(<EventCard event={event({ isCollaborative: true, partnerName: "Cyber Club", registrationUrl: "https://forms.example.com/ctf", capacity: null, registeredCount: 0 })} timeZone="UTC" now={NOW} />);
+    expect(screen.getByText("With Cyber Club")).toBeInTheDocument();
+    expect(screen.getByText("Register on partner site")).toBeInTheDocument();
+    expect(screen.getByText("Details & register →")).toBeInTheDocument();
+  });
   afterEach(() => vi.unstubAllEnvs());
 
   it("shows the title as the only link, pointing to the event page", () => {

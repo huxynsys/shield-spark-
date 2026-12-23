@@ -11,8 +11,11 @@ const input = {
   registrationDeadline: "2098-12-30T10:00:00Z",
   capacity: 40,
   collectCnic: true,
+  isCollaborative: false,
+  partnerName: null,
+  registrationUrl: null,
 };
-const row = { id: "i", title: "Intro to CTF", category: "ctf", description: "d", starts_at: "2099-01-01T10:00:00Z", platform: "p", speaker: null, banner_url: null, registration_deadline: "2098-12-30T10:00:00Z", capacity: 40, registered_count: 0, collect_cnic: false, created_at: "2024-01-01T00:00:00Z" };
+const row = { id: "i", title: "Intro to CTF", category: "ctf", description: "d", starts_at: "2099-01-01T10:00:00Z", platform: "p", speaker: null, banner_url: null, registration_deadline: "2098-12-30T10:00:00Z", capacity: 40, registered_count: 0, collect_cnic: false, is_collaborative: false, partner_name: null, registration_url: null, created_at: "2024-01-01T00:00:00Z" };
 describe("insertEvent", () => {
   beforeEach(() => {
     vi.resetAllMocks();

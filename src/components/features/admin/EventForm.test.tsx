@@ -35,6 +35,35 @@ describe("EventForm", () => {
     expect(body.get("collectCnic")).toBe("false");
     expect(m.replace).toHaveBeenCalledWith("/admin/events");
   });
+  it("for a collaborative event, swaps capacity and CNIC for the partner fields and sends them", async () => {
+    m.createEventRequest.mockResolvedValue({ kind: "saved" });
+    render(<EventForm timeZone="UTC" />);
+    expect(screen.queryByLabelText("Partner organization")).not.toBeInTheDocument();
+    const user = await fill();
+    await user.click(screen.getByLabelText("Ask for CNIC"));
+    await user.click(screen.getByLabelText("Collaborative event"));
+    expect(screen.queryByLabelText("Capacity")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Ask for CNIC")).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText("Partner organization"), "Cyber Club");
+    await user.type(screen.getByLabelText("Partner registration link"), "https://forms.example.com/ctf");
+    await user.click(screen.getByRole("button", { name: "Create event" }));
+    const body = m.createEventRequest.mock.calls[0][0] as FormData;
+    expect(body.get("isCollaborative")).toBe("true");
+    expect(body.get("partnerName")).toBe("Cyber Club");
+    expect(body.get("registrationUrl")).toBe("https://forms.example.com/ctf");
+    expect(body.get("capacity")).toBe("");
+    expect(body.get("collectCnic")).toBe("false");
+  });
+  it("sends blank partner fields for an event with registration here", async () => {
+    m.createEventRequest.mockResolvedValue({ kind: "saved" });
+    render(<EventForm timeZone="UTC" />);
+    const user = await fill();
+    await user.click(screen.getByRole("button", { name: "Create event" }));
+    const body = m.createEventRequest.mock.calls[0][0] as FormData;
+    expect(body.get("isCollaborative")).toBe("false");
+    expect(body.get("partnerName")).toBe("");
+    expect(body.get("registrationUrl")).toBe("");
+  });
   it("sends collectCnic as true when Ask for CNIC is ticked", async () => {
     m.createEventRequest.mockResolvedValue({ kind: "saved" });
     render(<EventForm timeZone="UTC" />);
@@ -89,7 +118,7 @@ describe("EventForm (editing)", () => {
   const event = {
     id: "e1", title: "Intro to CTF", category: "ctf" as const, description: "Guided beginner challenges.", startsAt: "2099-01-01T04:30:00.000Z",
     platform: "Google Meet", speaker: null, bannerUrl: "https://demo.supabase.co/storage/v1/object/public/event-banners/a.png",
-    registrationDeadline: "2098-12-30T04:30:00.000Z", capacity: 40, registeredCount: 12, collectCnic: false, createdAt: "2024-01-01T00:00:00.000Z",
+    registrationDeadline: "2098-12-30T04:30:00.000Z", capacity: 40, registeredCount: 12, collectCnic: false, isCollaborative: false, partnerName: null, registrationUrl: null, createdAt: "2024-01-01T00:00:00.000Z",
   };
   beforeEach(() => vi.resetAllMocks());
   it("fills the fields from the event, with times shown in the site time zone", () => {
@@ -100,6 +129,13 @@ describe("EventForm (editing)", () => {
     expect(screen.getByLabelText("Capacity")).toHaveValue(40);
     expect(screen.getByText(/12 already registered/)).toBeInTheDocument();
     expect(screen.getByLabelText("Ask for CNIC")).not.toBeChecked();
+  });
+  it("opens a collaborative event with its partner details filled in", () => {
+    render(<EventForm timeZone="UTC" event={{ ...event, isCollaborative: true, partnerName: "Cyber Club", registrationUrl: "https://forms.example.com/x", capacity: null }} />);
+    expect(screen.getByLabelText("Collaborative event")).toBeChecked();
+    expect(screen.getByLabelText("Partner organization")).toHaveValue("Cyber Club");
+    expect(screen.getByLabelText("Partner registration link")).toHaveValue("https://forms.example.com/x");
+    expect(screen.queryByLabelText("Capacity")).not.toBeInTheDocument();
   });
   it("shows Ask for CNIC ticked for an event that collects it", () => {
     render(<EventForm timeZone="UTC" event={{ ...event, collectCnic: true }} />);

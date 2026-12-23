@@ -53,7 +53,7 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
                     <time dateTime={event.startsAt}>{formatEventDate(event.startsAt, timeZone)}</time>
                   </td>
                   <td className={cell}>
-                    {event.registeredCount} / {event.capacity}
+                    {event.isCollaborative ? "Partner site" : `${event.registeredCount} / ${event.capacity}`}
                   </td>
                   <td className={cell}>{registrationStatus(event).state === "past" ? "Past" : "Upcoming"}</td>
                   <td className={cell}>

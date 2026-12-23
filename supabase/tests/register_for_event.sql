@@ -14,6 +14,8 @@ insert into public.events (id, title, category, description, starts_at, platform
   ('00000000-0000-0000-0000-000000000004', 'One spot event', 'ctf', 'Only one spot.', now() + interval '10 days', 'Online', now() + interval '5 days', 1);
 insert into public.events (id, title, category, description, starts_at, platform, registration_deadline, capacity, collect_cnic) values
   ('00000000-0000-0000-0000-000000000005', 'CNIC event', 'workshop', 'Asks for a CNIC.', now() + interval '10 days', 'Online', now() + interval '5 days', 5, true);
+insert into public.events (id, title, category, description, starts_at, platform, registration_deadline, capacity, is_collaborative, partner_name, registration_url) values
+  ('00000000-0000-0000-0000-000000000006', 'Partner event', 'ctf', 'Run with a partner.', now() + interval '10 days', 'Online', now() + interval '5 days', null, true, 'Cyber Club', 'https://forms.example.com/x');
 
 do $$
 declare r jsonb; n int;
@@ -67,6 +69,25 @@ begin
     raise exception 'FAIL: a malformed CNIC was stored';
   exception when check_violation then
     raise notice 'ok: the table refuses a malformed CNIC';
+  end;
+  r := public.register_for_event('00000000-0000-0000-0000-000000000006', 'Kai Mo', 'kai@mail.com', 'https://linkedin.com/in/kai', 'student', 'FAST', null);
+  perform pg_temp.check_that(r->>'status' = 'external', 'a collaborative event refuses registration on this site');
+  perform pg_temp.check_that(
+    (select count(*) from public.registrations where event_id = '00000000-0000-0000-0000-000000000006') = 0,
+    'a collaborative event saved nothing');
+  begin
+    insert into public.events (title, category, description, starts_at, platform, registration_deadline, capacity, is_collaborative)
+      values ('Half partner', 'ctf', 'Missing partner details.', now() + interval '2 days', 'Online', now() + interval '1 day', null, true);
+    raise exception 'FAIL: a collaborative event without partner details was stored';
+  exception when check_violation then
+    raise notice 'ok: a collaborative event needs a partner and a link';
+  end;
+  begin
+    insert into public.events (title, category, description, starts_at, platform, registration_deadline, capacity)
+      values ('No capacity', 'ctf', 'Own registration, no capacity.', now() + interval '2 days', 'Online', now() + interval '1 day', null);
+    raise exception 'FAIL: an event with registration here but no capacity was stored';
+  exception when check_violation then
+    raise notice 'ok: an event with registration here needs a capacity';
   end;
 end $$;
 

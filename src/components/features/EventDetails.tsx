@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { registrationStatus, statusLabel } from "@/lib/event-status";
 import { formatEventDate } from "@/lib/format-date";
+import { isSafeHttpsUrl } from "@/lib/schemas/shared";
 import type { EventRecord } from "@/types/event";
 import { EventBanner } from "./EventBanner";
 import { RegistrationForm } from "./RegistrationForm";
@@ -25,6 +26,7 @@ export function EventDetails({ event, timeZone, now }: EventDetailsProps) {
 
   const registerNote = {
     open: `Registration is open until ${deadline}.`,
+    partner: `${event.partnerName ?? "Our partner"} handles registration for this event. It is open until ${deadline}.`,
     full: "This event is full.",
     closed: `Registration closed on ${deadline}.`,
     past: "This event has already taken place.",
@@ -45,6 +47,11 @@ export function EventDetails({ event, timeZone, now }: EventDetailsProps) {
       </p>
       <h1 className="mt-3 font-display text-3xl font-bold sm:text-4xl">{event.title}</h1>
       <p className="mt-2 text-muted">A ShieldSpark event for the student cybersecurity community.</p>
+      {event.isCollaborative && event.partnerName && (
+        <p className="mt-1 text-muted">
+          In collaboration with <span className="font-semibold text-foreground">{event.partnerName}</span>
+        </p>
+      )}
 
       <div className="mt-10 grid gap-10 lg:grid-cols-3">
         <section aria-labelledby="about-title" className="lg:col-span-2">
@@ -64,6 +71,7 @@ export function EventDetails({ event, timeZone, now }: EventDetailsProps) {
             </Row>
             <Row label="Where">{event.platform}</Row>
             {event.speaker && <Row label="Speaker">{event.speaker}</Row>}
+            {event.isCollaborative && event.partnerName && <Row label="Organized with">{event.partnerName}</Row>}
             <Row label="Registration closes">
               <time dateTime={event.registrationDeadline}>{deadline}</time>
             </Row>
@@ -81,7 +89,12 @@ export function EventDetails({ event, timeZone, now }: EventDetailsProps) {
         <h2 id="register-title" className="font-display text-xl font-bold sm:text-2xl">
           Register
         </h2>
-        <p className={`mt-4 ${status.state === "open" ? "font-semibold text-success" : "text-muted"}`}>{registerNote}</p>
+        <p className={`mt-4 ${status.state === "open" || status.state === "partner" ? "font-semibold text-success" : "text-muted"}`}>{registerNote}</p>
+        {status.state === "partner" && event.registrationUrl && isSafeHttpsUrl(event.registrationUrl) && (
+          <Button href={event.registrationUrl} external className="mt-4 w-full sm:w-auto sm:min-w-48">
+            Register on partner site
+          </Button>
+        )}
         {status.state === "open" && (
           <RegistrationForm
             eventId={event.id}

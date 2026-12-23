@@ -7,11 +7,17 @@ const now = new Date("2099-01-01T00:00:00Z");
 const event = (over = {}) => ({
   id: "3f2b8c1e-9d4a-4e7b-8a61-5c0d2f9e7b34", title: "Intro to CTF", category: "ctf" as const, description: "Guided beginner challenges.",
   startsAt: "2099-01-10T10:00:00Z", platform: "Google Meet", speaker: "Asha Khan", bannerUrl: null,
-  registrationDeadline: "2099-01-08T10:00:00Z", capacity: 40, registeredCount: 38, collectCnic: false, createdAt: "2098-12-01T00:00:00Z", ...over,
+  registrationDeadline: "2099-01-08T10:00:00Z", capacity: 40, registeredCount: 38, collectCnic: false, isCollaborative: false, partnerName: null, registrationUrl: null, createdAt: "2098-12-01T00:00:00Z", ...over,
 });
 const empty = { events: [], team: [], settings: { contactEmail: null, linkedinUrl: null, instagramUrl: null, whatsappUrl: null }, achievements: [], now, timeZone: "UTC" };
 const build = (over: Partial<KnowledgeInput> = {}) => buildKnowledge({ ...empty, ...over });
 describe("buildKnowledge", () => {
+  it("tells the bot a collaborative event registers on the partner's site, without the raw link", () => {
+    const text = build({ events: [event({ isCollaborative: true, partnerName: "Cyber Club", registrationUrl: "https://forms.example.com/x", capacity: null })] });
+    expect(text).toContain("run with Cyber Club; registration is on the partner's site");
+    expect(text).toContain("Register on partner site");
+    expect(text).not.toContain("forms.example.com");
+  });
   it("always includes the fixed site facts", () => {
     expect(build()).toMatch(/ABOUT SHIELDSPARK[\s\S]*student cybersecurity community/);
   });

@@ -8,10 +8,20 @@ const event = (patch = {}) => ({
   capacity: 10,
   registeredCount: 4,
   collectCnic: false,
+  isCollaborative: false,
+  partnerName: null,
+  registrationUrl: null,
   ...patch,
 });
 
 describe("registrationStatus", () => {
+  it("sends a collaborative event to the partner site, ignoring capacity, until the deadline", () => {
+    const partner = event({ isCollaborative: true, capacity: null, registeredCount: 0 });
+    expect(registrationStatus(partner, NOW)).toEqual({ state: "partner", spotsLeft: 0 });
+    expect(statusLabel(registrationStatus(partner, NOW))).toBe("Register on partner site");
+    expect(registrationStatus({ ...partner, registrationDeadline: "2099-01-09T12:00:00Z" }, NOW).state).toBe("closed");
+    expect(registrationStatus({ ...partner, startsAt: "2099-01-09T12:00:00Z", registrationDeadline: "2099-01-08T12:00:00Z" }, NOW).state).toBe("past");
+  });
   it("is open with the number of spots left", () => {
     expect(registrationStatus(event(), NOW)).toEqual({ state: "open", spotsLeft: 6 });
   });

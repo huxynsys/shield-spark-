@@ -14,6 +14,9 @@ const row: EventRow = {
   capacity: 40,
   registered_count: 3,
   collect_cnic: false,
+  is_collaborative: false,
+  partner_name: null,
+  registration_url: null,
   created_at: "2098-12-01T08:30:00.123456+00:00",
 };
 
@@ -32,6 +35,9 @@ describe("toEventRecord", () => {
       capacity: 40,
       registeredCount: 3,
       collectCnic: false,
+      isCollaborative: false,
+      partnerName: null,
+      registrationUrl: null,
       createdAt: "2098-12-01T08:30:00.123Z",
     });
   });

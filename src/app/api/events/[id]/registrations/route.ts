@@ -15,6 +15,7 @@ const REFUSALS: Record<Exclude<RegistrationStatus, "registered">, { status: numb
   closed: { status: 409, message: "Registration for this event has closed." },
   past: { status: 409, message: "This event has already taken place." },
   not_found: { status: 404, message: "We could not find that event." },
+  external: { status: 409, message: "This event takes registrations on the partner's site, not here." },
   cnic_required: { status: 409, message: "This event now asks for your CNIC. Please reload the page and try again." },
 };
 

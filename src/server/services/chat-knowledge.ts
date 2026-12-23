@@ -36,6 +36,9 @@ function eventLines(events: EventRecord[] | null, now: Date, timeZone: string): 
       `starts ${formatEventDate(event.startsAt, timeZone)}`,
       `platform: ${oneLine(event.platform, MAX_FIELD)}`,
       event.speaker ? `speaker: ${oneLine(event.speaker, MAX_FIELD)}` : null,
+      event.isCollaborative && event.partnerName
+        ? `run with ${oneLine(event.partnerName, MAX_FIELD)}; registration is on the partner's site, linked from the event page`
+        : null,
       `registration closes ${formatEventDate(event.registrationDeadline, timeZone)}`,
       `status: ${status}`,
       `page: /events/${event.id}`,

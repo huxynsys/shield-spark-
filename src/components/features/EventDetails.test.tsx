@@ -30,11 +30,37 @@ const event = (patch: Partial<EventRecord> = {}): EventRecord => ({
   capacity: 10,
   registeredCount: 4,
   collectCnic: false,
+  isCollaborative: false,
+  partnerName: null,
+  registrationUrl: null,
   createdAt: "2098-12-01T00:00:00Z",
   ...patch,
 });
 const show = (patch: Partial<EventRecord> = {}, timeZone = "UTC") =>
   render(<EventDetails event={event(patch)} timeZone={timeZone} now={NOW} />);
+const COLLAB: Partial<EventRecord> = { isCollaborative: true, partnerName: "Cyber Club", registrationUrl: "https://forms.example.com/ctf", capacity: null, registeredCount: 0 };
+describe("EventDetails (collaborative event)", () => {
+  it("names the partner and links to the partner's registration page instead of our form", () => {
+    show(COLLAB);
+    expect(screen.getByText(/In collaboration with/)).toHaveTextContent("In collaboration with Cyber Club");
+    const register = screen.getByRole("region", { name: "Register" });
+    expect(within(register).queryByRole("form", { name: "Registration form" })).not.toBeInTheDocument();
+    const link = within(register).getByRole("link", { name: /Register on partner site/ });
+    expect(link).toHaveAttribute("href", "https://forms.example.com/ctf");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    expect(register).toHaveTextContent("Cyber Club handles registration");
+    expect(screen.queryByText(/spots left/)).not.toBeInTheDocument();
+  });
+  it("shows no partner link once registration has closed, or for an unsafe link", () => {
+    show({ ...COLLAB, registrationDeadline: "2099-01-09T10:00:00Z" });
+    expect(screen.queryByRole("link", { name: /Register on partner site/ })).not.toBeInTheDocument();
+  });
+  it("never renders a link that is not https", () => {
+    show({ ...COLLAB, registrationUrl: "javascript:alert(1)" });
+    expect(screen.queryByRole("link", { name: /Register on partner site/ })).not.toBeInTheDocument();
+  });
+});
 const details = () => screen.getByRole("region", { name: "Event details" });
 
 describe("EventDetails", () => {

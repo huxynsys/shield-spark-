@@ -10,6 +10,7 @@ type EventCardProps = { event: EventRecord; timeZone: string; now?: Date; wide?:
 /** One event in a list. The whole card is one link (the title), so it is easy to hit on a phone. */
 export function EventCard({ event, timeZone, now, wide }: EventCardProps) {
   const status = registrationStatus(event, now);
+  const open = status.state === "open" || status.state === "partner";
 
   return (
     <article className={`group relative flex w-full flex-col overflow-hidden ${wide ? "sm:flex-row" : ""} rounded-2xl border border-white/10 bg-surface transition-shadow has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary hover:shadow-[0_0_24px_var(--color-primary)]/20`}>
@@ -32,10 +33,11 @@ export function EventCard({ event, timeZone, now, wide }: EventCardProps) {
           {event.platform}
           {event.speaker ? ` · ${event.speaker}` : ""}
         </p>
+        {event.isCollaborative && event.partnerName && <p className="text-sm text-muted">With {event.partnerName}</p>}
         <div className="mt-auto flex items-center justify-between gap-3 pt-2 text-sm">
-          <span className={status.state === "open" ? "font-semibold text-success" : "text-muted"}>{statusLabel(status)}</span>
+          <span className={open ? "font-semibold text-success" : "text-muted"}>{statusLabel(status)}</span>
           <span aria-hidden="true" className="font-semibold text-primary-light">
-            {status.state === "open" ? "Details & register →" : "View details →"}
+            {open ? "Details & register →" : "View details →"}
           </span>
         </div>
       </div>

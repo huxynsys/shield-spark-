@@ -16,6 +16,9 @@ const event: EventRecord = {
   capacity: 50,
   registeredCount: 3,
   collectCnic: false,
+  isCollaborative: false,
+  partnerName: null,
+  registrationUrl: null,
   createdAt: "2030-01-01T00:00:00.000Z",
 };
 

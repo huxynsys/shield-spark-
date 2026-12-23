@@ -47,10 +47,10 @@ describe("POST /api/admin/events", () => {
     expect(m.createEvent).toHaveBeenCalledWith({ title: "T", capacity: 40, speaker: "" }, null, "admin-1");
     expect(m.revalidatePath).toHaveBeenCalledWith("/events");
   });
-  it("turns the Ask for CNIC checkbox text into a boolean", async () => {
-    await call(form({ title: "T", collectCnic: "true" }));
-    await call(form({ title: "T", collectCnic: "false" }));
-    expect(m.createEvent.mock.calls.map(([fields]) => fields.collectCnic)).toEqual([true, false]);
+  it("turns the checkbox texts into booleans", async () => {
+    await call(form({ title: "T", collectCnic: "true", isCollaborative: "false" }));
+    await call(form({ title: "T", collectCnic: "false", isCollaborative: "true" }));
+    expect(m.createEvent.mock.calls.map(([fields]) => [fields.collectCnic, fields.isCollaborative])).toEqual([[true, false], [false, true]]);
   });
   it("passes a banner file along, and treats an empty file field as no banner", async () => {
     await call(form({ title: "T", banner: new File([new Uint8Array([1])], "b.png", { type: "image/png" }) }));

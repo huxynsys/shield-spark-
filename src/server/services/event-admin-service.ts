@@ -46,7 +46,7 @@ type BannerChange = { file: File | null; remove: boolean };
 /**
  * Edits an event. A new banner replaces the old one, "remove" clears it. The old file is deleted only after
  * the event is saved, and a new file whose save failed is deleted again, so no orphan files pile up.
- * Capacity cannot drop below the people already registered.
+ * Capacity cannot drop below the people already registered (collaborative events have none).
  */
 export async function updateEvent(id: string, fields: unknown, banner: BannerChange): Promise<UpdateEventOutcome> {
   if (!eventIdSchema.safeParse(id).success) return { status: "not_found" };
@@ -54,7 +54,7 @@ export async function updateEvent(id: string, fields: unknown, banner: BannerCha
   if (!existing) return { status: "not_found" };
   const parsed = updateEventSchema.safeParse(fields);
   const errors = parsed.success ? {} : fieldErrors(parsed.error);
-  if (parsed.success && parsed.data.capacity < existing.registeredCount) {
+  if (parsed.success && parsed.data.capacity !== null && parsed.data.capacity < existing.registeredCount) {
     errors.capacity = `Capacity cannot be lower than the ${existing.registeredCount} people already registered.`;
   }
   const checked = banner.file ? await checkBanner(banner.file) : null;

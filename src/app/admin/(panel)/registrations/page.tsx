@@ -57,7 +57,7 @@ export default async function AdminRegistrationsPage({ searchParams }: { searchP
                 >
                   <span className="font-semibold">{e.title}</span>
                   <span className="text-sm text-muted">
-                    <time dateTime={e.startsAt}>{formatEventDate(e.startsAt, timeZone)}</time> · {e.registeredCount} / {e.capacity}
+                    <time dateTime={e.startsAt}>{formatEventDate(e.startsAt, timeZone)}</time> · {e.isCollaborative ? "Partner site" : `${e.registeredCount} / ${e.capacity}`}
                   </span>
                 </Link>
               </li>
@@ -81,7 +81,7 @@ export default async function AdminRegistrationsPage({ searchParams }: { searchP
       </Link>
       <h1 className="font-display text-3xl font-bold">{event.title}</h1>
       <p className="mt-2 text-muted">
-        <time dateTime={event.startsAt}>{formatEventDate(event.startsAt, timeZone)}</time> · {total} of {event.capacity} spots taken
+        <time dateTime={event.startsAt}>{formatEventDate(event.startsAt, timeZone)}</time> · {event.isCollaborative ? `Registration is on ${event.partnerName ?? "the partner"}'s site` : `${total} of ${event.capacity} spots taken`}
       </p>
       {total > 0 && (
         <div className="mt-4">

@@ -18,6 +18,9 @@ const event = (patch: Partial<EventRecord> = {}): EventRecord => ({
   capacity: 40,
   registeredCount: 0,
   collectCnic: false,
+  isCollaborative: false,
+  partnerName: null,
+  registrationUrl: null,
   createdAt: "2098-01-01T00:00:00.000Z",
   ...patch,
 });

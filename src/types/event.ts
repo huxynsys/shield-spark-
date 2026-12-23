@@ -26,10 +26,15 @@ export type EventRecord = {
   speaker: string | null;
   bannerUrl: string | null;
   registrationDeadline: string;
-  capacity: number;
+  /** Null only for a collaborative event, which takes registrations on the partner's site. */
+  capacity: number | null;
   registeredCount: number;
   /** True when people registering must give their CNIC. */
   collectCnic: boolean;
+  /** Run with a partner organization. Registration happens at registrationUrl, not on this site. */
+  isCollaborative: boolean;
+  partnerName: string | null;
+  registrationUrl: string | null;
   createdAt: string;
 };
 
