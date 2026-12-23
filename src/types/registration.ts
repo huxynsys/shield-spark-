@@ -9,3 +9,5 @@ export type RegistrationResult = { status: RegistrationStatus; spotsLeft: number
 
 /** The answer to a registration request: a database decision, or field errors to show beside the form. */
 export type RegisterOutcome = RegistrationResult | { status: "invalid"; fieldErrors: Record<string, string> };
+/** A recent registration for the admin dashboard: who, for which event, when. No contact details. */
+export type RecentRegistration = { name: string; eventId: string; eventTitle: string; createdAt: string };

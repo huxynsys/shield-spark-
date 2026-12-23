@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AdminPageHeader } from "@/components/features/admin/AdminPage";
 import { notFound } from "next/navigation";
 import { DeleteEventButton } from "@/components/features/admin/DeleteEventButton";
 import { EventForm } from "@/components/features/admin/EventForm";
@@ -12,13 +13,13 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
   const event = await getEvent(id);
   if (!event) notFound();
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6">
-      <h1 className="font-display text-3xl font-bold">Edit event</h1>
+    <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+      <AdminPageHeader title="Edit event" />
       <div className="mt-6">
         <EventForm timeZone={getSiteTimeZone()} event={event} />
       </div>
-      <section aria-labelledby="danger-zone" className="mt-12 border-t border-white/10 pt-8">
-        <h2 id="danger-zone" className="mb-4 text-lg font-semibold">
+      <section aria-labelledby="danger-zone" className="mt-10 rounded-2xl border border-danger/30 p-5 sm:p-6">
+        <h2 id="danger-zone" className="mb-4 font-display text-sm font-bold uppercase tracking-wider text-danger">
           Delete this event
         </h2>
         <DeleteEventButton eventId={event.id} title={event.title} registeredCount={event.registeredCount} />

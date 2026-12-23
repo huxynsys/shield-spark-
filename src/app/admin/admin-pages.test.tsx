@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({ getAdmin: vi.fn(), redirect: vi.fn((to: string) => { throw new Error(`redirect:${to}`); }) }));
 vi.mock("@/server/auth/admin-session", () => ({ getAdmin: m.getAdmin }));
-vi.mock("next/navigation", () => ({ redirect: m.redirect, useRouter: () => ({ replace: vi.fn(), refresh: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ redirect: m.redirect, usePathname: () => "/admin/events", useRouter: () => ({ replace: vi.fn(), refresh: vi.fn() }) }));
 vi.mock("@/components/features/admin/AdminLoginForm", () => ({ AdminLoginForm: () => <form aria-label="login form" /> }));
 vi.mock("@/components/features/admin/SignOutButton", () => ({ SignOutButton: () => <button>Sign out</button> }));
 import { metadata as adminMetadata } from "./layout";
@@ -33,5 +33,13 @@ describe("admin pages", () => {
     expect(screen.getByText("a@mail.com")).toBeInTheDocument();
     expect(screen.getByText("inner page")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument();
+  });
+  it("shows the section navigation with the current page marked, a menu for phones, and a link back to the site", async () => {
+    m.getAdmin.mockResolvedValue({ id: "u1", email: "a@mail.com" });
+    render(await AdminPanelLayout({ children: <p>inner page</p> }));
+    expect(screen.getByRole("navigation", { name: "Admin" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Events" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("button", { name: "Menu" })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("link", { name: "View site" })).toHaveAttribute("href", "/");
   });
 });

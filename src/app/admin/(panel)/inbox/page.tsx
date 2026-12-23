@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AdminPageHeader, EmptyState } from "@/components/features/admin/AdminPage";
 import { ReadToggleButton } from "@/components/features/admin/ReadToggleButton";
 import { Button } from "@/components/ui/Button";
 import { formatEventDate } from "@/lib/format-date";
@@ -14,14 +15,14 @@ export default async function AdminInboxPage({ searchParams }: { searchParams: P
   const { messages, page, pageCount, unread, unreadOnly } = await listInbox(pageParam, filter);
   const timeZone = getSiteTimeZone();
   return (
-    <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-10 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-display text-3xl font-bold">Inbox</h1>
-        <p role="status" className="text-muted">
-          {unread === 0 ? "No unread messages" : unread === 1 ? "1 unread message" : `${unread} unread messages`}
-        </p>
-      </div>
-      <nav aria-label="Filter messages" className="mt-4 flex gap-2">
+    <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+      <AdminPageHeader
+        title="Inbox"
+        description={
+          <span role="status">{unread === 0 ? "No unread messages" : unread === 1 ? "1 unread message" : `${unread} unread messages`}</span>
+        }
+      />
+      <nav aria-label="Filter messages" className="mt-6 flex gap-2">
         <Button href="/admin/inbox" variant={unreadOnly ? "secondary" : "primary"}>
           All
         </Button>
@@ -30,12 +31,14 @@ export default async function AdminInboxPage({ searchParams }: { searchParams: P
         </Button>
       </nav>
       {messages.length === 0 ? (
-        <p className="mt-8 text-muted">{unreadOnly ? "You have read every message." : "No messages yet."}</p>
+        <EmptyState icon="inbox" title={unreadOnly ? "You have read every message." : "No messages yet."}>
+          {unreadOnly ? "New contact and collaboration messages will show up here." : "Messages from the Contact and Collaborations forms arrive here."}
+        </EmptyState>
       ) : (
         <ul className="mt-6 space-y-4">
           {messages.map((m) => (
             <li key={m.id}>
-              <article aria-labelledby={`m-${m.id}`} className={`rounded-2xl border bg-surface p-5 ${m.readAt ? "border-white/10" : "border-primary/60"}`}>
+              <article aria-labelledby={`m-${m.id}`} className={`rounded-2xl border p-5 ${m.readAt ? "border-white/10 bg-surface/30" : "border-primary/50 bg-surface/60"}`}>
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="rounded-full border border-primary/40 px-3 py-1 font-semibold text-primary-light">{KIND_LABELS[m.kind]}</span>
                   <span className={m.readAt ? "text-muted" : "font-semibold text-primary-light"}>{m.readAt ? "Read" : "Unread"}</span>

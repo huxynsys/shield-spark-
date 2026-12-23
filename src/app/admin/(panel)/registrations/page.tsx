@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { AdminPageHeader, AdminTable, EmptyState } from "@/components/features/admin/AdminPage";
+import { AdminIcon } from "@/components/features/admin/AdminIcon";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/Button";
@@ -42,18 +44,19 @@ export default async function AdminRegistrationsPage({ searchParams }: { searchP
   if (!eventId) {
     const { events, page, pageCount } = await listEventsForAdmin(pageParam);
     return (
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-10 sm:px-6">
-        <h1 className="font-display text-3xl font-bold">Registrations</h1>
-        <p className="mt-2 text-muted">Choose an event to see who registered.</p>
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+        <AdminPageHeader title="Registrations" description="Choose an event to see who registered and export the list." />
         {events.length === 0 ? (
-          <p className="mt-8 text-muted">No events yet.</p>
+          <EmptyState icon="registrations" title="No events yet." action={<Button href="/admin/events/new">Create an event</Button>}>
+            Registrations appear here once an event is published.
+          </EmptyState>
         ) : (
           <ul className="mt-6 space-y-3">
             {events.map((e) => (
               <li key={e.id}>
                 <Link
                   href={`/admin/registrations?event=${e.id}`}
-                  className="flex min-h-11 flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-surface px-5 py-3 hover:border-primary"
+                  className="flex min-h-11 flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-surface/30 px-5 py-4 transition-colors duration-150 hover:border-primary/60 hover:bg-surface/60"
                 >
                   <span className="font-semibold">{e.title}</span>
                   <span className="text-sm text-muted">
@@ -75,28 +78,37 @@ export default async function AdminRegistrationsPage({ searchParams }: { searchP
   const showCnic = event.collectCnic || registrations.some((r) => r.cnic);
   const blank = <span className="text-muted">Not given</span>;
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6">
-      <Link href="/admin/registrations" className="inline-flex min-h-11 items-center text-sm text-primary-light underline">
-        ← All events
+    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+      <Link href="/admin/registrations" className="mb-2 inline-flex min-h-11 items-center gap-2 text-sm text-muted hover:text-foreground">
+        <AdminIcon name="arrow" className="size-4 rotate-180" />
+        All events
       </Link>
-      <h1 className="font-display text-3xl font-bold">{event.title}</h1>
-      <p className="mt-2 text-muted">
-        <time dateTime={event.startsAt}>{formatEventDate(event.startsAt, timeZone)}</time> · {event.isCollaborative ? `Registration is on ${event.partnerName ?? "the partner"}'s site` : `${total} of ${event.capacity} spots taken`}
-      </p>
-      {total > 0 && (
-        <div className="mt-4">
-          <Button href={`/api/admin/events/${event.id}/registrations`} download className="w-full sm:w-auto">
-            Export CSV
-          </Button>
-        </div>
-      )}
+      <AdminPageHeader
+        title={event.title}
+        description={
+          <>
+            <time dateTime={event.startsAt}>{formatEventDate(event.startsAt, timeZone)}</time> ·{" "}
+            {event.isCollaborative ? `Registration is on ${event.partnerName ?? "the partner"}'s site` : `${total} of ${event.capacity} spots taken`}
+          </>
+        }
+        actions={
+          total > 0 && (
+            <Button href={`/api/admin/events/${event.id}/registrations`} download className="w-full gap-2 sm:w-auto">
+              <AdminIcon name="download" className="size-4" />
+              Export CSV
+            </Button>
+          )
+        }
+      />
       {total === 0 ? (
-        <p className="mt-8 text-muted">No one has registered yet.</p>
+        <EmptyState icon="registrations" title="No one has registered yet.">
+          {event.isCollaborative ? "People register for this event on the partner's site." : "New registrations appear here as soon as they are saved."}
+        </EmptyState>
       ) : (
-        <div className="mt-6 overflow-x-auto rounded-2xl border border-white/10">
+        <AdminTable>
           <table className="w-full min-w-200 text-left text-sm">
             <caption className="sr-only">Registrations for {event.title}</caption>
-            <thead className="bg-surface text-muted">
+            <thead>
               <tr>
                 <th scope="col" className={cell}>
                   Name
@@ -149,7 +161,7 @@ export default async function AdminRegistrationsPage({ searchParams }: { searchP
               ))}
             </tbody>
           </table>
-        </div>
+        </AdminTable>
       )}
       <Pager page={page} pageCount={pageCount} href={(n) => `/admin/registrations?event=${event.id}&page=${n}`} />
     </main>

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { AdminPageHeader, AdminTable, EmptyState } from "@/components/features/admin/AdminPage";
+import { AdminIcon } from "@/components/features/admin/AdminIcon";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { requireAdminPage } from "@/server/auth/admin-session";
@@ -11,20 +13,26 @@ export default async function AdminTeamPage() {
   const members = await listTeamForAdmin();
   const cell = "px-3 py-3 align-top";
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-display text-3xl font-bold">Team</h1>
-        <Button href="/admin/team/new" className="w-full sm:w-auto">
-          Add team member
-        </Button>
-      </div>
+    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+      <AdminPageHeader
+        title="Team"
+        description="People on the public Team page, in display order. Hidden members stay off the site."
+        actions={
+          <Button href="/admin/team/new" className="w-full gap-2 sm:w-auto">
+            <AdminIcon name="plus" className="size-4" />
+            Add team member
+          </Button>
+        }
+      />
       {members.length === 0 ? (
-        <p className="mt-8 text-muted">No team members yet. Add the first one.</p>
+        <EmptyState icon="team" title="No team members yet">
+          Add the first person to show them on the Team page.
+        </EmptyState>
       ) : (
-        <div className="mt-6 overflow-x-auto rounded-2xl border border-white/10">
+        <AdminTable>
           <table className="w-full min-w-144 text-left text-sm">
             <caption className="sr-only">Team members in display order</caption>
-            <thead className="bg-surface text-muted">
+            <thead>
               <tr>
                 <th scope="col" className={cell}>Order</th>
                 <th scope="col" className={cell}>Name</th>
@@ -43,7 +51,13 @@ export default async function AdminTeamPage() {
                     {member.name}
                   </th>
                   <td className={cell}>{member.role}</td>
-                  <td className={cell}>{member.published ? "Published" : "Hidden"}</td>
+                  <td className={cell}>
+                    {member.published ? (
+                      <span className="rounded-full border border-success/40 px-2.5 py-1 text-xs font-semibold text-success">Published</span>
+                    ) : (
+                      <span className="rounded-full border border-white/15 px-2.5 py-1 text-xs text-muted">Hidden</span>
+                    )}
+                  </td>
                   <td className={cell}>
                     <Link href={`/admin/team/${member.id}`} aria-label={`Edit ${member.name}`} className="inline-flex min-h-11 items-center px-2 font-semibold text-primary-light underline">
                       Edit
@@ -53,7 +67,7 @@ export default async function AdminTeamPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </AdminTable>
       )}
     </main>
   );

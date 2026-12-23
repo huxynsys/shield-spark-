@@ -41,10 +41,17 @@ test.describe("admin", () => {
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/admin$/);
     await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
+    // Phones show the sections behind a Menu button; laptops show them in the sidebar.
+    const openMenuOnPhone = async () => {
+      const menu = page.getByRole("button", { name: "Menu" });
+      if (await menu.isVisible()) await menu.click();
+    };
     for (const [name, h1] of [["Events", "Events"], ["Team", "Team"], ["Inbox", "Inbox"]] as const) {
+      await openMenuOnPhone();
       await page.getByRole("navigation", { name: "Admin" }).getByRole("link", { name }).click();
       await expect(page.getByRole("heading", { level: 1, name: h1 })).toBeVisible();
     }
+    await openMenuOnPhone();
     await page.getByRole("button", { name: "Sign out" }).click();
     await expect(page).toHaveURL(/\/admin\/login$/);
     await page.goto("/admin");

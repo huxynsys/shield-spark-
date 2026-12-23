@@ -52,3 +52,9 @@ export async function deleteEventRow(id: string): Promise<boolean> {
   if (error) throw new Error("Could not delete the event.", { cause: error });
   return (data?.length ?? 0) > 0;
 }
+/** How many events have not started yet. */
+export async function countUpcomingEvents(now: Date): Promise<number> {
+  const { count, error } = await getSupabaseAdmin().from("events").select("id", { count: "exact", head: true }).gte("starts_at", now.toISOString());
+  if (error || count === null) throw new Error("Could not count events.", { cause: error });
+  return count;
+}

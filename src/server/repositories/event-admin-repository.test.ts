@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({ insert: vi.fn(), select: vi.fn(), single: vi.fn(), update: vi.fn(), remove: vi.fn(), list: vi.fn(), order: vi.fn(), range: vi.fn() }));
 vi.mock("@/server/supabase/admin", () => ({ getSupabaseAdmin: () => ({ from: () => ({ insert: m.insert, select: m.list, update: m.update, delete: m.remove }) }) }));
-import { deleteEventRow, findAllEvents, insertEvent, updateEventRow } from "./event-admin-repository";
+import { countUpcomingEvents, deleteEventRow, findAllEvents, insertEvent, updateEventRow } from "./event-admin-repository";
 const input = {
   title: "Intro to CTF",
   category: "ctf" as const,
@@ -86,5 +86,22 @@ describe("updateEventRow and deleteEventRow", () => {
     expect(await deleteEventRow("i")).toBe(false);
     select.mockResolvedValue({ data: null, error: { message: "secret" } });
     await expect(deleteEventRow("i")).rejects.toThrow("Could not delete the event.");
+  });
+});
+describe("countUpcomingEvents", () => {
+  const gte = vi.fn();
+  beforeEach(() => {
+    vi.resetAllMocks();
+    m.list.mockReturnValue({ gte });
+  });
+  it("counts events that start now or later, without reading rows", async () => {
+    gte.mockResolvedValue({ count: 3, error: null });
+    expect(await countUpcomingEvents(new Date("2099-01-01T00:00:00Z"))).toBe(3);
+    expect(m.list).toHaveBeenCalledWith("id", { count: "exact", head: true });
+    expect(gte).toHaveBeenCalledWith("starts_at", "2099-01-01T00:00:00.000Z");
+  });
+  it("throws a generic error when counting fails", async () => {
+    gte.mockResolvedValue({ count: null, error: { message: "secret detail" } });
+    await expect(countUpcomingEvents(new Date())).rejects.toThrow("Could not count events.");
   });
 });

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { AdminPageHeader, AdminTable, EmptyState } from "@/components/features/admin/AdminPage";
+import { AdminIcon } from "@/components/features/admin/AdminIcon";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { registrationStatus } from "@/lib/event-status";
@@ -15,20 +17,26 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
   const timeZone = getSiteTimeZone();
   const cell = "px-3 py-3 align-top";
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-display text-3xl font-bold">Events</h1>
-        <Button href="/admin/events/new" className="w-full sm:w-auto">
-          New event
-        </Button>
-      </div>
+    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+      <AdminPageHeader
+        title="Events"
+        description="Every event, newest first. The title opens its public page."
+        actions={
+          <Button href="/admin/events/new" className="w-full gap-2 sm:w-auto">
+            <AdminIcon name="plus" className="size-4" />
+            New event
+          </Button>
+        }
+      />
       {events.length === 0 ? (
-        <p className="mt-8 text-muted">No events yet. Create the first one.</p>
+        <EmptyState icon="calendar" title="No events yet" action={<Button href="/admin/events/new">Create an event</Button>}>
+          Create the first one so students can find it and register.
+        </EmptyState>
       ) : (
-        <div className="mt-6 overflow-x-auto rounded-2xl border border-white/10">
+        <AdminTable>
           <table className="w-full min-w-176 text-left text-sm">
             <caption className="sr-only">All events, newest first</caption>
-            <thead className="bg-surface text-muted">
+            <thead>
               <tr>
                 <th scope="col" className={cell}>Title</th>
                 <th scope="col" className={cell}>Category</th>
@@ -52,10 +60,16 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
                   <td className={cell}>
                     <time dateTime={event.startsAt}>{formatEventDate(event.startsAt, timeZone)}</time>
                   </td>
-                  <td className={cell}>
+                  <td className={`${cell} tabular-nums`}>
                     {event.isCollaborative ? "Partner site" : `${event.registeredCount} / ${event.capacity}`}
                   </td>
-                  <td className={cell}>{registrationStatus(event).state === "past" ? "Past" : "Upcoming"}</td>
+                  <td className={cell}>
+                    {registrationStatus(event).state === "past" ? (
+                      <span className="rounded-full border border-white/15 px-2.5 py-1 text-xs text-muted">Past</span>
+                    ) : (
+                      <span className="rounded-full border border-success/40 px-2.5 py-1 text-xs font-semibold text-success">Upcoming</span>
+                    )}
+                  </td>
                   <td className={cell}>
                     <Link href={`/admin/events/${event.id}`} aria-label={`Edit ${event.title}`} className="inline-flex min-h-11 items-center px-2 font-semibold text-primary-light underline">
                       Edit
@@ -65,7 +79,7 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
               ))}
             </tbody>
           </table>
-        </div>
+        </AdminTable>
       )}
       {pageCount > 1 && (
         <nav aria-label="Pages" className="mt-6 flex items-center justify-between gap-3">

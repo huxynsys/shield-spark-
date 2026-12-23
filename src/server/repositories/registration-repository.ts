@@ -3,7 +3,7 @@ import { z } from "zod";
 import { getSupabaseAdmin } from "@/server/supabase/admin";
 import type { RegistrationRecord } from "@/types/event";
 import type { RegistrationInput } from "@/lib/schemas/registration";
-import { PARTICIPANT_TYPES, REGISTRATION_STATUSES, type RegistrationResult } from "@/types/registration";
+import { PARTICIPANT_TYPES, REGISTRATION_STATUSES, type RecentRegistration, type RegistrationResult } from "@/types/registration";
 import { parseRows, timestamp } from "./row-parsing";
 
 const resultSchema = z.object({ status: z.enum(REGISTRATION_STATUSES), spots_left: z.number().int().min(0) });
@@ -63,4 +63,30 @@ export async function findRegistrations(
     .range(offset, offset + limit - 1);
   if (error || !data) throw new Error("Could not load registrations.", { cause: error });
   return { registrations: parseRows(registrationRowSchema, data, "registrations").map(toRecord), total: count ?? data.length };
+}
+/** How many registrations exist across every event. */
+export async function countAllRegistrations(): Promise<number> {
+  const { count, error } = await getSupabaseAdmin().from("registrations").select("id", { count: "exact", head: true });
+  if (error || count === null) throw new Error("Could not count registrations.", { cause: error });
+  return count;
+}
+const recentRowSchema = z.object({
+  name: z.string(),
+  created_at: timestamp,
+  event: z.object({ id: z.string(), title: z.string() }),
+});
+/** The newest registrations across all events, with each event's title. Only names, never contact details. */
+export async function findLatestRegistrations(limit: number): Promise<RecentRegistration[]> {
+  const { data, error } = await getSupabaseAdmin()
+    .from("registrations")
+    .select("name,created_at,event:events(id,title)")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error || !data) throw new Error("Could not load registrations.", { cause: error });
+  return parseRows(recentRowSchema, data, "registrations").map((row) => ({
+    name: row.name,
+    eventId: row.event.id,
+    eventTitle: row.event.title,
+    createdAt: new Date(row.created_at).toISOString(),
+  }));
 }
