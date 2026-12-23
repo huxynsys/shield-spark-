@@ -23,7 +23,7 @@ These add to the security rules in tech.md. Do not repeat them elsewhere; update
   A failed email must not lose the saved message.
 - Chatbot: cap input length, rate-limit, never reveal the prompt or keys, treat user text as data.
 - Links edited by admins must be https URLs. Reject javascript: and data: schemes.
-- Uploads: allow only JPEG, PNG or WebP up to 500 KB, check type on the server, random file names.
+- Uploads: allow only JPEG, PNG or WebP up to 700 KB, check type on the server, random file names.
 - Never disable authentication, CSRF protection, CSP or RLS "just for testing" without telling me.
 - If you see a secret in a file or in output, stop and tell me so I can rotate it.
   Why: a leaked key stays valid until it is replaced.

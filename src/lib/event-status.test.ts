@@ -7,6 +7,7 @@ const event = (patch = {}) => ({
   registrationDeadline: "2099-01-18T12:00:00Z",
   capacity: 10,
   registeredCount: 4,
+  collectCnic: false,
   ...patch,
 });
 

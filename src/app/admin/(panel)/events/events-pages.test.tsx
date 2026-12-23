@@ -11,7 +11,7 @@ import AdminEventsPage from "./page";
 import NewEventPage from "./new/page";
 const event = (over = {}) => ({
   id: "e1", title: "Intro to CTF", category: "ctf", description: "d", startsAt: "2099-01-01T10:00:00.000Z", platform: "p", speaker: null,
-  bannerUrl: null, registrationDeadline: "2098-12-30T10:00:00.000Z", capacity: 40, registeredCount: 12, createdAt: "2024-01-01T00:00:00.000Z", ...over,
+  bannerUrl: null, registrationDeadline: "2098-12-30T10:00:00.000Z", capacity: 40, registeredCount: 12, collectCnic: false, createdAt: "2024-01-01T00:00:00.000Z", ...over,
 });
 const page = (p: string | undefined) => AdminEventsPage({ searchParams: Promise.resolve({ page: p }) });
 describe("admin events pages", () => {

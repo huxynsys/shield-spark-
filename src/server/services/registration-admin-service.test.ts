@@ -4,7 +4,16 @@ vi.mock("@/server/repositories/event-repository", () => ({ findEventById: m.find
 vi.mock("@/server/repositories/registration-repository", () => ({ findRegistrations: m.findRegistrations }));
 import { exportRegistrationsCsv, listRegistrations } from "./registration-admin-service";
 const ID = "3f2b8c1e-9d4a-4e7b-8a61-5c0d2f9e7b34";
-const reg = (name: string, email = "a@mail.com") => ({ name, email, createdAt: "2024-01-01T10:00:00.000Z" });
+const reg = (name: string, email = "a@mail.com", more = {}) => ({
+  name,
+  email,
+  linkedinUrl: null,
+  participantType: null,
+  organisation: null,
+  cnic: null,
+  createdAt: "2024-01-01T10:00:00.000Z",
+  ...more,
+});
 describe("listRegistrations", () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -32,13 +41,14 @@ describe("exportRegistrationsCsv", () => {
     m.findEventById.mockResolvedValue({ id: ID, title: "Intro" });
   });
   it("writes a header and one safe row per registration", async () => {
-    m.findRegistrations.mockResolvedValue({ registrations: [reg("Asha, K."), reg("=cmd()", "e@mail.com")], total: 2 });
+    const full = { linkedinUrl: "https://linkedin.com/in/asha", participantType: "student", organisation: "FAST", cnic: "35202-1234567-1" };
+    m.findRegistrations.mockResolvedValue({ registrations: [reg("Asha, K.", "a@mail.com", full), reg("=cmd()", "e@mail.com")], total: 2 });
     const file = await exportRegistrationsCsv(ID);
     expect(file?.filename).toBe(`registrations-${ID}.csv`);
     expect(file?.csv).toBe(
-      "\uFEFFName,Email,Registered at (UTC)\r\n" +
-        '"Asha, K.",a@mail.com,2024-01-01T10:00:00.000Z\r\n' +
-        "'=cmd(),e@mail.com,2024-01-01T10:00:00.000Z\r\n",
+      "\uFEFFName,Email,LinkedIn,Student or professional,University or organization,CNIC,Registered at (UTC)\r\n" +
+        '"Asha, K.",a@mail.com,https://linkedin.com/in/asha,Student,FAST,35202-1234567-1,2024-01-01T10:00:00.000Z\r\n' +
+        "'=cmd(),e@mail.com,,,,,2024-01-01T10:00:00.000Z\r\n",
     );
   });
   it("reads every chunk until the total is reached", async () => {
@@ -52,7 +62,7 @@ describe("exportRegistrationsCsv", () => {
   });
   it("stops on an empty chunk, and returns null for an unknown event", async () => {
     m.findRegistrations.mockResolvedValue({ registrations: [], total: 0 });
-    expect((await exportRegistrationsCsv(ID))?.csv).toBe("\uFEFFName,Email,Registered at (UTC)\r\n");
+    expect((await exportRegistrationsCsv(ID))?.csv).toBe("\uFEFFName,Email,LinkedIn,Student or professional,University or organization,CNIC,Registered at (UTC)\r\n");
     m.findEventById.mockResolvedValue(null);
     expect(await exportRegistrationsCsv(ID)).toBeNull();
   });

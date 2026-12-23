@@ -15,6 +15,7 @@ const REFUSALS: Record<Exclude<RegistrationStatus, "registered">, { status: numb
   closed: { status: 409, message: "Registration for this event has closed." },
   past: { status: 409, message: "This event has already taken place." },
   not_found: { status: 404, message: "We could not find that event." },
+  cnic_required: { status: 409, message: "This event now asks for your CNIC. Please reload the page and try again." },
 };
 
 /**
@@ -43,7 +44,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       return errorJson(status, outcome.status, message, { spotsLeft: outcome.spotsLeft });
     }
     const event = await getEvent(id).catch(() => null);
-    await notify({ kind: "registration", eventTitle: event?.title ?? "(unknown event)", ...guarded.data });
+    // Only the name and email go in the email. LinkedIn, organisation and CNIC stay in the database.
+    const { name, email } = guarded.data;
+    await notify({ kind: "registration", eventTitle: event?.title ?? "(unknown event)", name, email });
     // Spots left changed: refresh the pages that show it.
     revalidatePath(`/events/${id}`);
     revalidatePath("/events");

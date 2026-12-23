@@ -1,12 +1,12 @@
 import "server-only";
 import { eventIdSchema } from "@/lib/schemas/event-list";
-import { registrationSchema } from "@/lib/schemas/registration";
+import { registrationSchema, type RegistrationInput } from "@/lib/schemas/registration";
 import { fieldErrors } from "@/server/field-errors";
 import { registerForEvent as saveRegistration } from "@/server/repositories/registration-repository";
 import type { RegisterOutcome } from "@/types/registration";
 
 export type ParsedRegistration =
-  | { ok: true; data: { name: string; email: string } }
+  | { ok: true; data: RegistrationInput }
   | { ok: false; fieldErrors: Record<string, string> };
 
 /** Checks the form fields only. The route calls this first, so a typo does not use up a one-time Turnstile token. */

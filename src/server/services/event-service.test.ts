@@ -26,6 +26,7 @@ const event = (n: number): EventRecord => ({
   registrationDeadline: `2099-02-0${n}T08:00:00.000Z`,
   capacity: 50,
   registeredCount: 0,
+  collectCnic: false,
   createdAt: "2098-12-01T00:00:00.000Z",
 });
 

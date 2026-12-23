@@ -12,40 +12,62 @@ insert into public.events (id, title, category, description, starts_at, platform
   ('00000000-0000-0000-0000-000000000002', 'Closed event', 'webinar', 'Deadline already passed.', now() + interval '10 days', 'Online', now() - interval '1 hour', 5),
   ('00000000-0000-0000-0000-000000000003', 'Past event', 'workshop', 'Already started.', now() - interval '1 day', 'Online', now() - interval '2 days', 5),
   ('00000000-0000-0000-0000-000000000004', 'One spot event', 'ctf', 'Only one spot.', now() + interval '10 days', 'Online', now() + interval '5 days', 1);
+insert into public.events (id, title, category, description, starts_at, platform, registration_deadline, capacity, collect_cnic) values
+  ('00000000-0000-0000-0000-000000000005', 'CNIC event', 'workshop', 'Asks for a CNIC.', now() + interval '10 days', 'Online', now() + interval '5 days', 5, true);
 
 do $$
 declare r jsonb; n int;
 begin
-  r := public.register_for_event('00000000-0000-0000-0000-0000000000ff', 'Asha Khan', 'asha@mail.com');
+  r := public.register_for_event('00000000-0000-0000-0000-0000000000ff', 'Asha Khan', 'asha@mail.com', 'https://linkedin.com/in/x', 'student', 'FAST', null);
   perform pg_temp.check_that(r->>'status' = 'not_found', 'unknown event gives not_found');
 
-  r := public.register_for_event('00000000-0000-0000-0000-000000000001', '  Asha Khan ', '  Asha@Mail.COM ');
+  r := public.register_for_event('00000000-0000-0000-0000-000000000001', '  Asha Khan ', '  Asha@Mail.COM ', 'https://linkedin.com/in/x', 'student', 'FAST', null);
   perform pg_temp.check_that(r->>'status' = 'registered' and (r->>'spots_left')::int = 1, 'first registration works and leaves 1 spot');
   perform pg_temp.check_that(
     (select email from public.registrations where event_id = '00000000-0000-0000-0000-000000000001') = 'asha@mail.com'
     and (select name from public.registrations where event_id = '00000000-0000-0000-0000-000000000001') = 'Asha Khan',
     'name is trimmed and email is lowercased when stored');
 
-  r := public.register_for_event('00000000-0000-0000-0000-000000000001', 'Asha K', 'ASHA@mail.com');
+  r := public.register_for_event('00000000-0000-0000-0000-000000000001', 'Asha K', 'ASHA@mail.com', 'https://linkedin.com/in/x', 'student', 'FAST', null);
   perform pg_temp.check_that(r->>'status' = 'duplicate', 'same email in another case is a duplicate');
   select registered_count into n from public.events where id = '00000000-0000-0000-0000-000000000001';
   perform pg_temp.check_that(n = 1, 'a duplicate does not change the count');
 
-  r := public.register_for_event('00000000-0000-0000-0000-000000000001', 'Ben Roy', 'ben@mail.com');
+  r := public.register_for_event('00000000-0000-0000-0000-000000000001', 'Ben Roy', 'ben@mail.com', 'https://linkedin.com/in/x', 'student', 'FAST', null);
   perform pg_temp.check_that(r->>'status' = 'registered' and (r->>'spots_left')::int = 0, 'second person takes the last spot');
-  r := public.register_for_event('00000000-0000-0000-0000-000000000001', 'Cara Lee', 'cara@mail.com');
+  r := public.register_for_event('00000000-0000-0000-0000-000000000001', 'Cara Lee', 'cara@mail.com', 'https://linkedin.com/in/x', 'student', 'FAST', null);
   perform pg_temp.check_that(r->>'status' = 'full', 'a full event refuses a new person');
-  r := public.register_for_event('00000000-0000-0000-0000-000000000001', 'Asha Khan', 'asha@mail.com');
+  r := public.register_for_event('00000000-0000-0000-0000-000000000001', 'Asha Khan', 'asha@mail.com', 'https://linkedin.com/in/x', 'student', 'FAST', null);
   perform pg_temp.check_that(r->>'status' = 'duplicate', 'someone already registered is told duplicate, not full');
   select count(*) into n from public.registrations where event_id = '00000000-0000-0000-0000-000000000001';
   perform pg_temp.check_that(n = 2, 'exactly 2 registrations exist for a capacity of 2');
 
-  r := public.register_for_event('00000000-0000-0000-0000-000000000002', 'Dan Wu', 'dan@mail.com');
+  r := public.register_for_event('00000000-0000-0000-0000-000000000002', 'Dan Wu', 'dan@mail.com', 'https://linkedin.com/in/x', 'student', 'FAST', null);
   perform pg_temp.check_that(r->>'status' = 'closed', 'registration after the deadline is closed');
-  r := public.register_for_event('00000000-0000-0000-0000-000000000003', 'Eve Ng', 'eve@mail.com');
+  r := public.register_for_event('00000000-0000-0000-0000-000000000003', 'Eve Ng', 'eve@mail.com', 'https://linkedin.com/in/x', 'student', 'FAST', null);
   perform pg_temp.check_that(r->>'status' = 'past', 'an event that already started is past');
   select count(*) into n from public.registrations where event_id in ('00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000003');
   perform pg_temp.check_that(n = 0, 'closed and past events saved nothing');
+  perform pg_temp.check_that(
+    (select linkedin_url || '|' || participant_type || '|' || organisation from public.registrations
+      where event_id = '00000000-0000-0000-0000-000000000001' and email = 'asha@mail.com') = 'https://linkedin.com/in/x|student|FAST',
+    'LinkedIn, type and organisation are stored');
+  perform pg_temp.check_that(
+    (select cnic from public.registrations where event_id = '00000000-0000-0000-0000-000000000001' and email = 'asha@mail.com') is null,
+    'no CNIC is stored for an event that does not ask');
+  r := public.register_for_event('00000000-0000-0000-0000-000000000005', 'Ira Das', 'ira@mail.com', 'https://linkedin.com/in/ira', 'professional', 'Acme', null);
+  perform pg_temp.check_that(r->>'status' = 'cnic_required', 'an event that asks for a CNIC refuses a registration without one');
+  r := public.register_for_event('00000000-0000-0000-0000-000000000005', 'Ira Das', 'ira@mail.com', 'https://linkedin.com/in/ira', 'professional', 'Acme', '35202-1234567-1');
+  perform pg_temp.check_that(r->>'status' = 'registered', 'an event that asks for a CNIC accepts one');
+  perform pg_temp.check_that(
+    (select cnic from public.registrations where event_id = '00000000-0000-0000-0000-000000000005') = '35202-1234567-1',
+    'the CNIC is stored');
+  begin
+    r := public.register_for_event('00000000-0000-0000-0000-000000000005', 'Jo Kim', 'jo@mail.com', 'https://linkedin.com/in/jo', 'student', 'FAST', '1234');
+    raise exception 'FAIL: a malformed CNIC was stored';
+  exception when check_violation then
+    raise notice 'ok: the table refuses a malformed CNIC';
+  end;
 end $$;
 
 -- Privileges: the browser roles must not call the function or touch private tables.
@@ -53,7 +75,7 @@ do $$
 begin
   set local role anon;
   begin
-    perform public.register_for_event('00000000-0000-0000-0000-000000000004', 'Fay Oh', 'fay@mail.com');
+    perform public.register_for_event('00000000-0000-0000-0000-000000000004', 'Fay Oh', 'fay@mail.com', 'https://linkedin.com/in/x', 'student', 'FAST', null);
     raise exception 'FAIL: anon can call register_for_event';
   exception when insufficient_privilege then
     raise notice 'ok: anon cannot call register_for_event';
@@ -82,7 +104,7 @@ begin
 
   set local role authenticated;
   begin
-    perform public.register_for_event('00000000-0000-0000-0000-000000000004', 'Gus Pak', 'gus@mail.com');
+    perform public.register_for_event('00000000-0000-0000-0000-000000000004', 'Gus Pak', 'gus@mail.com', 'https://linkedin.com/in/x', 'student', 'FAST', null);
     raise exception 'FAIL: authenticated can call register_for_event';
   exception when insufficient_privilege then
     raise notice 'ok: authenticated cannot call register_for_event';
@@ -90,7 +112,7 @@ begin
   reset role;
 
   set local role service_role;
-  perform pg_temp.check_that(public.register_for_event('00000000-0000-0000-0000-000000000004', 'Hana Li', 'hana@mail.com')->>'status' = 'registered',
+  perform pg_temp.check_that(public.register_for_event('00000000-0000-0000-0000-000000000004', 'Hana Li', 'hana@mail.com', 'https://linkedin.com/in/x', 'student', 'FAST', null)->>'status' = 'registered',
     'service_role can call register_for_event');
   reset role;
 end $$;

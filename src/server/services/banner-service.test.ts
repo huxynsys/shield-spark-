@@ -28,13 +28,13 @@ describe("checkBanner", () => {
     const result = await checkBanner(file(new TextEncoder().encode("<script>alert(1)</script>")));
     expect(result).toEqual({ ok: false, message: "The banner must be a JPEG, PNG or WebP image." });
   });
-  it("allows exactly 500 KB and refuses one byte more", async () => {
-    const at = new Uint8Array(500 * 1024);
+  it("allows exactly 700 KB and refuses one byte more", async () => {
+    const at = new Uint8Array(700 * 1024);
     at.set(JPEG);
     expect((await checkBanner(file(at))).ok).toBe(true);
-    const over = new Uint8Array(500 * 1024 + 1);
+    const over = new Uint8Array(700 * 1024 + 1);
     over.set(JPEG);
-    expect(await checkBanner(file(over))).toEqual({ ok: false, message: "The banner must be 500 KB or smaller." });
+    expect(await checkBanner(file(over))).toEqual({ ok: false, message: "The banner must be 700 KB or smaller." });
   });
   it("refuses an empty file", async () => {
     expect((await checkBanner(file([]))).ok).toBe(false);

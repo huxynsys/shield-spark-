@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useUnsavedChangesWarning } from "@/lib/use-unsaved-changes";
 import { Button } from "@/components/ui/Button";
 import { submitRegistration } from "@/lib/registration-client";
+import { REGISTRATION_LIMITS } from "@/lib/schemas/registration";
+import { PARTICIPANT_TYPES, PARTICIPANT_TYPE_LABELS } from "@/types/registration";
 import { TurnstileWidget } from "./TurnstileWidget";
 
 type RegistrationFormProps = {
@@ -14,25 +16,29 @@ type RegistrationFormProps = {
   whenText: string;
   /** Public Turnstile site key. Without it the form refuses to run, because the server would reject every request. */
   siteKey: string | undefined;
+  /** The event asks for a CNIC, so the field is shown and required. */
+  collectCnic?: boolean;
 };
 
 type Phase = "editing" | "submitting" | "done";
-type Field = "name" | "email";
-const FIELDS: readonly Field[] = ["name", "email"];
+type Field = "name" | "email" | "participantType" | "organisation" | "linkedinUrl" | "cnic";
 
+const FIELDS: readonly Field[] = ["name", "email", "participantType", "organisation", "linkedinUrl", "cnic"];
+const EMPTY: Record<Field, string> = { name: "", email: "", participantType: "", organisation: "", linkedinUrl: "", cnic: "" };
+const ORGANISATION_LABEL: Record<string, string> = { student: "University", professional: "Organization" };
+const CNIC_MISSING = "Enter your CNIC as 13 digits, like 12345-1234567-1.";
 const WAIT_FOR_CHECK = "Please wait for the security check to finish, then press Register again.";
 const CHECK_DID_NOT_LOAD = "The security check could not load. Reload the page, or turn off content blockers for this site, and try again.";
 
 const inputClass = (invalid: boolean) =>
   `mt-2 min-h-11 w-full rounded-xl border bg-background px-4 text-base ${invalid ? "border-danger" : "border-white/20"}`;
 
-export function RegistrationForm({ eventId, eventTitle, whenText, siteKey }: RegistrationFormProps) {
+export function RegistrationForm({ eventId, eventTitle, whenText, siteKey, collectCnic = false }: RegistrationFormProps) {
   const prefix = useId();
   const id = (field: Field) => `${prefix}-${field}`;
-
-  const [values, setValues] = useState({ name: "", email: "" });
+  const [values, setValues] = useState(EMPTY);
   const [phase, setPhase] = useState<Phase>("editing");
-  useUnsavedChangesWarning(phase !== "done" && (values.name.trim() !== "" || values.email.trim() !== ""));
+  useUnsavedChangesWarning(phase !== "done" && Object.values(values).some((value) => value.trim() !== ""));
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<Field, string>>>({});
   const [formMessage, setFormMessage] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
@@ -40,7 +46,6 @@ export function RegistrationForm({ eventId, eventTitle, whenText, siteKey }: Reg
   const [resetCount, setResetCount] = useState(0);
   const [attention, setAttention] = useState(0);
   const [registeredName, setRegisteredName] = useState("");
-
   const summaryRef = useRef<HTMLDivElement>(null);
   const doneRef = useRef<HTMLDivElement>(null);
 
@@ -97,15 +102,18 @@ export function RegistrationForm({ eventId, eventTitle, whenText, siteKey }: Reg
     if (submitting) return;
     setFieldErrors({});
     setFormMessage(null);
-
+    // The server only checks the CNIC's format; whether it is needed depends on the event, so check here first.
+    if (collectCnic && values.cnic.trim() === "") {
+      fail(null, { cnic: CNIC_MISSING });
+      return;
+    }
     if (!token) {
       fail(widgetProblem ? CHECK_DID_NOT_LOAD : WAIT_FOR_CHECK);
       return;
     }
-
     setPhase("submitting");
-    const result = await submitRegistration(eventId, { name: values.name, email: values.email, turnstileToken: token });
-
+    const { cnic, ...rest } = values;
+    const result = await submitRegistration(eventId, { ...rest, ...(collectCnic ? { cnic } : {}), turnstileToken: token });
     if (result.kind === "registered") {
       setRegisteredName(values.name.trim());
       setPhase("done");
@@ -126,7 +134,34 @@ export function RegistrationForm({ eventId, eventTitle, whenText, siteKey }: Reg
 
   const problems = FIELDS.filter((field) => fieldErrors[field]);
   const hasProblems = problems.length > 0 || formMessage !== null;
-  const described = (field: Field, hint: string) => [hint, fieldErrors[field] ? `${id(field)}-error` : null].filter(Boolean).join(" ");
+  const set = (field: Field) => (e: { target: { value: string } }) => setValues((v) => ({ ...v, [field]: e.target.value }));
+  const control = (field: Field) => ({
+    id: id(field),
+    name: field,
+    value: values[field],
+    onChange: set(field),
+    "aria-required": true,
+    "aria-invalid": Boolean(fieldErrors[field]),
+    "aria-describedby": [`${id(field)}-hint`, fieldErrors[field] ? `${id(field)}-error` : null].filter(Boolean).join(" "),
+    className: inputClass(Boolean(fieldErrors[field])),
+  });
+  const row = (field: Field, label: string, hint: string, input: ReactNode) => (
+    <div>
+      <label htmlFor={id(field)} className="font-semibold">
+        {label}
+      </label>
+      {input}
+      <p id={`${id(field)}-hint`} className="mt-1 text-sm text-muted">
+        {hint}
+      </p>
+      {fieldErrors[field] && (
+        <p id={`${id(field)}-error`} className="mt-1 text-sm text-danger">
+          {fieldErrors[field]}
+        </p>
+      )}
+    </div>
+  );
+  const professional = values.participantType === "professional";
 
   return (
     <form onSubmit={onSubmit} noValidate aria-busy={submitting} className="mt-4 max-w-xl space-y-5">
@@ -155,61 +190,52 @@ export function RegistrationForm({ eventId, eventTitle, whenText, siteKey }: Reg
         </div>
       )}
 
-      <div>
-        <label htmlFor={id("name")} className="font-semibold">
-          Full name
-        </label>
+      {row("name", "Full name", "As you want it on the attendee list.", <input {...control("name")} type="text" autoComplete="name" maxLength={REGISTRATION_LIMITS.name.max} />)}
+      {row(
+        "email",
+        "Email",
+        "For example name@mail.com. Used only for this registration.",
+        <input {...control("email")} type="email" autoComplete="email" autoCapitalize="none" spellCheck={false} maxLength={254} />,
+      )}
+      {row(
+        "participantType",
+        "Student or professional",
+        "Tell us where you are in your journey.",
+        <select {...control("participantType")}>
+          <option value="">Choose one</option>
+          {PARTICIPANT_TYPES.map((type) => (
+            <option key={type} value={type}>
+              {PARTICIPANT_TYPE_LABELS[type]}
+            </option>
+          ))}
+        </select>,
+      )}
+      {row(
+        "organisation",
+        ORGANISATION_LABEL[values.participantType] ?? "University or organization",
+        professional ? "The company or organization you work for." : "The university or college you study at, or the organization you work for.",
+        <input {...control("organisation")} type="text" autoComplete="organization" maxLength={REGISTRATION_LIMITS.organisation.max} />,
+      )}
+      {row(
+        "linkedinUrl",
+        "LinkedIn profile",
+        "For example https://www.linkedin.com/in/your-name.",
         <input
-          id={id("name")}
-          name="name"
-          type="text"
-          autoComplete="name"
-          maxLength={80}
-          value={values.name}
-          onChange={(e) => setValues((v) => ({ ...v, name: e.target.value }))}
-          aria-required="true"
-          aria-invalid={Boolean(fieldErrors.name)}
-          aria-describedby={described("name", `${id("name")}-hint`)}
-          className={inputClass(Boolean(fieldErrors.name))}
-        />
-        <p id={`${id("name")}-hint`} className="mt-1 text-sm text-muted">
-          As you want it on the attendee list.
-        </p>
-        {fieldErrors.name && (
-          <p id={`${id("name")}-error`} className="mt-1 text-sm text-danger">
-            {fieldErrors.name}
-          </p>
-        )}
-      </div>
-
-      <div>
-        <label htmlFor={id("email")} className="font-semibold">
-          Email
-        </label>
-        <input
-          id={id("email")}
-          name="email"
-          type="email"
-          autoComplete="email"
+          {...control("linkedinUrl")}
+          type="url"
+          inputMode="url"
           autoCapitalize="none"
           spellCheck={false}
-          maxLength={254}
-          value={values.email}
-          onChange={(e) => setValues((v) => ({ ...v, email: e.target.value }))}
-          aria-required="true"
-          aria-invalid={Boolean(fieldErrors.email)}
-          aria-describedby={described("email", `${id("email")}-hint`)}
-          className={inputClass(Boolean(fieldErrors.email))}
-        />
-        <p id={`${id("email")}-hint`} className="mt-1 text-sm text-muted">
-          For example name@mail.com. Used only for this registration.
-        </p>
-        {fieldErrors.email && (
-          <p id={`${id("email")}-error`} className="mt-1 text-sm text-danger">
-            {fieldErrors.email}
-          </p>
+          maxLength={REGISTRATION_LIMITS.linkedinUrl.max}
+        />,
+      )}
+      {collectCnic &&
+        row(
+          "cnic",
+          "CNIC",
+          "13 digits, like 12345-1234567-1. Only ShieldSpark admins can see it.",
+          <input {...control("cnic")} type="text" inputMode="numeric" autoComplete="off" maxLength={15} />,
         )}
-      </div>
 
       <div>
         <TurnstileWidget
@@ -229,7 +255,6 @@ export function RegistrationForm({ eventId, eventTitle, whenText, siteKey }: Reg
           </p>
         )}
       </div>
-
       <Button type="submit" disabled={submitting} className="w-full sm:w-auto sm:min-w-48">
         {submitting ? "Registering…" : "Register"}
       </Button>

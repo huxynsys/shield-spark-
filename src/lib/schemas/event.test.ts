@@ -22,6 +22,11 @@ const errorFields = (input: unknown) => {
 };
 
 describe("createEventSchema", () => {
+  it("does not ask for a CNIC unless told to, and refuses a non-boolean value", () => {
+    expect(createEventSchema.parse(valid()).collectCnic).toBe(false);
+    expect(createEventSchema.parse({ ...valid(), collectCnic: true }).collectCnic).toBe(true);
+    expect(createEventSchema.safeParse({ ...valid(), collectCnic: "yes" }).success).toBe(false);
+  });
   it("accepts a valid event with every field", () => {
     expect(createEventSchema.safeParse(valid()).success).toBe(true);
   });

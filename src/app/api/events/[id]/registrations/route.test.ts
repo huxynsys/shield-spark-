@@ -22,7 +22,9 @@ vi.mock("@/server/repositories/registration-repository", () => ({ registerForEve
 import { POST } from "./route";
 
 const ID = "3f2b8c1e-9d4a-4e7b-8a61-5c0d2f9e7b34";
-const valid = { name: "Asha Khan", email: "asha@mail.com", turnstileToken: "token-123" };
+const details = { linkedinUrl: "https://linkedin.com/in/asha", participantType: "student", organisation: "FAST" };
+const fields = { name: "Asha Khan", email: "asha@mail.com", ...details };
+const valid = { ...fields, turnstileToken: "token-123" };
 
 function call(body: unknown, headers: Record<string, string> = {}, id = ID) {
   const init = {
@@ -56,6 +58,10 @@ describe("POST /api/events/[id]/registrations", () => {
     expect(m.notify.mock.calls[0][0].eventTitle).toBe("(unknown event)");
   });
 
+  it("keeps LinkedIn, organisation and CNIC out of the notification email", async () => {
+    await call({ ...valid, cnic: "35202-1234567-1" });
+    expect(JSON.stringify(m.notify.mock.calls[0][0])).not.toMatch(/linkedin|FAST|35202/);
+  });
   it("sends no notification when the registration is refused", async () => {
     m.registerForEvent.mockResolvedValue({ status: "full", spotsLeft: 0 });
     await call(valid);
@@ -67,7 +73,7 @@ describe("POST /api/events/[id]/registrations", () => {
     expect(response.status).toBe(201);
     expect(await response.json()).toEqual({ status: "registered", spotsLeft: 5 });
     expect(response.headers.get("cache-control")).toBe("no-store");
-    expect(m.registerForEvent).toHaveBeenCalledWith(ID, { name: "Asha Khan", email: "asha@mail.com" });
+    expect(m.registerForEvent).toHaveBeenCalledWith(ID, fields);
     expect(m.revalidatePath.mock.calls.map(([path]) => path)).toEqual([`/events/${ID}`, "/events", "/"]);
   });
 
@@ -107,7 +113,7 @@ describe("POST /api/events/[id]/registrations", () => {
   });
 
   it("returns 400 with a message per field, and does not use up a Turnstile token or a rate limit hit", async () => {
-    const response = await call({ name: "A", email: "nope", turnstileToken: "token-123" });
+    const response = await call({ ...valid, name: "A", email: "nope" });
     expect(response.status).toBe(400);
     const body = await response.json();
     expect(body.error).toBe("invalid");
@@ -145,7 +151,7 @@ describe("POST /api/events/[id]/registrations", () => {
 
   it.each([undefined, "", 42])("answers 400 captcha_failed for a missing or bad token (%j)", async (token) => {
     m.verifyTurnstile.mockResolvedValue("failed");
-    const response = await call({ name: "Asha Khan", email: "asha@mail.com", turnstileToken: token });
+    const response = await call({ ...fields, turnstileToken: token });
     expect(response.status).toBe(400);
     expect((await response.json()).error).toBe("captcha_failed");
     expect(m.registerForEvent).not.toHaveBeenCalled();
@@ -164,6 +170,7 @@ describe("POST /api/events/[id]/registrations", () => {
     ["closed", 409, "Registration for this event has closed."],
     ["past", 409, "This event has already taken place."],
     ["not_found", 404, "We could not find that event."],
+    ["cnic_required", 409, "This event now asks for your CNIC. Please reload the page and try again."],
   ])("maps the %s decision to %i with a plain message and refreshes nothing", async (status, code, message) => {
     m.registerForEvent.mockResolvedValue({ status, spotsLeft: 0 });
     const response = await call(valid);

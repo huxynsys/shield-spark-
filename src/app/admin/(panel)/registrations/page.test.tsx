@@ -15,7 +15,16 @@ vi.mock("next/navigation", () => ({ notFound: m.notFound }));
 import AdminRegistrationsPage from "./page";
 const ID = "3f2b8c1e-9d4a-4e7b-8a61-5c0d2f9e7b34";
 const event = { id: ID, title: "Intro to CTF", startsAt: "2099-01-01T10:00:00.000Z", capacity: 40, registeredCount: 2 };
-const reg = (name: string, email: string) => ({ name, email, createdAt: "2099-01-01T08:00:00.000Z" });
+const reg = (name: string, email: string, more = {}) => ({
+  name,
+  email,
+  linkedinUrl: null,
+  participantType: null,
+  organisation: null,
+  cnic: null,
+  createdAt: "2099-01-01T08:00:00.000Z",
+  ...more,
+});
 const page = (sp: { event?: string; page?: string } = {}) => AdminRegistrationsPage({ searchParams: Promise.resolve(sp) });
 describe("AdminRegistrationsPage", () => {
   beforeEach(() => {
@@ -51,6 +60,26 @@ describe("AdminRegistrationsPage", () => {
     expect(screen.getByRole("link", { name: /Export CSV/ })).toHaveAttribute("href", `/api/admin/events/${ID}/registrations`);
     expect(screen.getByRole("link", { name: /All events/ })).toHaveAttribute("href", "/admin/registrations");
     expect(screen.getByRole("row", { name: /Asha Khan asha@mail.com/ })).toBeInTheDocument();
+  });
+  it("shows the newer details, links LinkedIn safely, and marks missing values for older rows", async () => {
+    const full = { linkedinUrl: "https://linkedin.com/in/asha", participantType: "student", organisation: "FAST" };
+    const bad = { linkedinUrl: "javascript:alert(1)" };
+    m.listRegistrations.mockResolvedValue({ event, registrations: [reg("Asha Khan", "a@mail.com", full), reg("Old", "o@mail.com", bad)], page: 1, pageCount: 1, total: 2 });
+    render(await page({ event: ID }));
+    expect(screen.getByRole("row", { name: /Asha Khan a@mail.com Student FAST/ })).toBeInTheDocument();
+    const links = screen.getAllByRole("link", { name: /on LinkedIn/ });
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveAttribute("href", "https://linkedin.com/in/asha");
+    expect(links[0]).toHaveAttribute("rel", "noopener noreferrer");
+    expect(screen.getAllByText("Not given").length).toBeGreaterThan(0);
+    expect(screen.queryByRole("columnheader", { name: "CNIC" })).not.toBeInTheDocument();
+  });
+  it("shows the CNIC column for an event that collects it", async () => {
+    const cnicEvent = { ...event, collectCnic: true };
+    m.listRegistrations.mockResolvedValue({ event: cnicEvent, registrations: [reg("Asha Khan", "a@mail.com", { cnic: "35202-1234567-1" })], page: 1, pageCount: 1, total: 1 });
+    render(await page({ event: ID }));
+    expect(screen.getByRole("columnheader", { name: "CNIC" })).toBeInTheDocument();
+    expect(screen.getByText("35202-1234567-1")).toBeInTheDocument();
   });
   it("shows visitor names as plain text, never as HTML", async () => {
     const { container } = render(await page({ event: ID }));

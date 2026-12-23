@@ -1,5 +1,5 @@
 import "server-only";
-import { BANNER_MAX_BYTES } from "@/lib/banner";
+import { BANNER_MAX_BYTES, BANNER_MAX_LABEL } from "@/lib/banner";
 import { errorJson } from "@/server/http";
 /** The image plus a little room for the text fields. */
 const MAX_REQUEST_BYTES = BANNER_MAX_BYTES + 32 * 1024;
@@ -27,7 +27,7 @@ export async function readImageForm(request: Request, options: ImageFormOptions)
     return refuse(errorJson(415, "unsupported_media_type", `Send the ${options.noun} as a form.`));
   }
   if (Number(request.headers.get("content-length") ?? 0) > MAX_REQUEST_BYTES) {
-    return refuse(errorJson(413, "too_large", `The ${options.fileNoun} must be 500 KB or smaller.`));
+    return refuse(errorJson(413, "too_large", `The ${options.fileNoun} must be ${BANNER_MAX_LABEL} or smaller.`));
   }
   let form: FormData;
   try {

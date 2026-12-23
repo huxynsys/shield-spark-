@@ -32,7 +32,16 @@ describe("EventForm", () => {
     expect(body.get("registrationDeadline")).toBe("2098-12-30T04:30:00.000Z");
     expect(body.get("capacity")).toBe("40");
     expect(body.has("banner")).toBe(false);
+    expect(body.get("collectCnic")).toBe("false");
     expect(m.replace).toHaveBeenCalledWith("/admin/events");
+  });
+  it("sends collectCnic as true when Ask for CNIC is ticked", async () => {
+    m.createEventRequest.mockResolvedValue({ kind: "saved" });
+    render(<EventForm timeZone="UTC" />);
+    const user = await fill();
+    await user.click(screen.getByLabelText("Ask for CNIC"));
+    await user.click(screen.getByRole("button", { name: "Create event" }));
+    expect((m.createEventRequest.mock.calls[0][0] as FormData).get("collectCnic")).toBe("true");
   });
   it("attaches the chosen banner", async () => {
     m.createEventRequest.mockResolvedValue({ kind: "saved" });
@@ -46,10 +55,10 @@ describe("EventForm", () => {
   it("refuses an oversized banner in the browser without sending anything", async () => {
     render(<EventForm timeZone="UTC" />);
     const user = await fill();
-    const big = new File([new Uint8Array(500 * 1024 + 1)], "big.png", { type: "image/png" });
+    const big = new File([new Uint8Array(700 * 1024 + 1)], "big.png", { type: "image/png" });
     await user.upload(screen.getByLabelText("Banner image (optional)"), big);
     await user.click(screen.getByRole("button", { name: "Create event" }));
-    expect(await screen.findByRole("link", { name: "The banner must be 500 KB or smaller." })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "The banner must be 700 KB or smaller." })).toBeInTheDocument();
     expect(m.createEventRequest).not.toHaveBeenCalled();
   });
   it("asks for missing dates without sending", async () => {
@@ -80,7 +89,7 @@ describe("EventForm (editing)", () => {
   const event = {
     id: "e1", title: "Intro to CTF", category: "ctf" as const, description: "Guided beginner challenges.", startsAt: "2099-01-01T04:30:00.000Z",
     platform: "Google Meet", speaker: null, bannerUrl: "https://demo.supabase.co/storage/v1/object/public/event-banners/a.png",
-    registrationDeadline: "2098-12-30T04:30:00.000Z", capacity: 40, registeredCount: 12, createdAt: "2024-01-01T00:00:00.000Z",
+    registrationDeadline: "2098-12-30T04:30:00.000Z", capacity: 40, registeredCount: 12, collectCnic: false, createdAt: "2024-01-01T00:00:00.000Z",
   };
   beforeEach(() => vi.resetAllMocks());
   it("fills the fields from the event, with times shown in the site time zone", () => {
@@ -90,6 +99,11 @@ describe("EventForm (editing)", () => {
     expect(screen.getByLabelText("Starts")).toHaveValue("2099-01-01T10:00");
     expect(screen.getByLabelText("Capacity")).toHaveValue(40);
     expect(screen.getByText(/12 already registered/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Ask for CNIC")).not.toBeChecked();
+  });
+  it("shows Ask for CNIC ticked for an event that collects it", () => {
+    render(<EventForm timeZone="UTC" event={{ ...event, collectCnic: true }} />);
+    expect(screen.getByLabelText("Ask for CNIC")).toBeChecked();
   });
   it("saves with the update request, not the create one, and returns to the list", async () => {
     m.updateEventRequest.mockResolvedValue({ kind: "saved" });

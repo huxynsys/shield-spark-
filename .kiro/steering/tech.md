@@ -33,7 +33,7 @@ Why: each one adds weight, risk and things to maintain.
 ## Scalable and maintainable
 - Layers: UI -> API route -> service -> repository -> Supabase. Why: one layer changes at a time.
 - Small files, typed inputs and outputs, no copy-paste. Paginate lists. Index filtered columns.
-- Free limits: 500 MB database, 1 GB files (cap banners near 500 KB), 5 GB traffic a month.
+- Free limits: 500 MB database, 1 GB files (cap banners near 700 KB), 5 GB traffic a month.
 
 ## Commands
 - Run: `npm run dev` (http://localhost:3000)

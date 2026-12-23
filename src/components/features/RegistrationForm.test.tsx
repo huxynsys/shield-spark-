@@ -23,8 +23,12 @@ async function fill(name = "Asha Khan", email = "asha@mail.com") {
   const user = userEvent.setup();
   await user.type(screen.getByLabelText("Full name"), name);
   await user.type(screen.getByLabelText("Email"), email);
+  await user.selectOptions(screen.getByLabelText("Student or professional"), "student");
+  await user.type(screen.getByLabelText("University"), "FAST");
+  await user.type(screen.getByLabelText("LinkedIn profile"), "https://linkedin.com/in/asha");
   return user;
 }
+const details = { participantType: "student", organisation: "FAST", linkedinUrl: "https://linkedin.com/in/asha" };
 
 describe("RegistrationForm", () => {
   beforeEach(() => {
@@ -52,6 +56,34 @@ describe("RegistrationForm", () => {
     expect(w().siteKey).toBe("0xSITE");
   });
 
+  it("names the organisation field after the visitor's choice", async () => {
+    render(<RegistrationForm {...props} />);
+    expect(screen.getByLabelText("University or organization")).toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByLabelText("Student or professional"), "professional");
+    expect(screen.getByLabelText("Organization")).toHaveAccessibleDescription(/company or organization/);
+    expect(screen.getByLabelText("LinkedIn profile")).toHaveAttribute("type", "url");
+  });
+  it("has no CNIC field unless the event asks for it, and sends no CNIC", async () => {
+    submitRegistration.mockResolvedValue({ kind: "registered", spotsLeft: 4 });
+    render(<RegistrationForm {...props} />);
+    expect(screen.queryByLabelText("CNIC")).not.toBeInTheDocument();
+    const user = await fill();
+    give("token-1");
+    await user.click(screen.getByRole("button", { name: "Register" }));
+    expect(submitRegistration.mock.calls[0][1]).not.toHaveProperty("cnic");
+  });
+  it("requires the CNIC before sending when the event asks for it, without using the token", async () => {
+    submitRegistration.mockResolvedValue({ kind: "registered", spotsLeft: 4 });
+    render(<RegistrationForm {...props} collectCnic />);
+    const user = await fill();
+    give("token-1");
+    await user.click(screen.getByRole("button", { name: "Register" }));
+    expect(submitRegistration).not.toHaveBeenCalled();
+    expect(screen.getByLabelText("CNIC")).toHaveAccessibleDescription(/Enter your CNIC as 13 digits/);
+    await user.type(screen.getByLabelText("CNIC"), "35202-1234567-1");
+    await user.click(screen.getByRole("button", { name: "Register" }));
+    expect(submitRegistration.mock.calls[0][1]).toMatchObject({ cnic: "35202-1234567-1", turnstileToken: "token-1" });
+  });
   it("asks the visitor to wait, and sends nothing, when the security check has not finished", async () => {
     render(<RegistrationForm {...props} />);
     const user = await fill();
@@ -78,7 +110,7 @@ describe("RegistrationForm", () => {
     await user.click(screen.getByRole("button", { name: "Register" }));
 
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("You are registered"));
-    expect(submitRegistration).toHaveBeenCalledWith(ID, { name: "  Asha Khan ", email: "asha@mail.com", turnstileToken: "token-1" });
+    expect(submitRegistration).toHaveBeenCalledWith(ID, { name: "  Asha Khan ", email: "asha@mail.com", ...details, turnstileToken: "token-1" });
     const confirmation = screen.getByRole("status");
     expect(confirmation).toHaveTextContent("Asha Khan at Intro to CTF");
     expect(confirmation).toHaveTextContent("Tue 20 Jan 2099, 10:00 AM UTC");

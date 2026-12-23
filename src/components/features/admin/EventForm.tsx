@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useUnsavedChangesWarning } from "@/lib/use-unsaved-changes";
 import { Button } from "@/components/ui/Button";
-import { BANNER_MAX_BYTES, BANNER_TYPES } from "@/lib/banner";
+import { BANNER_MAX_BYTES, BANNER_MAX_LABEL, BANNER_TYPES } from "@/lib/banner";
 import { createEventRequest, updateEventRequest } from "@/lib/event-admin-client";
 import { isoToZonedLocal, zonedTimeToIso } from "@/lib/format-date";
 import { EVENT_LIMITS } from "@/lib/schemas/event";
@@ -48,11 +48,12 @@ export function EventForm({ timeZone, event }: { timeZone: string; event?: Event
   const id = (field: Field) => `${prefix}-${field}`;
   const [values, setValues] = useState(() => initialValues(event, timeZone));
   const [removeBanner, setRemoveBanner] = useState(false);
+  const [collectCnic, setCollectCnic] = useState(event?.collectCnic ?? false);
   const [banner, setBanner] = useState<File | null>(null);
   const [initial] = useState(() => JSON.stringify(initialValues(event, timeZone)));
   // A new event cannot start in the past, so the picker starts at now. Editing keeps any date, so old events can be fixed.
   const [earliest] = useState(() => (event ? undefined : isoToZonedLocal(new Date().toISOString(), timeZone)));
-  useUnsavedChangesWarning(JSON.stringify(values) !== initial || banner !== null || removeBanner);
+  useUnsavedChangesWarning(JSON.stringify(values) !== initial || banner !== null || removeBanner || collectCnic !== (event?.collectCnic ?? false));
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -75,7 +76,7 @@ export function EventForm({ timeZone, event }: { timeZone: string; event?: Event
     const registrationDeadline = zonedTimeToIso(values.registrationDeadline, timeZone);
     if (!startsAt) found.startsAt = "Enter the start date and time.";
     if (!registrationDeadline) found.registrationDeadline = "Enter the registration deadline date and time.";
-    if (banner && banner.size > BANNER_MAX_BYTES) found.banner = "The banner must be 500 KB or smaller.";
+    if (banner && banner.size > BANNER_MAX_BYTES) found.banner = `The banner must be ${BANNER_MAX_LABEL} or smaller.`;
     if (Object.keys(found).length > 0 || !startsAt || !registrationDeadline) return fail(found);
     setBusy(true);
     const body = new FormData();
@@ -87,6 +88,7 @@ export function EventForm({ timeZone, event }: { timeZone: string; event?: Event
     body.set("platform", values.platform);
     body.set("speaker", values.speaker);
     body.set("capacity", values.capacity);
+    body.set("collectCnic", String(collectCnic));
     if (banner) body.set("banner", banner);
     if (event && removeBanner) body.set("removeBanner", "true");
     const result = await (event ? updateEventRequest(event.id, body) : createEventRequest(body));
@@ -115,7 +117,7 @@ export function EventForm({ timeZone, event }: { timeZone: string; event?: Event
     startsAt: `Time zone: ${timeZone}.`,
     registrationDeadline: `Time zone: ${timeZone}. Must be at or before the start.`,
     capacity: `Whole number, ${EVENT_LIMITS.capacity.min} to ${EVENT_LIMITS.capacity.max}.${event ? ` ${event.registeredCount} already registered.` : ""}`,
-    banner: event?.bannerUrl ? "JPEG, PNG or WebP, up to 500 KB. Choosing a file replaces the current banner." : "JPEG, PNG or WebP, up to 500 KB.",
+    banner: event?.bannerUrl ? `JPEG, PNG or WebP, up to ${BANNER_MAX_LABEL}. Choosing a file replaces the current banner.` : `JPEG, PNG or WebP, up to ${BANNER_MAX_LABEL}.`,
   };
   const control = (field: Field) => {
     switch (field) {
@@ -185,6 +187,24 @@ export function EventForm({ timeZone, event }: { timeZone: string; event?: Event
           )}
         </div>
       ))}
+      <div className="flex min-h-11 items-start gap-3">
+        <input
+          id={`${prefix}-collectCnic`}
+          type="checkbox"
+          checked={collectCnic}
+          onChange={(e) => setCollectCnic(e.target.checked)}
+          aria-describedby={`${prefix}-collectCnic-hint`}
+          className="mt-0.5 size-5 shrink-0"
+        />
+        <div>
+          <label htmlFor={`${prefix}-collectCnic`} className="font-semibold">
+            Ask for CNIC
+          </label>
+          <p id={`${prefix}-collectCnic-hint`} className="text-sm text-muted">
+            People registering must enter their 13-digit CNIC. Only admins can see it.
+          </p>
+        </div>
+      </div>
       {event?.bannerUrl && (
         <label className="flex min-h-11 items-center gap-3">
           <input type="checkbox" checked={removeBanner} onChange={(e) => setRemoveBanner(e.target.checked)} className="size-5" />

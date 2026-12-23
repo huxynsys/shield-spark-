@@ -1,3 +1,4 @@
+import type { ParticipantType } from "./registration";
 export const EVENT_CATEGORIES = ["webinar", "ctf", "workshop"] as const;
 export type EventCategory = (typeof EVENT_CATEGORIES)[number];
 
@@ -27,11 +28,18 @@ export type EventRecord = {
   registrationDeadline: string;
   capacity: number;
   registeredCount: number;
+  /** True when people registering must give their CNIC. */
+  collectCnic: boolean;
   createdAt: string;
 };
 
+/** One registration as admins see it. The newer fields are null for people who registered before they existed. */
 export type RegistrationRecord = {
   name: string;
   email: string;
+  linkedinUrl: string | null;
+  participantType: ParticipantType | null;
+  organisation: string | null;
+  cnic: string | null;
   createdAt: string;
 };

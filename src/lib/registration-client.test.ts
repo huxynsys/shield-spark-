@@ -2,7 +2,14 @@ import { describe, expect, it, vi } from "vitest";
 import { submitRegistration } from "./registration-client";
 
 const ID = "3f2b8c1e-9d4a-4e7b-8a61-5c0d2f9e7b34";
-const payload = { name: "Asha Khan", email: "asha@mail.com", turnstileToken: "token-1" };
+const payload = {
+  name: "Asha Khan",
+  email: "asha@mail.com",
+  linkedinUrl: "https://linkedin.com/in/asha",
+  participantType: "student",
+  organisation: "FAST",
+  turnstileToken: "token-1",
+};
 const reply = (body: unknown, status: number) =>
   vi.fn<typeof fetch>(async () => new Response(typeof body === "string" ? body : JSON.stringify(body), { status }));
 

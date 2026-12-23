@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { BANNER_BUCKET, BANNER_EXTENSIONS, BANNER_MAX_BYTES, type BannerType } from "@/lib/banner";
+import { BANNER_BUCKET, BANNER_EXTENSIONS, BANNER_MAX_BYTES, BANNER_MAX_LABEL, type BannerType } from "@/lib/banner";
 import { isOwnStorageImage } from "@/lib/event-banner";
 import { removeBannerObject, storeBannerObject } from "@/server/repositories/banner-repository";
 const startsWith = (bytes: Uint8Array, signature: number[], offset = 0) => signature.every((value, i) => bytes[offset + i] === value);
@@ -15,7 +15,7 @@ export type CheckedBanner = { ok: true; bytes: Uint8Array; type: BannerType } | 
 /** Checks size and real type. Returns the bytes to store, or a message for the admin. */
 export async function checkBanner(file: File, noun = "banner"): Promise<CheckedBanner> {
   if (file.size === 0) return { ok: false, message: `The ${noun} file is empty.` };
-  if (file.size > BANNER_MAX_BYTES) return { ok: false, message: `The ${noun} must be 500 KB or smaller.` };
+  if (file.size > BANNER_MAX_BYTES) return { ok: false, message: `The ${noun} must be ${BANNER_MAX_LABEL} or smaller.` };
   const bytes = new Uint8Array(await file.arrayBuffer());
   const type = detectImageType(bytes);
   if (!type) return { ok: false, message: `The ${noun} must be a JPEG, PNG or WebP image.` };

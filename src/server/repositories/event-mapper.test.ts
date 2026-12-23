@@ -13,6 +13,7 @@ const row: EventRow = {
   registration_deadline: "2098-12-30T10:00:00+00:00",
   capacity: 40,
   registered_count: 3,
+  collect_cnic: false,
   created_at: "2098-12-01T08:30:00.123456+00:00",
 };
 
@@ -30,6 +31,7 @@ describe("toEventRecord", () => {
       registrationDeadline: "2098-12-30T10:00:00.000Z",
       capacity: 40,
       registeredCount: 3,
+      collectCnic: false,
       createdAt: "2098-12-01T08:30:00.123Z",
     });
   });

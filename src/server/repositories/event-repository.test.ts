@@ -38,6 +38,7 @@ const row = (title: string) => ({
   registration_deadline: "2099-01-30T10:00:00+00:00",
   capacity: 20,
   registered_count: 0,
+  collect_cnic: false,
   created_at: "2098-01-01T00:00:00+00:00",
 });
 

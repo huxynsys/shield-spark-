@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useUnsavedChangesWarning } from "@/lib/use-unsaved-changes";
 import { Button } from "@/components/ui/Button";
-import { BANNER_MAX_BYTES, BANNER_TYPES } from "@/lib/banner";
+import { BANNER_MAX_BYTES, BANNER_MAX_LABEL, BANNER_TYPES } from "@/lib/banner";
 import { createTeamMemberRequest, updateTeamMemberRequest } from "@/lib/team-admin-client";
 import type { AdminTeamMember } from "@/types/content";
 
@@ -23,7 +23,7 @@ const HINTS: Record<Field, string> = {
   skills: "Separate with commas.",
   linkedinUrl: "A https://linkedin.com/… address.",
   sortOrder: "Whole number, 0 to 1000. Smaller numbers come first.",
-  photo: "JPEG, PNG or WebP, up to 500 KB.",
+  photo: `JPEG, PNG or WebP, up to ${BANNER_MAX_LABEL}.`,
 };
 const MAX_LENGTH: Record<"name" | "role" | "skills" | "linkedinUrl", number> = { name: 80, role: 80, skills: 300, linkedinUrl: 500 };
 
@@ -68,7 +68,7 @@ export function TeamMemberForm({ member }: { member?: AdminTeamMember }) {
   async function onSubmit(submitEvent: FormEvent<HTMLFormElement>) {
     submitEvent.preventDefault();
     if (busy) return;
-    if (photo && photo.size > BANNER_MAX_BYTES) return fail({ photo: "The photo must be 500 KB or smaller." });
+    if (photo && photo.size > BANNER_MAX_BYTES) return fail({ photo: `The photo must be ${BANNER_MAX_LABEL} or smaller.` });
     setBusy(true);
     const body = new FormData();
     for (const [key, value] of Object.entries(values)) body.set(key, value);

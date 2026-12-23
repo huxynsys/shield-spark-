@@ -1,7 +1,16 @@
 import { isRecord, postForm } from "./form-client";
 
 const GENERIC_FAILURE = "Something went wrong. Please try again.";
-export type RegistrationPayload = { name: string; email: string; turnstileToken: string };
+export type RegistrationPayload = {
+  name: string;
+  email: string;
+  linkedinUrl: string;
+  participantType: string;
+  organisation: string;
+  /** Sent only for events that ask for a CNIC. */
+  cnic?: string;
+  turnstileToken: string;
+};
 
 /**
  * registered: saved. invalid: show these messages beside the fields (the security token was not used).

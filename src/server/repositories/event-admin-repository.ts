@@ -35,6 +35,7 @@ const toRow = (input: CreateEventInput, bannerUrl: string | null) => ({
   banner_url: bannerUrl,
   registration_deadline: input.registrationDeadline,
   capacity: input.capacity,
+  collect_cnic: input.collectCnic,
 });
 /** Updates every editable column of an event. Returns null when no event has that ID. */
 export async function updateEventRow(id: string, input: CreateEventInput, bannerUrl: string | null): Promise<EventRecord | null> {

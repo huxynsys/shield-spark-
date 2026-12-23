@@ -74,13 +74,27 @@ describe("supabase migrations", () => {
     expect(sql).toMatch(/grant execute on function public\.register_for_event\(uuid, text, text\) to service_role/);
     expect(sql).not.toMatch(/security definer/i);
   });
+  it("replace register_for_event with the seven-argument version that enforces the CNIC rule, server role only", () => {
+    const latest = readFileSync(`${DIR}/0009_registration_details.sql`, "utf8");
+    expect(latest).toMatch(/drop function if exists public\.register_for_event\(uuid, text, text\);/);
+    expect(latest).toMatch(/from public\.events where id = p_event_id for update/);
+    expect(latest).toMatch(/if v_event\.collect_cnic and p_cnic is null then/);
+    expect(latest).toMatch(/case when v_event\.collect_cnic then p_cnic end/);
+    expect(latest.indexOf("'duplicate'")).toBeLessThan(latest.indexOf("'full'"));
+    const args = "uuid, text, text, text, text, text, text";
+    expect(latest).toContain(`revoke all on function public.register_for_event(${args}) from public, anon, authenticated;`);
+    expect(latest).toContain(`grant execute on function public.register_for_event(${args}) to service_role;`);
+  });
+  it("raise both image buckets to 700 KB", () => {
+    expect(sql).toMatch(/update storage\.buckets set file_size_limit = 716800 where id in \('event-banners', 'team-photos'\)/);
+  });
 
   it("keep the rate limit table and function server-only", () => {
     expect(sql).toMatch(/revoke all on public\.rate_limits from anon, authenticated/);
     expect(sql).toMatch(/revoke all on function public\.rate_limit_hit\(text, integer, integer\) from public, anon, authenticated/);
     expect(sql).toMatch(/grant execute on function public\.rate_limit_hit\(text, integer, integer\) to service_role/);
   });
-  it("create a public banner bucket limited to 500 KB and three image types, with no browser write policy on storage", () => {
+  it("create a public banner bucket limited to three image types, with no browser write policy on storage", () => {
     expect(sql).toMatch(/'event-banners', 'event-banners', true, 512000, array\['image\/jpeg', 'image\/png', 'image\/webp'\]/);
     expect(sql).not.toMatch(/on storage\.objects/);
   });

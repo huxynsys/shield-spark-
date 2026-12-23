@@ -38,14 +38,14 @@ describe("TeamMemberForm", () => {
     expect(screen.getByLabelText("Name")).toHaveValue("R");
     expect(screen.getByLabelText("Name")).toHaveAttribute("aria-invalid", "true");
   });
-  it("blocks a photo over 500 KB before sending", async () => {
+  it("blocks a photo over 700 KB before sending", async () => {
     render(<TeamMemberForm />);
-    const big = new File([new Uint8Array(600 * 1024)], "big.png", { type: "image/png" });
+    const big = new File([new Uint8Array(700 * 1024 + 1)], "big.png", { type: "image/png" });
     await userEvent.upload(screen.getByLabelText("Photo (optional)"), big);
     await userEvent.type(screen.getByLabelText("Name"), "Ravi");
     await userEvent.click(screen.getByRole("button", { name: "Add team member" }));
     expect(m.create).not.toHaveBeenCalled();
-    expect(screen.getByRole("alert")).toHaveTextContent("500 KB");
+    expect(screen.getByRole("alert")).toHaveTextContent("700 KB");
   });
   it("shows a general failure message", async () => {
     m.create.mockResolvedValue({ kind: "failed", message: "We could not reach the server." });

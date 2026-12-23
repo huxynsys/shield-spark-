@@ -32,6 +32,8 @@ const eventFields = (date: (label: string) => z.ZodType<string>) => ({
     .int("Capacity must be a whole number.")
     .min(EVENT_LIMITS.capacity.min, `Capacity must be at least ${EVENT_LIMITS.capacity.min}.`)
     .max(EVENT_LIMITS.capacity.max, `Capacity must be at most ${EVENT_LIMITS.capacity.max}.`),
+  /** Ask people registering for their CNIC. Off unless the admin turns it on. */
+  collectCnic: z.boolean("Choose whether to ask for a CNIC.").default(false),
 });
 /**
  * Input for creating an event. Unknown keys are rejected so clients cannot set server fields.

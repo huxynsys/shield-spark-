@@ -6,7 +6,9 @@ vi.mock("@/server/supabase/admin", () => ({ getSupabaseAdmin: () => ({ rpc, from
 import { findRegistrations, registerForEvent } from "./registration-repository";
 
 const ID = "3f2b8c1e-9d4a-4e7b-8a61-5c0d2f9e7b34";
-const params = { eventId: ID, name: "Asha Khan", email: "asha@mail.com" };
+const fields = { name: "Asha Khan", email: "asha@mail.com", linkedinUrl: "https://linkedin.com/in/asha", participantType: "student", organisation: "FAST" } as const;
+const params = { eventId: ID, ...fields };
+const rpcArgs = { p_event_id: ID, p_name: "Asha Khan", p_email: "asha@mail.com", p_linkedin_url: "https://linkedin.com/in/asha", p_participant_type: "student", p_organisation: "FAST" };
 
 describe("registration repository", () => {
   beforeEach(() => vi.resetAllMocks());
@@ -14,10 +16,15 @@ describe("registration repository", () => {
   it("calls the database function with prefixed parameter names and maps the answer", async () => {
     rpc.mockResolvedValue({ data: { status: "registered", spots_left: 6 }, error: null });
     expect(await registerForEvent(params)).toEqual({ status: "registered", spotsLeft: 6 });
-    expect(rpc).toHaveBeenCalledWith("register_for_event", { p_event_id: ID, p_name: "Asha Khan", p_email: "asha@mail.com" });
+    expect(rpc).toHaveBeenCalledWith("register_for_event", { ...rpcArgs, p_cnic: null });
+  });
+  it("sends the CNIC when one is given", async () => {
+    rpc.mockResolvedValue({ data: { status: "registered", spots_left: 6 }, error: null });
+    await registerForEvent({ ...params, cnic: "35202-1234567-1" });
+    expect(rpc).toHaveBeenCalledWith("register_for_event", { ...rpcArgs, p_cnic: "35202-1234567-1" });
   });
 
-  it.each(["registered", "duplicate", "full", "closed", "past", "not_found"])("passes the %s decision through", async (status) => {
+  it.each(["registered", "duplicate", "full", "closed", "past", "not_found", "cnic_required"])("passes the %s decision through", async (status) => {
     rpc.mockResolvedValue({ data: { status, spots_left: 0 }, error: null });
     expect((await registerForEvent(params)).status).toBe(status);
   });
@@ -44,15 +51,25 @@ describe("findRegistrations", () => {
     chain.eq.mockReturnValue(chain);
     chain.order.mockReturnValue(chain);
   });
+  const row = { name: "Asha", email: "a@mail.com", linkedin_url: null, participant_type: null, organisation: null, cnic: null, created_at: "2024-01-01T10:00:00+00:00" };
   it("reads one event's page, oldest first, without ids, and returns the total", async () => {
-    chain.range.mockResolvedValue({ data: [{ name: "Asha", email: "a@mail.com", created_at: "2024-01-01T10:00:00+00:00" }], count: 31, error: null });
+    chain.range.mockResolvedValue({ data: [row], count: 31, error: null });
     const result = await findRegistrations(ID, 25, 25);
     expect(from).toHaveBeenCalledWith("registrations");
-    expect(chain.select).toHaveBeenCalledWith("name,email,created_at", { count: "exact" });
+    expect(chain.select).toHaveBeenCalledWith("name,email,linkedin_url,participant_type,organisation,cnic,created_at", { count: "exact" });
     expect(chain.eq).toHaveBeenCalledWith("event_id", ID);
     expect(chain.order).toHaveBeenCalledWith("created_at", { ascending: true });
     expect(chain.range).toHaveBeenCalledWith(25, 49);
-    expect(result).toEqual({ registrations: [{ name: "Asha", email: "a@mail.com", createdAt: "2024-01-01T10:00:00.000Z" }], total: 31 });
+    expect(result).toEqual({
+      registrations: [{ name: "Asha", email: "a@mail.com", linkedinUrl: null, participantType: null, organisation: null, cnic: null, createdAt: "2024-01-01T10:00:00.000Z" }],
+      total: 31,
+    });
+  });
+  it("maps the newer registration details", async () => {
+    const full = { ...row, linkedin_url: "https://linkedin.com/in/asha", participant_type: "professional", organisation: "Acme", cnic: "35202-1234567-1" };
+    chain.range.mockResolvedValue({ data: [full], count: 1, error: null });
+    const [record] = (await findRegistrations(ID, 25, 0)).registrations;
+    expect(record).toMatchObject({ linkedinUrl: "https://linkedin.com/in/asha", participantType: "professional", organisation: "Acme", cnic: "35202-1234567-1" });
   });
   it("throws a generic error when loading fails", async () => {
     chain.range.mockResolvedValue({ data: null, count: null, error: { message: "secret detail" } });

@@ -32,10 +32,10 @@ sql -c "insert into public.events (id,title,category,description,starts_at,platf
         values ('00000000-0000-0000-0000-0000000000a1','Race event','ctf','Concurrency test event.',now()+interval '9 days','Online',now()+interval '4 days',3),
                ('00000000-0000-0000-0000-0000000000a2','Twin event','ctf','Concurrency test event.',now()+interval '9 days','Online',now()+interval '4 days',20)"
 for i in $(seq 1 12); do
-  sql -tA -c "select public.register_for_event('00000000-0000-0000-0000-0000000000a1','Person $i','p$i@mail.com')" >/dev/null &
+  sql -tA -c "select public.register_for_event('00000000-0000-0000-0000-0000000000a1','Person $i','p$i@mail.com', 'https://linkedin.com/in/x', 'student', 'FAST', null)" >/dev/null &
 done
 for _ in $(seq 1 8); do
-  sql -tA -c "select public.register_for_event('00000000-0000-0000-0000-0000000000a2','Same Person','same@mail.com')" >/dev/null &
+  sql -tA -c "select public.register_for_event('00000000-0000-0000-0000-0000000000a2','Same Person','same@mail.com', 'https://linkedin.com/in/x', 'student', 'FAST', null)" >/dev/null &
 done
 for i in $(seq 1 20); do
   sql -tA -c "select public.rate_limit_hit('race:key', 5, 60)" > "/tmp/rl-$NAME-$i.out" &

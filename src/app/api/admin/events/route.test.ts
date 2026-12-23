@@ -37,7 +37,7 @@ describe("POST /api/admin/events", () => {
     expect(response.status).toBe(415);
   });
   it("refuses an oversized request from its declared length", async () => {
-    expect((await call(form(), { "content-length": String(600 * 1024) })).status).toBe(413);
+    expect((await call(form(), { "content-length": String(800 * 1024) })).status).toBe(413);
     expect(m.createEvent).not.toHaveBeenCalled();
   });
   it("creates the event, passes numbers as numbers and the admin id, and refreshes the public pages", async () => {
@@ -46,6 +46,11 @@ describe("POST /api/admin/events", () => {
     expect(await response.json()).toEqual({ status: "created", event: { id: "e1" } });
     expect(m.createEvent).toHaveBeenCalledWith({ title: "T", capacity: 40, speaker: "" }, null, "admin-1");
     expect(m.revalidatePath).toHaveBeenCalledWith("/events");
+  });
+  it("turns the Ask for CNIC checkbox text into a boolean", async () => {
+    await call(form({ title: "T", collectCnic: "true" }));
+    await call(form({ title: "T", collectCnic: "false" }));
+    expect(m.createEvent.mock.calls.map(([fields]) => fields.collectCnic)).toEqual([true, false]);
   });
   it("passes a banner file along, and treats an empty file field as no banner", async () => {
     await call(form({ title: "T", banner: new File([new Uint8Array([1])], "b.png", { type: "image/png" }) }));
@@ -61,10 +66,10 @@ describe("POST /api/admin/events", () => {
     expect(m.createEvent).not.toHaveBeenCalled();
   });
   it("returns field errors with 400", async () => {
-    m.createEvent.mockResolvedValue({ status: "invalid", fieldErrors: { banner: "The banner must be 500 KB or smaller." } });
+    m.createEvent.mockResolvedValue({ status: "invalid", fieldErrors: { banner: "The banner must be 700 KB or smaller." } });
     const response = await call(form());
     expect(response.status).toBe(400);
-    expect((await response.json()).fieldErrors.banner).toMatch(/500 KB/);
+    expect((await response.json()).fieldErrors.banner).toMatch(/700 KB/);
     expect(m.revalidatePath).not.toHaveBeenCalled();
   });
   it("answers 500 with no details and logs nothing private when saving fails", async () => {

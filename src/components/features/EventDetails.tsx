@@ -88,6 +88,7 @@ export function EventDetails({ event, timeZone, now }: EventDetailsProps) {
             eventTitle={event.title}
             whenText={formatEventDate(event.startsAt, timeZone)}
             siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+            collectCnic={event.collectCnic}
           />
         )}
       </section>

@@ -4,7 +4,7 @@ import { timestamp } from "./row-parsing";
 
 /** Columns the public site reads. created_by is left out on purpose. */
 export const EVENT_COLUMNS =
-  "id,title,category,description,starts_at,platform,speaker,banner_url,registration_deadline,capacity,registered_count,created_at";
+  "id,title,category,description,starts_at,platform,speaker,banner_url,registration_deadline,capacity,registered_count,collect_cnic,created_at";
 
 /** An events row as Supabase returns it (snake_case, timestamps as strings). Checked before use. */
 export const eventRowSchema = z.object({
@@ -19,6 +19,7 @@ export const eventRowSchema = z.object({
   registration_deadline: timestamp,
   capacity: z.number().int().nonnegative(),
   registered_count: z.number().int().nonnegative(),
+  collect_cnic: z.boolean(),
   created_at: timestamp,
 });
 export type EventRow = z.infer<typeof eventRowSchema>;
@@ -37,6 +38,7 @@ export function toEventRecord(row: EventRow): EventRecord {
     registrationDeadline: toIso(row.registration_deadline),
     capacity: row.capacity,
     registeredCount: row.registered_count,
+    collectCnic: row.collect_cnic,
     createdAt: toIso(row.created_at),
   };
 }

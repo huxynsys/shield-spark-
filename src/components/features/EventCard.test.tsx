@@ -26,6 +26,7 @@ const event = (patch: Partial<EventRecord> = {}): EventRecord => ({
   registrationDeadline: "2099-01-18T10:00:00Z",
   capacity: 10,
   registeredCount: 4,
+  collectCnic: false,
   createdAt: "2098-12-01T00:00:00Z",
   ...patch,
 });
