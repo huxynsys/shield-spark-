@@ -55,7 +55,7 @@ Already done from the demo spec: scaffold, theme, navbar, footer, button, hero, 
 - [x] G2. SEO per seo.md: metadata, robots, sitemap, JSON-LD, Open Graph, site-wide keyword density test (report shortfalls, never pad), Lighthouse. (R7)
 - [x] G3. Playwright: visitor flows, admin flow, forms, chatbot. (R1-R6)
 - [x] G4. Responsive and accessibility pass at 375px and 1280px, ux.md check, reviewer agent. (R7)
-- [ ] G5. README, setup guide for Supabase, Turnstile, Gemini and email, deploy to Vercel (ask first). (R7)
+- [x] G5. README, setup guide for Supabase, Turnstile, Gemini and email, deploy to Vercel (ask first). (R7)
 
 ## Cut list (later)
 Dedicated CTF platform, learning resources, blog, member dashboard, student accounts, payments.

@@ -4,7 +4,7 @@ Every service below has a free plan and needs no card.
 ## 1. Supabase
 1. Create a project at supabase.com.
 2. Project settings > API: copy the project URL, the anon key and the service-role key into `.env.local` as `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`. The service-role key is secret and server only.
-3. SQL editor: run every file in `supabase/migrations`, in number order (`0001` to `0011`), one file per run. `0003_grants.sql` is required because Supabase no longer grants new tables to the API roles. Each file is safe to read before running; none drops data.
+3. SQL editor: run every file in `supabase/migrations`, in number order (`0001` to `0011`), one file per run. `0003_grants.sql` is required because Supabase no longer grants new tables to the API roles. No migration drops a table or column; the only deletes are the scheduled purges of old rate-limit and audit rows.
 4. Create the first admin: `ADMIN_EMAIL=you@mail.com ADMIN_PASSWORD='12+ character passphrase' npm run create-admin -- --confirm`. Sign in at `/admin/login` (there is no public link).
 
 ## 2. Cloudflare Turnstile

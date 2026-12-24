@@ -1,5 +1,5 @@
 # Progress
-Spec: `shieldspark-site`. Done: A1-A4, B1-B6, C1-C8, D1-D4, E1-E9, F1-F3, G1-G4 (38 of 39). Next: G5 (README, setup guide, deploy after asking).
+Spec: `shieldspark-site`. Done: A1-A4, B1-B6, C1-C8, D1-D4, E1-E9, F1-F3, G1-G5 (39 of 39). Deploy to Vercel is live at shieldsparkcia.vercel.app.
 ## Works
 - User request (outside the spec): registration asks for LinkedIn, student or professional, university or organization, and a CNIC when the event asks (0d8e7a6); collaborative events with partner name and external link, no on-site form (f6e2996); admin sidebar, dashboard overview, shared headers, tables and empty states (a44d5d6); images up to 700 KB; achievements as milestone, shield, award or certificate with details, giver, date and a required picture (4a45aaf). Verified: npm test 1267 pass, lint, tsc, build, impeccable detect clean. Not seen in a browser (needs the migrations below).
 - Audit fixes (card focus ring, reduced motion, solid headlines, 70ch About copy) and Home critique fixes (022a00d, d05ff5e). Gradient headline left as in design.md.
