@@ -52,8 +52,8 @@ body:has([data-theme="light"]) {
   --color-surface-deep: #efe2cc;
   --color-foreground: #141414;
   --color-muted: #5c5349;
-  /* Orange text needs a deeper shade on cream: 5.3:1, where #f26a2a is under 3:1. */
-  --color-primary-light: #a8460f;
+  /* Bright orange accent by owner choice for this preview. On cream it is under 3:1, below the 4.5:1 text rule. */
+  --color-primary-light: #f26a2a;
   --color-danger: #b42318;
   --color-success: #157f3c;
   /* Turns the white hairlines (border-white/10 and friends) into black ones. */
