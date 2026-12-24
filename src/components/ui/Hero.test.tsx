@@ -3,11 +3,12 @@ import { describe, expect, it } from "vitest";
 import { Hero } from "./Hero";
 
 describe("Hero", () => {
-  it("has one h1 with the primary keyword", () => {
+  it("has one h1 with the community name and the primary keyword in the first paragraph", () => {
     render(<Hero />);
     const headings = screen.getAllByRole("heading", { level: 1 });
     expect(headings).toHaveLength(1);
-    expect(headings[0]).toHaveTextContent(/cybersecurity/i);
+    expect(headings[0]).toHaveTextContent("SHIELD SPARK");
+    expect(screen.getByText(/student cybersecurity community/i)).toBeInTheDocument();
   });
 
   it("shows the tagline from the brand brief", () => {

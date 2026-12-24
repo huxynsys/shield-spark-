@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/page-metadata";
 import Image from "next/image";
+import Link from "next/link";
 import { SocialButtons } from "@/components/features/SocialButtons";
 import { Button } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Section";
@@ -35,6 +36,14 @@ const LOGO_PARTS = [
     meaning: "The CIA triad",
     text: "Confidentiality, Integrity and Availability: the three principles of information security, placed around the shield.",
   },
+] as const;
+
+const LEADERS = [
+  { name: "Lal Hussain", role: "Founder and President" },
+  { name: "Muhammad Shahid", role: "Founding Member, Head of Media and Brand Strategy" },
+  { name: "Muhammad Zubair", role: "Founding Member, Head of Web and Operations" },
+  { name: "Abdullah Malik", role: "Founding Member, Head of Events and Collaborations" },
+  { name: "Tamheed Tariq", role: "Founding Member, Head of CTFs and Labs" },
 ] as const;
 
 const OBJECTIVES = [
@@ -74,7 +83,29 @@ export default async function AboutPage() {
             together, build their capabilities, develop innovative ideas and grow into responsible cyber security
             professionals.
           </p>
+          <p>
+            ShieldSpark was founded by Lal Hussain on 8 December 2026, together with four founding members who
+            continue to lead its work today.
+          </p>
         </div>
+      </Section>
+
+      <Section id="leadership" title="Founders and Leadership">
+        <p className={bodyText}>
+          Lal Hussain founded ShieldSpark and serves as its President. Muhammad Shahid, Muhammad Zubair, Abdullah Malik
+          and Tamheed Tariq joined him as founding members, and each now leads one area of our cyber security work.
+        </p>
+        <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {LEADERS.map(({ name, role }) => (
+            <li key={name} className="rounded-2xl border border-white/10 bg-surface p-6">
+              <h3 className="text-lg font-semibold text-foreground">{name}</h3>
+              <p className="mt-2 text-sm text-muted">{role}</p>
+            </li>
+          ))}
+        </ul>
+        <p className={`mt-6 ${bodyText}`}>
+          Meet the wider team on the <Link href="/team" className="text-primary underline underline-offset-4">Our Team</Link> page.
+        </p>
       </Section>
 
       <Section id="vision" title="Vision">

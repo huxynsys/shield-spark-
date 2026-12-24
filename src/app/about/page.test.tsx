@@ -30,6 +30,7 @@ describe("AboutPage", () => {
     render(await AboutPage());
     expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
       "Our Story",
+      "Founders and Leadership",
       "Vision",
       "Mission",
       "Core Values",
@@ -40,6 +41,20 @@ describe("AboutPage", () => {
     ]);
   });
 
+  it("names the founder, the founding date and the five leaders with their roles", async () => {
+    render(await AboutPage());
+    expect(screen.getByText(/founded by Lal Hussain on 8 December 2026/)).toBeInTheDocument();
+    const leaders = screen.getByRole("region", { name: "Founders and Leadership" });
+    expect([...leaders.querySelectorAll("h3")].map((h) => h.textContent)).toEqual([
+      "Lal Hussain",
+      "Muhammad Shahid",
+      "Muhammad Zubair",
+      "Abdullah Malik",
+      "Tamheed Tariq",
+    ]);
+    expect(leaders).toHaveTextContent("Founder and President");
+    expect(leaders).toHaveTextContent("Head of CTFs and Labs");
+  });
   it("lists the six core values from the brand document", async () => {
     render(await AboutPage());
     const values = screen.getByRole("region", { name: "Core Values" });
