@@ -18,7 +18,7 @@ export const config = {
   matcher: [
     {
       // Pages only: API routes return JSON, and static files carry no scripts of their own.
-      source: "/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|logo-shieldspark.png).*)",
+      source: "/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|logo-shieldspark.png|logo-shield-mark.png).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },

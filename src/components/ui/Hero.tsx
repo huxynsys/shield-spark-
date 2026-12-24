@@ -9,18 +9,15 @@ export function Hero() {
         aria-hidden="true"
         className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,var(--color-surface-deep),transparent_65%)]"
       />
-      {/* The logo has black lettering, so it sits on a light panel (same as the About page). */}
-      <div className="mb-10 rounded-3xl bg-foreground p-4 sm:p-6">
-        <Image
-          src="/logo-shieldspark.png"
-          alt="ShieldSpark logo: an orange lightning bolt on a dark shield, with the letters C, I and A around it"
-          width={759}
-          height={668}
-          sizes="(min-width: 1024px) 384px, (min-width: 640px) 320px, 256px"
-          priority
-          className="h-auto w-64 sm:w-80 lg:w-96"
-        />
-      </div>
+      <Image
+        src="/logo-shield-mark.png"
+        alt="ShieldSpark logo: an orange lightning bolt on a dark shield, with the letters C, I and A around it"
+        width={470}
+        height={478}
+        sizes="(min-width: 1024px) 352px, (min-width: 640px) 288px, 224px"
+        priority
+        className="mb-8 h-auto w-56 sm:w-72 lg:w-88"
+      />
       <h1 className="font-display text-5xl font-bold tracking-wide text-foreground sm:text-6xl lg:text-7xl">
         SHIELD <span className="text-primary">SPARK</span>
       </h1>
