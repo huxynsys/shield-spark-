@@ -1,5 +1,6 @@
 import { FeaturedEvents } from "@/components/features/FeaturedEvents";
 import { AchievementsSection } from "@/components/features/home/AchievementsSection";
+import { CyberOps } from "@/components/features/home/CyberOps";
 import { ContactCta } from "@/components/features/home/ContactCta";
 import { Faq } from "@/components/features/home/Faq";
 import { JoinCommunity } from "@/components/features/home/JoinCommunity";
@@ -19,6 +20,7 @@ export default async function HomePage() {
     <main className="flex flex-1 flex-col">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildOrganizationJsonLd(settings, getSiteUrl())) }} />
       <Hero />
+      <CyberOps />
       <FeaturedEvents />
       <WhatWeDo />
       <WhoWeAre />

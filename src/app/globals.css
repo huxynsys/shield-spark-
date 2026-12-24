@@ -50,3 +50,39 @@ h3 {
     transition-property: color, background-color, border-color, outline-color, opacity, box-shadow !important;
   }
 }
+/* Cyber visuals: faint grid, scanline, map pulses. All decorative. */
+.cyber-grid {
+  background-image: linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.cyber-scan {
+  pointer-events: none;
+  position: absolute;
+  inset-inline: 0;
+  height: 25%;
+  background: linear-gradient(transparent, rgb(240 82 7 / 0.12), transparent);
+  animation: cyber-scan 5s linear infinite;
+}
+.threat-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: threat-ping 2.4s ease-out infinite;
+}
+.threat-arc {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: threat-arc 5s ease-in-out infinite;
+}
+@keyframes cyber-scan {
+  from { top: -25%; }
+  to { top: 100%; }
+}
+@keyframes threat-ping {
+  from { transform: scale(1); opacity: 0.9; }
+  to { transform: scale(4); opacity: 0; }
+}
+@keyframes threat-arc {
+  0% { stroke-dashoffset: 1; opacity: 1; }
+  60% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
