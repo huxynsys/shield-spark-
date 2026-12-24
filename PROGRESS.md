@@ -10,5 +10,5 @@ Spec: `shieldspark-site`. Done: A1-A4, B1-B6, C1-C8, D1-D4, E1-E9, F1-F3, G1-G4 
 ## In progress
 - Admin activity log: table + 6-month purge committed (ee91830, not applied live). Still to do: repository, service, route hooks, sign-in/out, daily purge, admin page, tests. Security items 2 and 5 waiting.
 ## Broken or blocked
-- Migrations 0009, 0010 and 0011 are not applied to the live database. Until they are, pages that read events or registrations fail. `npm run test:sql` not run (Docker was not running).
+- Migrations 0009, 0010 and 0011 are not applied to the live database (0011 constraint-name clash fixed in 0f26e8a, not re-run yet). Until they are, pages that read events or registrations fail. `npm run test:sql` not run (Docker was not running).
 - Admin sign-in e2e fails: ADMIN_PASSWORD in .env.local differs from the Supabase account password. C6 manual registration test still open.
