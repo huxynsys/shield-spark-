@@ -11,7 +11,7 @@ Colours come from the logo (orange lightning on a dark slate shield).
 
 ## Colours (define once as Tailwind theme tokens, never hard-code hex in components)
 - background `#0B0B0F`, surface/cards `#2F3A4C` fading to `#231615`
-- primary orange `#F26A2A`, light orange `#EB8F62` (4.5:1 on the card colour; #E8895A was 4.46)
+- primary light orange `#FF9A52`, lighter orange `#FFB683` (both above 4.5:1 on the card colour)
 - text `#FFFFFF`, muted text `#A7ADB8`, border white at 10% opacity
 - gradient for buttons only: light orange -> orange. Headlines are solid (white, one orange accent word)
 - error `#FF5C5C`, success `#4ADE80`
