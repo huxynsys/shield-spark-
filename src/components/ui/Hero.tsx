@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { SITE_TAGLINE } from "@/lib/nav";
 import { Button } from "./Button";
+import { ThreatMap } from "./ThreatMap";
 
 export function Hero() {
   return (
@@ -9,6 +10,7 @@ export function Hero() {
         aria-hidden="true"
         className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,var(--color-surface-deep),transparent_65%)]"
       />
+      <ThreatMap plain className="absolute left-1/2 top-24 -z-10 h-auto w-[min(95vw,64rem)] -translate-x-1/2 opacity-40" />
       <Image
         src="/logo-shield-mark.png"
         alt="ShieldSpark logo: an orange lightning bolt on a dark shield, with the letters C, I and A around it"

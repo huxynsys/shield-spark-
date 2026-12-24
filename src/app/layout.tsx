@@ -3,11 +3,16 @@ import { connection } from "next/server";
 import { Inter, Orbitron } from "next/font/google";
 import { ChatWidget } from "@/components/features/ChatWidget";
 import { Footer } from "@/components/ui/Footer";
+import { SecurityFloaters } from "@/components/ui/SecurityFloaters";
 import { HideOnAdmin } from "@/components/ui/HideOnAdmin";
 import { Navbar } from "@/components/ui/Navbar";
 import { HOME_DESCRIPTION, HOME_TITLE, homeMetadata } from "@/lib/page-metadata";
 import { getSiteUrl } from "@/lib/site-config";
 import "./globals.css";
+
+
+
+
 
 
 const orbitron = Orbitron({ variable: "--font-orbitron", subsets: ["latin"] });
@@ -34,6 +39,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           Skip to content
         </a>
         <HideOnAdmin>
+          <SecurityFloaters />
           <Navbar />
         </HideOnAdmin>
         <div id="main-content" className="flex flex-1 flex-col">

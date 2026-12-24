@@ -26,7 +26,7 @@ const arc = ([a, b]: readonly [number, number]) => {
   return `M${x1} ${y1}Q${(x1 + x2) / 2} ${cy} ${x2} ${y2}`;
 };
 /** Decorative dot-matrix world map with simulated suspicious activity. Carries no data. */
-export function ThreatMap({ className }: { className?: string }) {
+export function ThreatMap({ className, plain = false }: { className?: string; plain?: boolean }) {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false" className={className}>
       <defs>
@@ -35,10 +35,10 @@ export function ThreatMap({ className }: { className?: string }) {
         </pattern>
       </defs>
       <path d={land} fill="url(#threat-dots)" opacity="0.55" />
-      {ARCS.map((a, i) => (
+      {!plain && ARCS.map((a, i) => (
         <path key={i} d={arc(a)} pathLength={1} className="threat-arc fill-none stroke-primary" strokeWidth="0.6" style={{ animationDelay: `${i * 0.7}s` }} />
       ))}
-      {NODES.map((n, i) => {
+      {!plain && NODES.map((n, i) => {
         const [x, y] = project(n);
         return (
           <g key={i}>
