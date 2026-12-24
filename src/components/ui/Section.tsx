@@ -8,7 +8,7 @@ export function Section({ id, title, children, className }: SectionProps) {
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className={["scroll-mt-24 px-4 py-16 sm:px-6", className].filter(Boolean).join(" ")}
+      className={["scroll-mt-24 px-4 py-12 sm:px-6 sm:py-16", className].filter(Boolean).join(" ")}
     >
       <div className="mx-auto max-w-6xl">
         <h2 id={`${id}-title`} className="font-display text-2xl font-bold sm:text-3xl">
