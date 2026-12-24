@@ -39,38 +39,6 @@ h2,
 h3 {
   text-wrap: balance;
 }
-/*
- * Light theme preview, used only by the test page /home-light (data-theme="light").
- * Cream background, black text, orange accent. Remove this block and src/app/home-light to drop it.
- */
-html:has([data-theme="light"]) {
-  color-scheme: light;
-}
-body:has([data-theme="light"]) {
-  --color-background: #f8f1e4;
-  --color-surface: #fffaf1;
-  --color-surface-deep: #efe2cc;
-  --color-foreground: #141414;
-  --color-muted: #5c5349;
-  /* Bright orange accent by owner choice for this preview. On cream it is under 3:1, below the 4.5:1 text rule. */
-  --color-primary-light: #f26a2a;
-  --color-danger: #b42318;
-  --color-success: #157f3c;
-  /* Turns the white hairlines (border-white/10 and friends) into black ones. */
-  --color-white: #141414;
-}
-/* Text on orange fills stays black (6:1 or more), and buttons keep their light-orange gradient start. */
-body:has([data-theme="light"]) .text-background {
-  color: var(--color-foreground);
-}
-body:has([data-theme="light"]) .from-primary-light {
-  --tw-gradient-from: #eb8f62;
-}
-/* The logo image has a white background, so its panel stays white, with a hairline to sit on cream. */
-[data-theme="light"] .bg-foreground {
-  background-color: #ffffff;
-  box-shadow: 0 0 0 1px rgb(20 20 20 / 0.1);
-}
 /* Reduced motion: drop movement (transforms, animations) but keep colour and opacity feedback. */
 @media (prefers-reduced-motion: reduce) {
   *,
