@@ -8,7 +8,7 @@ alter table public.achievements
   add column received_on date,
   add column image_url text check (image_url is null or (image_url ~ '^https://' and char_length(image_url) <= 500));
 alter table public.achievements alter column value drop not null;
-alter table public.achievements add constraint achievements_kind_check check (
+alter table public.achievements add constraint achievements_kind_fields_check check (
   (kind = 'milestone' and value is not null)
   or (kind <> 'milestone' and details is not null and image_url is not null)
 );
